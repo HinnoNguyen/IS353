@@ -1,0 +1,85 @@
+[
+  {
+    "template_id": "TM-11",
+    "type": "temporal",
+    "author": "Hương",
+    "note": "Câu khó: điều kiện thời gian trên cạnh (LIKES.creationDate), không phải trên node.",
+    "questions": [
+      "How many posts (not counting comments) did {firstName} {lastName} like in {year}?",
+      "In {year}, how many posts, comments excluded, received a like from {firstName} {lastName}?"
+    ],
+    "gold": "MATCH (:Person {firstName: $firstName, lastName: $lastName})-[l:LIKES]->(m:Post) WHERE l.creationDate.year = $year RETURN count(DISTINCT m)",
+    "candidates": "MATCH (p:Person)-[l:LIKES]->(:Post) WITH p, l.creationDate.year AS year, count(*) AS c ORDER BY p.id, year RETURN p.firstName AS firstName, p.lastName AS lastName, year",
+    "zero": {
+      "count": 2,
+      "note": "Người có like post ở năm khác nhưng không like post nào trong năm này (năm nằm trong khoảng dữ liệu 2010–2012): đáp án 0.",
+      "candidates": "MATCH (p:Person)-[l:LIKES]->(:Post) WITH p, collect(DISTINCT l.creationDate.year) AS ys UNWIND [2010, 2011, 2012] AS year WITH p, ys, year WHERE NOT year IN ys AND p.creationDate.year <= year RETURN p.firstName AS firstName, p.lastName AS lastName, year ORDER BY p.id, year"
+    }
+  },
+  {
+    "template_id": "TM-12",
+    "type": "temporal",
+    "author": "Hương",
+    "note": "Điều kiện tháng trên cạnh HAS_MEMBER.joinDate. check: không có hai forum trùng tiêu đề trong đáp án.",
+    "questions": [
+      "Which forums did {firstName} {lastName} join in {monthName} {year}?",
+      "In {monthName} {year}, which forums did {firstName} {lastName} become a member of?"
+    ],
+    "gold": "MATCH (f:Forum)-[m:HAS_MEMBER]->(:Person {firstName: $firstName, lastName: $lastName}) WHERE m.joinDate.year = $year AND m.joinDate.month = $month RETURN f.title",
+    "candidates": "MATCH (f:Forum)-[m:HAS_MEMBER]->(p:Person) WITH p, m.joinDate.year AS year, m.joinDate.month AS month, count(*) AS c WHERE c <= 6 RETURN p.firstName AS firstName, p.lastName AS lastName, year, month, ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][month - 1] AS monthName ORDER BY p.id, year, month",
+    "check": "MATCH (f:Forum)-[m:HAS_MEMBER]->(:Person {firstName: $firstName, lastName: $lastName}) WHERE m.joinDate.year = $year AND m.joinDate.month = $month RETURN count(f) = count(DISTINCT f.title)",
+    "zero": {
+      "count": 1,
+      "note": "Tháng nằm giữa lần tham gia forum đầu và cuối của người đó nhưng người đó không tham gia forum nào trong tháng: đáp án rỗng.",
+      "candidates": "MATCH (:Forum)-[m:HAS_MEMBER]->(p:Person) WITH p, collect(DISTINCT m.joinDate.year * 12 + m.joinDate.month - 1) AS ks WITH p, ks, reduce(a = ks[0], k IN ks | CASE WHEN k < a THEN k ELSE a END) AS lo, reduce(a = ks[0], k IN ks | CASE WHEN k > a THEN k ELSE a END) AS hi UNWIND range(lo, hi) AS k WITH p, ks, k WHERE NOT k IN ks RETURN p.firstName AS firstName, p.lastName AS lastName, k / 12 AS year, k % 12 + 1 AS month, ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][k % 12] AS monthName ORDER BY p.id, year, month"
+    }
+  },
+  {
+    "template_id": "TM-13",
+    "type": "temporal",
+    "author": "Hương",
+    "note": "Lớn nhất theo năm (đáp án là một năm). check: không đồng hạng, top >= 2.",
+    "questions": [
+      "In which year did {firstName} {lastName} write the most posts (not counting comments)?",
+      "Which year saw {firstName} {lastName} publish the largest number of posts, comments excluded?"
+    ],
+    "gold": "MATCH (:Person {firstName: $firstName, lastName: $lastName})<-[:HAS_CREATOR]-(p:Post) RETURN p.creationDate.year AS year, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1",
+    "candidates": "MATCH (p:Person) WHERE EXISTS { (p)<-[:HAS_CREATOR]-(:Post) } RETURN p.firstName AS firstName, p.lastName AS lastName ORDER BY p.id",
+    "check": "MATCH (:Person {firstName: $firstName, lastName: $lastName})<-[:HAS_CREATOR]-(p:Post) WITH p.creationDate.year AS year, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 2 WITH collect(n) AS top RETURN top[0] >= 2 AND (size(top) = 1 OR top[0] > top[1])"
+  },
+  {
+    "template_id": "TM-14",
+    "type": "temporal",
+    "author": "Hương",
+    "note": "Câu khó: so sánh thời gian giữa hai node (ngày tạo tài khoản của bạn và của người đó).",
+    "questions": [
+      "How many of {firstName} {lastName}'s friends joined the network before {firstName} {lastName} did?",
+      "Among the friends of {firstName} {lastName}, how many created their account earlier than {firstName} {lastName}?"
+    ],
+    "gold": "MATCH (p:Person {firstName: $firstName, lastName: $lastName})-[:KNOWS]-(f:Person) WHERE f.creationDate < p.creationDate RETURN count(DISTINCT f)",
+    "candidates": "MATCH (p:Person) WHERE EXISTS { (p)-[:KNOWS]-() } RETURN p.firstName AS firstName, p.lastName AS lastName ORDER BY p.id",
+    "zero": {
+      "count": 1,
+      "note": "Người có ít nhất 2 bạn và tham gia mạng trước tất cả bạn của mình: đáp án 0.",
+      "candidates": "MATCH (p:Person) WHERE COUNT { (p)-[:KNOWS]-() } >= 2 AND NOT EXISTS { MATCH (p)-[:KNOWS]-(f:Person) WHERE f.creationDate < p.creationDate } RETURN p.firstName AS firstName, p.lastName AS lastName ORDER BY p.id"
+    }
+  },
+  {
+    "template_id": "TM-15",
+    "type": "temporal",
+    "author": "Hương",
+    "note": "Khoảng nhiều tháng trong một năm (UTC), kết hợp tag.",
+    "questions": [
+      "How many posts (not counting comments) tagged \"{tag}\" were created between the start of {month1Name} {year} and the end of {month2Name} {year}?",
+      "From the beginning of {month1Name} {year} to the end of {month2Name} {year}, how many posts with the tag \"{tag}\" were published, comments excluded?"
+    ],
+    "gold": "MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: $tag}) WHERE p.creationDate.year = $year AND p.creationDate.month >= $month1 AND p.creationDate.month <= $month2 RETURN count(DISTINCT p)",
+    "candidates": "MATCH (p:Post)-[:HAS_TAG]->(t:Tag) WITH t, p.creationDate.year AS year, count(DISTINCT p) AS c WHERE c >= 3 AND year IN [2010, 2011] WITH t, year, (size(t.name) * 7) % 10 + 1 AS month1 WITH t, year, month1, month1 + 2 AS month2 RETURN t.name AS tag, year, month1, month2, ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][month1 - 1] AS month1Name, ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][month2 - 1] AS month2Name ORDER BY tag, year",
+    "check": "MATCH (t:Tag {name: $tag}) RETURN count(t) = 1",
+    "zero": {
+      "count": 1,
+      "note": "Tag có post trước và sau khoảng 3 tháng này nhưng không có post nào trong khoảng: đáp án 0.",
+      "candidates": "MATCH (p:Post)-[:HAS_TAG]->(t:Tag) WITH t, collect(DISTINCT p.creationDate.year * 12 + p.creationDate.month - 1) AS ks WHERE size(ks) >= 4 WITH t, ks, reduce(a = ks[0], k IN ks | CASE WHEN k < a THEN k ELSE a END) AS lo, reduce(a = ks[0], k IN ks | CASE WHEN k > a THEN k ELSE a END) AS hi UNWIND range(lo + 1, hi - 3) AS k WITH t, ks, k WHERE k / 12 = (k + 2) / 12 AND NOT k IN ks AND NOT (k + 1) IN ks AND NOT (k + 2) IN ks RETURN t.name AS tag, k / 12 AS year, k % 12 + 1 AS month1, k % 12 + 3 AS month2, ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][k % 12] AS month1Name, ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][k % 12 + 2] AS month2Name ORDER BY tag, year, month1"
+    }
+  }
+]

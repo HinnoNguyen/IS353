@@ -1,0 +1,88 @@
+[
+  {
+    "template_id": "PA-11",
+    "type": "path",
+    "author": "Hương",
+    "note": "Trả về các node ở giữa đường đi (nodes(p)), không phải độ dài. check: chỉ có đúng 1 đường ngắn nhất, dài 3 hoặc 4 cạnh.",
+    "questions": [
+      "On the shortest chain of friendships linking {firstName1} {lastName1} and {firstName2} {lastName2}, who are the people in between?",
+      "Which people lie between {firstName1} {lastName1} and {firstName2} {lastName2} on the shortest friendship path connecting them?"
+    ],
+    "gold": "MATCH (a:Person {firstName: $firstName1, lastName: $lastName1}), (b:Person {firstName: $firstName2, lastName: $lastName2}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) UNWIND nodes(p)[1..-1] AS m RETURN m.firstName, m.lastName",
+    "candidates": "MATCH (p:Person) WHERE [p.firstName, p.lastName] IN $usable AND COUNT { (p)-[:KNOWS]-() } >= 1 AND COUNT { (p)-[:KNOWS]-() } <= 8 WITH p ORDER BY p.id WITH collect(p) AS ps UNWIND range(0, size(ps) - 1) AS i UNWIND [3, 7, 11, 29, 61, 97] AS k WITH ps[i] AS a, ps[(i * k + 17) % size(ps)] AS b WHERE a <> b RETURN a.firstName AS firstName1, a.lastName AS lastName1, b.firstName AS firstName2, b.lastName AS lastName2",
+    "check": "MATCH (a:Person {firstName: $firstName1, lastName: $lastName1}), (b:Person {firstName: $firstName2, lastName: $lastName2}) MATCH p = allShortestPaths((a)-[:KNOWS*]-(b)) WITH collect(length(p)) AS ls RETURN size(ls) = 1 AND ls[0] IN [3, 4]",
+    "zero": {
+      "count": 1,
+      "note": "Người thứ nhất không có bạn nào nên không có đường bạn bè nối hai người: đáp án rỗng.",
+      "candidates": "MATCH (p:Person) WHERE [p.firstName, p.lastName] IN $usable AND NOT EXISTS { (p)-[:KNOWS]-() } WITH p ORDER BY p.id WITH collect(p) AS loners MATCH (p:Person) WHERE [p.firstName, p.lastName] IN $usable AND EXISTS { (p)-[:KNOWS]-() } WITH loners, p ORDER BY p.id WITH loners, collect(p) AS others UNWIND range(0, size(loners) - 1) AS i WITH loners[i] AS a, others[(i * 7 + 13) % size(others)] AS b RETURN a.firstName AS firstName1, a.lastName AS lastName1, b.firstName AS firstName2, b.lastName AS lastName2",
+      "check": "RETURN true"
+    }
+  },
+  {
+    "template_id": "PA-12",
+    "type": "path",
+    "author": "Hương",
+    "note": "Đếm người ở khoảng cách đúng 3 (không phải trong vòng k bước). Chỉ dùng người ít bạn để gold chạy nhanh.",
+    "questions": [
+      "How many people are exactly three friendship links away from {firstName} {lastName}, meaning their shortest friendship path to {firstName} {lastName} has exactly 3 links?",
+      "Counting only people whose shortest friendship path to {firstName} {lastName} is exactly 3 links long, how many such people are there?"
+    ],
+    "gold": "MATCH (p:Person {firstName: $firstName, lastName: $lastName}) OPTIONAL MATCH (p)-[:KNOWS*1..2]-(x:Person) WITH p, collect(DISTINCT x) + [p] AS near MATCH (p)-[:KNOWS*3]-(f:Person) WHERE NOT f IN near RETURN count(DISTINCT f)",
+    "candidates": "MATCH (p:Person) WHERE [p.firstName, p.lastName] IN $usable AND COUNT { (p)-[:KNOWS]-() } >= 1 AND COUNT { (p)-[:KNOWS]-() } <= 6 AND NOT EXISTS { (p)-[:KNOWS]-(q:Person) WHERE COUNT { (q)-[:KNOWS]-() } > 120 } RETURN p.firstName AS firstName, p.lastName AS lastName ORDER BY p.id",
+    "zero": {
+      "count": 1,
+      "note": "Người không có bạn nào: không ai ở khoảng cách 3, đáp án 0.",
+      "candidates": "MATCH (p:Person) WHERE [p.firstName, p.lastName] IN $usable AND NOT EXISTS { (p)-[:KNOWS]-() } RETURN p.firstName AS firstName, p.lastName AS lastName ORDER BY p.id"
+    }
+  },
+  {
+    "template_id": "PA-13",
+    "type": "path",
+    "author": "Hương",
+    "note": "Đường ngắn nhất tới tập đích xác định bởi STUDY_AT -> University (không kể chính người đó).",
+    "questions": [
+      "What is the length, in friendship links, of the shortest friendship path from {firstName} {lastName} to anyone else who studied at {university}?",
+      "How many friendship links separate {firstName} {lastName} from the closest other person who attended {university}?"
+    ],
+    "gold": "MATCH (a:Person {firstName: $firstName, lastName: $lastName}), (b:Person)-[:STUDY_AT]->(:University {name: $university}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d",
+    "candidates": "MATCH (a:Person) WHERE EXISTS { (a)-[:KNOWS]-() } WITH a ORDER BY a.id WITH collect(a) AS ps MATCH (u:University) WHERE COUNT { (u)<-[:STUDY_AT]-() } >= 2 WITH ps, u ORDER BY u.name WITH ps, collect(u) AS us UNWIND range(0, size(us) - 1) AS i WITH ps[(i * 37 + 11) % size(ps)] AS a, us[i] AS u RETURN a.firstName AS firstName, a.lastName AS lastName, u.name AS university",
+    "check": "MATCH (u:University {name: $university}) RETURN count(u) = 1",
+    "zero": {
+      "count": 1,
+      "note": "Người không có bạn nào nên không có đường bạn bè tới ai học trường đó: đáp án rỗng.",
+      "candidates": "MATCH (a:Person) WHERE [a.firstName, a.lastName] IN $usable AND NOT EXISTS { (a)-[:KNOWS]-() } AND NOT EXISTS { (a)-[:STUDY_AT]->() } WITH a ORDER BY a.id WITH collect(a) AS ps MATCH (u:University) WHERE COUNT { (u)<-[:STUDY_AT]-() } >= 2 WITH ps, u ORDER BY u.name WITH ps, collect(u) AS us UNWIND range(0, size(ps) - 1) AS i WITH ps[i] AS a, us[(i * 53 + 3) % size(us)] AS u RETURN a.firstName AS firstName, a.lastName AS lastName, u.name AS university"
+    }
+  },
+  {
+    "template_id": "PA-14",
+    "type": "path",
+    "author": "Hương",
+    "note": "Câu khó: so sánh hai khoảng cách. check: cả hai đều có đường đi và độ dài khác nhau.",
+    "questions": [
+      "Who is closer to {firstName} {lastName} in the friendship network, {firstName1} {lastName1} or {firstName2} {lastName2}, measured by the number of links on the shortest friendship path?",
+      "Which of {firstName1} {lastName1} and {firstName2} {lastName2} has a shorter friendship path (fewer links) to {firstName} {lastName}?"
+    ],
+    "gold": "MATCH (a:Person {firstName: $firstName, lastName: $lastName}), (x:Person) WHERE (x.firstName = $firstName1 AND x.lastName = $lastName1) OR (x.firstName = $firstName2 AND x.lastName = $lastName2) MATCH p = shortestPath((a)-[:KNOWS*]-(x)) RETURN x.firstName, x.lastName ORDER BY length(p) LIMIT 1",
+    "candidates": "MATCH (p:Person) WHERE [p.firstName, p.lastName] IN $usable AND EXISTS { (p)-[:KNOWS]-() } WITH p ORDER BY p.id WITH collect(p) AS ps UNWIND range(0, size(ps) - 1) AS i UNWIND [[13, 41], [5, 97], [31, 7], [59, 23]] AS k WITH ps[i] AS a, ps[(i * k[0] + 41) % size(ps)] AS b, ps[(i * k[1] + 7) % size(ps)] AS c WHERE a <> b AND a <> c AND b <> c AND NOT EXISTS { (a)-[:KNOWS]-(b) } AND NOT EXISTS { (a)-[:KNOWS]-(c) } RETURN a.firstName AS firstName, a.lastName AS lastName, b.firstName AS firstName1, b.lastName AS lastName1, c.firstName AS firstName2, c.lastName AS lastName2",
+    "check": "MATCH (a:Person {firstName: $firstName, lastName: $lastName}), (b:Person {firstName: $firstName1, lastName: $lastName1}), (c:Person {firstName: $firstName2, lastName: $lastName2}) OPTIONAL MATCH p1 = shortestPath((a)-[:KNOWS*]-(b)) OPTIONAL MATCH p2 = shortestPath((a)-[:KNOWS*]-(c)) RETURN p1 IS NOT NULL AND p2 IS NOT NULL AND length(p1) <> length(p2)"
+  },
+  {
+    "template_id": "PA-15",
+    "type": "path",
+    "author": "Hương",
+    "note": "Câu khó: đường ngắn nhất có ràng buộc trên mọi người trên đường đi (đều sống ở quốc gia đó). Trong dữ liệu không có cặp nào mà ràng buộc làm đường dài hơn đường không ràng buộc. 'prefer': ưu tiên cặp có đường ràng buộc dài >= 3 cạnh, thiếu thì lấy cặp dài 2.",
+    "questions": [
+      "{firstName1} {lastName1} and {firstName2} {lastName2} both live in {country}. If the path may only pass through people who also live in {country}, how many friendship links does the shortest friendship path between them have?",
+      "{firstName1} {lastName1} and {firstName2} {lastName2} both live in {country}. Considering only friendship paths on which every person lives in {country}, what is the length (number of links) of the shortest one between them?"
+    ],
+    "gold": "MATCH (a:Person {firstName: $firstName1, lastName: $lastName1}), (b:Person {firstName: $firstName2, lastName: $lastName2}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WHERE all(n IN nodes(p) WHERE EXISTS { (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: $country}) }) RETURN length(p)",
+    "candidates": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k:Country) WHERE [p.firstName, p.lastName] IN $usable AND EXISTS { (p)-[:KNOWS]-() } WITH k, p ORDER BY p.id WITH k, collect(p) AS ps WHERE size(ps) >= 3 UNWIND range(0, size(ps) - 1) AS i UNWIND range(1, 25) AS s WITH k, ps[i] AS a, ps[(i * s + s + 1) % size(ps)] AS b WHERE a <> b AND NOT EXISTS { (a)-[:KNOWS]-(b) } RETURN a.firstName AS firstName1, a.lastName AS lastName1, b.firstName AS firstName2, b.lastName AS lastName2, k.name AS country",
+    "zero": {
+      "count": 2,
+      "note": "Hai người cùng quốc gia có đường bạn bè, nhưng không có đường nào chỉ đi qua người sống ở quốc gia đó: đáp án rỗng.",
+      "candidates": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k:Country) WHERE [p.firstName, p.lastName] IN $usable AND EXISTS { (p)-[:KNOWS]-() } WITH k, p ORDER BY p.id WITH k, collect(p) AS ps WHERE size(ps) >= 3 UNWIND range(0, size(ps) - 1) AS i UNWIND [1, 2, 3, 5, 7] AS s WITH k, ps[i] AS a, ps[(i * s + s + 1) % size(ps)] AS b WHERE a <> b AND NOT EXISTS { (a)-[:KNOWS]-(b) } RETURN a.firstName AS firstName1, a.lastName AS lastName1, b.firstName AS firstName2, b.lastName AS lastName2, k.name AS country",
+      "check": "MATCH (a:Person {firstName: $firstName1, lastName: $lastName1}), (b:Person {firstName: $firstName2, lastName: $lastName2}) MATCH p0 = shortestPath((a)-[:KNOWS*]-(b)) RETURN p0 IS NOT NULL"
+    },
+    "prefer": "MATCH (a:Person {firstName: $firstName1, lastName: $lastName1}), (b:Person {firstName: $firstName2, lastName: $lastName2}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WHERE all(n IN nodes(p) WHERE EXISTS { (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: $country}) }) RETURN length(p) >= 3"
+  }
+]
