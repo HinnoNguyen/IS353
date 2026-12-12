@@ -79,12 +79,16 @@ Trước khi tạo tag đã có các bước kiểm tra sau:
    - code pipeline được khóa ở trạng thái ngày 23/11, trước khi lộ;
    - không có bước đọc mù.
 
-## 5. Ghi chú về `meta.commit` của các lượt chạy test2
+## 5. Ghi chú về commit của các lượt chạy test2
 
-`test2.json` được commit **sau** tag. Vì vậy các lượt chạy test2 ghi `meta.commit` là commit trên `main` có test2, không phải `253b7ef`. Tính toàn vẹn được kiểm bằng hai điều kiện:
+Kế hoạch ngày 09/12 giả định mỗi file kết quả có trường `meta.commit`. Thực tế `eval/run_eval.py` ở tag (đã khóa, không được sửa) **không ghi** commit vào `meta`. `meta` chỉ có model, giờ chạy, mã băm bộ câu hỏi, mã băm schema, phiên bản thư viện và phiên bản Neo4j. Vì vậy nguồn gốc của từng lượt được ghi riêng:
 
-- `git diff --stat freeze-cuoi-ky -- <các đường dẫn ở mục 3>` phải rỗng;
-- `meta.commit` không có `+dirty`.
+- Các lượt test2 chạy từ một bản checkout riêng (git worktree) ở commit `8ae6383` (merge PR #23: code ở tag + test2). Không ai sửa `eval/` trong bản checkout này.
+- `test2.json` được commit **sau** tag, nên commit của bản checkout khác `253b7ef`. Trước mỗi lượt, `scripts/run_test2.py` kiểm tra hai điều kiện, không đạt thì không chạy:
+  - `git diff --stat freeze-cuoi-ky -- <các đường dẫn ở mục 3>` rỗng;
+  - `git status --porcelain -- eval` rỗng.
+- `python scripts/run_test2.py --provenance` ghi vào `results/audit/test2_provenance.json` cho từng file kết quả: mã băm SHA-256 của file, commit của bản checkout, commit của tag, tag có nằm trong lịch sử của bản checkout không, kết quả hai phép kiểm trên, giờ bắt đầu và kết thúc lấy từ `meta`. Bản ghi được tạo lúc gom kết quả về (sau khi lượt chạy xong), từ chính bản checkout đã chạy.
+- `eval/summarize_final.py` so mã băm của từng file kết quả với bản ghi này và in kết quả ở phần đầu `RESULTS.md`.
 
 ## 6. Ý kiến của thầy
 

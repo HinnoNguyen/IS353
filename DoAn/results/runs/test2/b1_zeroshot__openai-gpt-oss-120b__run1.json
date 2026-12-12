@@ -1,0 +1,4776 @@
+{
+  "meta": {
+    "baseline": "b1_zeroshot",
+    "model": "openai/gpt-oss-120b",
+    "split": "test2",
+    "run": 1,
+    "started_at": "2026-12-12T19:57:55+07:00",
+    "finished_at": "2026-12-12T20:03:39+07:00",
+    "llm_first_call_at": "2026-12-12T19:47:14+07:00",
+    "llm_last_call_at": "2026-12-12T20:03:39+07:00",
+    "temperature": 0,
+    "timeout_s": 30,
+    "max_rows_read": 1000,
+    "questions_file": "eval/questions/test2.json",
+    "questions_sha256": "46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1",
+    "n_questions": 175,
+    "verdicts": {
+      "correct": 111,
+      "wrong_result": 23,
+      "empty_result": 23,
+      "execution_error": 17,
+      "timeout": 1,
+      "no_cypher": 0,
+      "llm_error": 0
+    },
+    "partial": false,
+    "neo4j": "5.26.31 community",
+    "packages": {
+      "python": "3.12.3",
+      "neo4j": "6.4.1",
+      "groq": "0.37.1",
+      "python-dotenv": "1.2.4",
+      "langchain-neo4j": "0.11.0",
+      "langchain-groq": "1.1.3"
+    },
+    "prompt": "You are an expert Neo4j developer. Write one Cypher query that answers the question\nusing only the graph schema below. Return only the Cypher query, with no explanation.\n\nSchema:\n{schema}\n\nQuestion: {question}\nCypher:",
+    "answers": null,
+    "schema": "Node labels and properties:\n  (:City:Place) {id: Long, name: String, url: String}\n  (:Comment:Message) {browserUsed: String, content: String, creationDate: DateTime, id: Long, length: Long, locationIP: String}\n  (:Company:Organisation) {id: Long, name: String, url: String}\n  (:Continent:Place) {id: Long, name: String, url: String}\n  (:Country:Place) {id: Long, name: String, url: String}\n  (:Forum) {creationDate: DateTime, id: Long, title: String}\n  (:Message:Post) {browserUsed: String, content: String, creationDate: DateTime, id: Long, imageFile: String, language: String, length: Long, locationIP: String}\n  (:Organisation:University) {id: Long, name: String, url: String}\n  (:Person) {birthday: Date, browserUsed: String, creationDate: DateTime, email: StringArray, firstName: String, gender: String, id: Long, lastName: String, locationIP: String, speaks: StringArray}\n  (:Tag) {id: Long, name: String, url: String}\n  (:TagClass) {id: Long, name: String, url: String}\nRelationships:\n  (:Place:Country)-[:IS_PART_OF]->(:Place:Continent)\n  (:Place:City)-[:IS_PART_OF]->(:Place:Country)\n  (:Organisation:Company)-[:IS_LOCATED_IN]->(:Place:Country)\n  (:Organisation:University)-[:IS_LOCATED_IN]->(:Place:City)\n  (:Tag)-[:HAS_TYPE]->(:TagClass)\n  (:TagClass)-[:IS_SUBCLASS_OF]->(:TagClass)\n  (:Person)-[:IS_LOCATED_IN]->(:Place:City)\n  (:Person)-[:KNOWS {creationDate}]->(:Person)\n  (:Person)-[:HAS_INTEREST]->(:Tag)\n  (:Person)-[:STUDY_AT {classYear}]->(:Organisation:University)\n  (:Person)-[:WORK_AT {workFrom}]->(:Organisation:Company)\n  (:Person)-[:LIKES {creationDate}]->(:Post:Message)\n  (:Person)-[:LIKES {creationDate}]->(:Comment:Message)\n  (:Forum)-[:HAS_MODERATOR]->(:Person)\n  (:Forum)-[:HAS_MEMBER {joinDate}]->(:Person)\n  (:Forum)-[:HAS_TAG]->(:Tag)\n  (:Forum)-[:CONTAINER_OF]->(:Post:Message)\n  (:Post:Message)-[:HAS_CREATOR]->(:Person)\n  (:Post:Message)-[:HAS_TAG]->(:Tag)\n  (:Post:Message)-[:IS_LOCATED_IN]->(:Place:Country)\n  (:Comment:Message)-[:HAS_CREATOR]->(:Person)\n  (:Comment:Message)-[:HAS_TAG]->(:Tag)\n  (:Comment:Message)-[:IS_LOCATED_IN]->(:Place:Country)\n  (:Comment:Message)-[:REPLY_OF]->(:Post:Message)\n  (:Comment:Message)-[:REPLY_OF]->(:Comment:Message)",
+    "schema_sha256": "91fa02464f603bec7d4d20f695858318822d5ab365212384fbc7744d003737dd"
+  },
+  "results": [
+    {
+      "id": "LK-11-01",
+      "type": "lookup",
+      "template_id": "LK-11",
+      "question": "Which forums does Eun-Hye Lee moderate?",
+      "cypher": "MATCH (p:Person {firstName: 'Eun-Hye', lastName: 'Lee'})\nMATCH (f:Forum)-[:HAS_MODERATOR]->(p)\nRETURN f.id AS forumId, f.title AS forumTitle",
+      "gold": "MATCH (f:Forum)-[:HAS_MODERATOR]->(:Person {firstName: 'Eun-Hye', lastName: 'Lee'}) RETURN f.title",
+      "seconds": 1.5,
+      "gold_answer": [
+        [
+          "Wall of Eun-Hye Lee"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          206158442226,
+          "Wall of Eun-Hye Lee"
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "AG-11-01",
+      "type": "aggregation",
+      "template_id": "AG-11",
+      "question": "How many forums are tagged with \"Odyssey Number Five\"?",
+      "cypher": "MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name: \"Odyssey Number Five\"})\nRETURN count(DISTINCT f) AS forumCount",
+      "gold": "MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'Odyssey_Number_Five'}) RETURN count(DISTINCT f)",
+      "seconds": 1.0,
+      "gold_answer": [
+        [
+          1
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "MH-11-01",
+      "type": "multi_hop",
+      "template_id": "MH-11",
+      "question": "In which countries are the universities attended by Alexander Aflalo's friends located?",
+      "cypher": "MATCH (alex:Person {firstName: 'Alexander', lastName: 'Aflalo'})-[:KNOWS]->(friend:Person)\nMATCH (friend)-[:STUDY_AT]->(uni:Organisation:University)\nMATCH (uni)-[:IS_LOCATED_IN]->(city:Place:City)-[:IS_PART_OF]->(country:Place:Country)\nRETURN DISTINCT country.name AS countryName",
+      "gold": "MATCH (:Person {firstName: 'Alexander', lastName: 'Aflalo'})-[:KNOWS]-(:Person)-[:STUDY_AT]->(:University)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k:Country) RETURN DISTINCT k.name",
+      "seconds": 1.5,
+      "gold_answer": [
+        [
+          "France"
+        ],
+        [
+          "Vietnam"
+        ],
+        [
+          "Brazil"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 3,
+      "pred_preview": [
+        [
+          "France"
+        ],
+        [
+          "Vietnam"
+        ],
+        [
+          "Brazil"
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "PA-11-01",
+      "type": "path",
+      "template_id": "PA-11",
+      "question": "On the shortest chain of friendships linking Tom Mertens and Arnold Laur, who are the people in between?",
+      "cypher": "MATCH (p1:Person {firstName: 'Tom', lastName: 'Mertens'}), (p2:Person {firstName: 'Arnold', lastName: 'Laur'})\nMATCH path = shortestPath((p1)-[:KNOWS*]-(p2))\nWITH nodes(path)[1..-1] AS mids\nUNWIND mids AS person\nRETURN DISTINCT person.id AS id, person.firstName AS firstName, person.lastName AS lastName\nORDER BY id",
+      "gold": "MATCH (a:Person {firstName: 'Tom', lastName: 'Mertens'}), (b:Person {firstName: 'Arnold', lastName: 'Laur'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) UNWIND nodes(p)[1..-1] AS m RETURN m.firstName, m.lastName",
+      "seconds": 2.5,
+      "gold_answer": [
+        [
+          "Emperor of Brazil",
+          "Silva"
+        ],
+        [
+          "Michal",
+          "Kaminski"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 2,
+      "pred_preview": [
+        [
+          1564,
+          "Emperor of Brazil",
+          "Silva"
+        ],
+        [
+          19791209301592,
+          "Michal",
+          "Kaminski"
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "TM-11-01",
+      "type": "temporal",
+      "template_id": "TM-11",
+      "question": "How many posts (not counting comments) did Jharana Bajracharya Rashid Shrestha like in 2010?",
+      "cypher": "MATCH (p:Person {firstName: 'Jharana', lastName: 'Bajracharya Rashid Shrestha'})\nMATCH (p)-[l:LIKES]->(post:Post:Message)\nWHERE l.creationDate.year = 2010\nRETURN count(DISTINCT post) AS likedPosts2010",
+      "gold": "MATCH (:Person {firstName: 'Jharana Bajracharya Rashid', lastName: 'Shrestha'})-[l:LIKES]->(m:Post) WHERE l.creationDate.year = 2010 RETURN count(DISTINCT m)",
+      "seconds": 1.5,
+      "gold_answer": [
+        [
+          10
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "LK-11-02",
+      "type": "lookup",
+      "template_id": "LK-11",
+      "question": "What are the titles of the forums moderated by Abdoulaye Khouma Dia?",
+      "cypher": "MATCH (f:Forum)-[:HAS_MODERATOR]->(p:Person)\nWHERE p.firstName = \"Abdoulaye\" AND p.lastName = \"Dia\"\nRETURN f.title AS title",
+      "gold": "MATCH (f:Forum)-[:HAS_MODERATOR]->(:Person {firstName: 'Abdoulaye Khouma', lastName: 'Dia'}) RETURN f.title",
+      "seconds": 4.6,
+      "gold_answer": [
+        [
+          "Album 7 of Abdoulaye Khouma Dia"
+        ],
+        [
+          "Album 6 of Abdoulaye Khouma Dia"
+        ],
+        [
+          "Album 9 of Abdoulaye Khouma Dia"
+        ],
+        [
+          "Album 3 of Abdoulaye Khouma Dia"
+        ],
+        [
+          "Album 4 of Abdoulaye Khouma Dia"
+        ],
+        [
+          "Album 0 of Abdoulaye Khouma Dia"
+        ],
+        [
+          "Album 2 of Abdoulaye Khouma Dia"
+        ],
+        [
+          "Album 5 of Abdoulaye Khouma Dia"
+        ],
+        [
+          "Album 10 of Abdoulaye Khouma Dia"
+        ],
+        [
+          "Wall of Abdoulaye Khouma Dia"
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "AG-11-02",
+      "type": "aggregation",
+      "template_id": "AG-11",
+      "question": "What is the number of forums that carry the tag \"Alicia Keys\"?",
+      "cypher": "MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name: \"Alicia Keys\"})\nRETURN count(DISTINCT f) AS forumCount",
+      "gold": "MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'Alicia_Keys'}) RETURN count(DISTINCT f)",
+      "seconds": 1.3,
+      "gold_answer": [
+        [
+          29
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "MH-11-02",
+      "type": "multi_hop",
+      "template_id": "MH-11",
+      "question": "Which countries are home to the universities where friends of Juan Cejas studied?",
+      "cypher": "MATCH (juan:Person {firstName: 'Juan', lastName: 'Cejas'})\nMATCH (juan)-[:KNOWS]-(friend:Person)\nMATCH (friend)-[:STUDY_AT]->(uni:Organisation:University)\nMATCH (uni)-[:IS_LOCATED_IN]->(city:Place:City)\nMATCH (city)-[:IS_PART_OF]->(country:Place:Country)\nRETURN DISTINCT country.name AS country",
+      "gold": "MATCH (:Person {firstName: 'Juan', lastName: 'Cejas'})-[:KNOWS]-(:Person)-[:STUDY_AT]->(:University)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k:Country) RETURN DISTINCT k.name",
+      "seconds": 1.3,
+      "gold_answer": [
+        [
+          "India"
+        ],
+        [
+          "China"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 2,
+      "pred_preview": [
+        [
+          "India"
+        ],
+        [
+          "China"
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "PA-11-02",
+      "type": "path",
+      "template_id": "PA-11",
+      "question": "Which people lie between Heinrich Herrmann and Abdul Rahman Anwar on the shortest friendship path connecting them?",
+      "cypher": "MATCH (p1:Person {firstName: 'Heinrich', lastName: 'Herrmann'}), (p2:Person {firstName: 'Abdul', lastName: 'Rahman Anwar'})\nMATCH path = shortestPath((p1)-[:KNOWS*]-(p2))\nUNWIND nodes(path) AS n\nWHERE n:Person AND n <> p1 AND n <> p2\nRETURN DISTINCT n.id AS personId, n.firstName, n.lastName",
+      "gold": "MATCH (a:Person {firstName: 'Heinrich', lastName: 'Herrmann'}), (b:Person {firstName: 'Abdul Rahman', lastName: 'Anwar'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) UNWIND nodes(p)[1..-1] AS m RETURN m.firstName, m.lastName",
+      "seconds": 1.8,
+      "gold_answer": [
+        [
+          "Jean",
+          "Berty"
+        ],
+        [
+          "Emperor of Brazil",
+          "Dom Pedro II"
+        ]
+      ],
+      "verdict": "execution_error",
+      "error": "Neo.ClientError.Statement.SyntaxError: Invalid input 'WHERE': expected 'FOREACH', 'ORDER BY', 'CALL', 'CREATE', 'LOAD CSV', 'DELETE', 'DETACH', 'FINISH', 'INSERT', 'LIMIT', 'MATCH', 'MERGE', 'NODETACH', 'OFFSET', 'OPTIONAL', 'REMOVE', 'RETURN', 'SET', 'SKIP', 'UNION', 'UNWIND', 'USE', 'WITH' or <EOF> (line 4, column 1 (offset: 195))",
+      "exec_seconds": 0.02
+    },
+    {
+      "id": "TM-11-02",
+      "type": "temporal",
+      "template_id": "TM-11",
+      "question": "In 2011, how many posts, comments excluded, received a like from Chipo Chung?",
+      "cypher": "MATCH (p:Person {firstName: 'Chipo', lastName: 'Chung'})- [l:LIKES]-> (post:Post:Message)\nWHERE l.creationDate >= datetime('2011-01-01T00:00:00') AND l.creationDate < datetime('2012-01-01T00:00:00')\nRETURN count(DISTINCT post) AS postCount",
+      "gold": "MATCH (:Person {firstName: 'Chipo', lastName: 'Chung'})-[l:LIKES]->(m:Post) WHERE l.creationDate.year = 2011 RETURN count(DISTINCT m)",
+      "seconds": 3.3,
+      "gold_answer": [
+        [
+          23
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          23
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "LK-11-03",
+      "type": "lookup",
+      "template_id": "LK-11",
+      "question": "Which forums have Muhammad Baloch as their moderator?",
+      "cypher": "MATCH (p:Person {firstName: 'Muhammad', lastName: 'Baloch'})\nMATCH (f:Forum)-[:HAS_MODERATOR]->(p)\nRETURN f.id AS forumId, f.title AS forumTitle",
+      "gold": "MATCH (f:Forum)-[:HAS_MODERATOR]->(:Person {firstName: 'Muhammad', lastName: 'Baloch'}) RETURN f.title",
+      "seconds": 7.9,
+      "gold_answer": [
+        [
+          "Album 15 of Muhammad Baloch"
+        ],
+        [
+          "Album 6 of Muhammad Baloch"
+        ],
+        [
+          "Wall of Muhammad Baloch"
+        ],
+        [
+          "Album 9 of Muhammad Baloch"
+        ],
+        [
+          "Album 11 of Muhammad Baloch"
+        ],
+        [
+          "Album 5 of Muhammad Baloch"
+        ],
+        [
+          "Album 2 of Muhammad Baloch"
+        ],
+        [
+          "Album 14 of Muhammad Baloch"
+        ],
+        [
+          "Album 4 of Muhammad Baloch"
+        ],
+        [
+          "Album 10 of Muhammad Baloch"
+        ],
+        [
+          "Album 7 of Muhammad Baloch"
+        ],
+        [
+          "Album 1 of Muhammad Baloch"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 12,
+      "pred_preview": [
+        [
+          824633731710,
+          "Album 15 of Muhammad Baloch"
+        ],
+        [
+          687194778229,
+          "Album 6 of Muhammad Baloch"
+        ],
+        [
+          618475301486,
+          "Wall of Muhammad Baloch"
+        ],
+        [
+          1030792161912,
+          "Album 9 of Muhammad Baloch"
+        ],
+        [
+          893353208442,
+          "Album 11 of Muhammad Baloch"
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "AG-11-03",
+      "type": "aggregation",
+      "template_id": "AG-11",
+      "question": "How many forums are tagged with \"Fear of a Black Planet\"?",
+      "cypher": "MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name: \"Fear of a Black Planet\"})\nRETURN count(DISTINCT f) AS forumCount",
+      "gold": "MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'Fear_of_a_Black_Planet'}) RETURN count(DISTINCT f)",
+      "seconds": 5.3,
+      "gold_answer": [
+        [
+          1
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "MH-11-03",
+      "type": "multi_hop",
+      "template_id": "MH-11",
+      "question": "In which countries are the universities attended by Adrian Bravo's friends located?",
+      "cypher": "MATCH (ad:Person {firstName: 'Adrian', lastName: 'Bravo'})\nMATCH (ad)-[:KNOWS]->(friend:Person)\nMATCH (friend)-[:STUDY_AT]->(uni:Organisation:University)\nMATCH (uni)-[:IS_LOCATED_IN]->(city:Place:City)-[:IS_PART_OF]->(country:Place:Country)\nRETURN DISTINCT country.name AS country",
+      "gold": "MATCH (:Person {firstName: 'Adrian', lastName: 'Bravo'})-[:KNOWS]-(:Person)-[:STUDY_AT]->(:University)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k:Country) RETURN DISTINCT k.name",
+      "seconds": 7.8,
+      "gold_answer": [
+        [
+          "Indonesia"
+        ],
+        [
+          "Mexico"
+        ],
+        [
+          "India"
+        ],
+        [
+          "Wales"
+        ],
+        [
+          "Vietnam"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 5,
+      "pred_preview": [
+        [
+          "Mexico"
+        ],
+        [
+          "Indonesia"
+        ],
+        [
+          "India"
+        ],
+        [
+          "Wales"
+        ],
+        [
+          "Vietnam"
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "PA-11-03",
+      "type": "path",
+      "template_id": "PA-11",
+      "question": "On the shortest chain of friendships linking Joseph Anderson and Ruby Thapa, who are the people in between?",
+      "cypher": "MATCH (a:Person {firstName: 'Joseph', lastName: 'Anderson'}), (b:Person {firstName: 'Ruby', lastName: 'Thapa'})\nMATCH p = shortestPath((a)-[:KNOWS*]-(b))\nRETURN [n IN nodes(p)[1..-1] | n] AS intermediatePeople",
+      "gold": "MATCH (a:Person {firstName: 'Joseph', lastName: 'Anderson'}), (b:Person {firstName: 'Ruby', lastName: 'Thapa'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) UNWIND nodes(p)[1..-1] AS m RETURN m.firstName, m.lastName",
+      "seconds": 10.1,
+      "gold_answer": [
+        [
+          "Ge",
+          "Wang"
+        ],
+        [
+          "K.",
+          "Bose"
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          [
+            {
+              "_labels": [
+                "Person"
+              ],
+              "birthday": "1989-11-08",
+              "firstName": "Ge",
+              "lastName": "Wang",
+              "gender": "female",
+              "speaks": [
+                "zh",
+                "en"
+              ],
+              "browserUsed": "Firefox",
+              "locationIP": "27.131.223.231",
+              "id": 19791209300852,
+              "creationDate": "2011-07-13T16:31:50.558000000+00:00",
+              "email": [
+                "Ge19791209300852@gmail.com",
+                "Ge19791209300852@pop3.ru"
+              ]
+            },
+            {
+              "_labels": [
+                "Person"
+              ],
+              "birthday": "1981-04-13",
+              "firstName": "K.",
+              "lastName": "Bose",
+              "gender": "female",
+              "speaks": [
+                "ur",
+                "kn",
+                "en"
+              ],
+              "browserUsed": "Safari",
+              "locationIP": "61.17.197.42",
+              "id": 2199023256816,
+              "creationDate": "2010-04-27T04:53:03.650000000+00:00",
+              "email": [
+                "K.2199023256816@gmail.com"
+              ]
+            }
+          ]
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "TM-11-03",
+      "type": "temporal",
+      "template_id": "TM-11",
+      "question": "How many posts (not counting comments) did Abdelaziz Ferrer like in 2011?",
+      "cypher": "MATCH (p:Person {firstName: 'Abdelaziz', lastName: 'Ferrer'})\nMATCH (p)-[l:LIKES]->(m:Post:Message)\nWHERE datetime(l.creationDate).year = 2011\nRETURN count(DISTINCT m) AS likedPosts2011",
+      "gold": "MATCH (:Person {firstName: 'Abdelaziz', lastName: 'Ferrer'})-[l:LIKES]->(m:Post) WHERE l.creationDate.year = 2011 RETURN count(DISTINCT m)",
+      "seconds": 2.5,
+      "gold_answer": [
+        [
+          2
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          2
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "LK-11-04",
+      "type": "lookup",
+      "template_id": "LK-11",
+      "question": "Which forums does Guy Akongo moderate?",
+      "cypher": "MATCH (p:Person {firstName: \"Guy\", lastName: \"Akongo\"})<-[:HAS_MODERATOR]-(f:Forum)\nRETURN f.id AS forumId, f.title AS forumTitle",
+      "gold": "MATCH (f:Forum)-[:HAS_MODERATOR]->(:Person {firstName: 'Guy', lastName: 'Akongo'}) RETURN f.title",
+      "seconds": 8.1,
+      "gold_answer": [
+        [
+          "Wall of Guy Akongo"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          343597397408,
+          "Wall of Guy Akongo"
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "AG-11-04",
+      "type": "aggregation",
+      "template_id": "AG-11",
+      "question": "What is the number of forums that carry the tag \"Roman Polanski\"?",
+      "cypher": "MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name: \"Roman Polanski\"})\nRETURN count(DISTINCT f) AS forumCount",
+      "gold": "MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'Roman_Polanski'}) RETURN count(DISTINCT f)",
+      "seconds": 8.2,
+      "gold_answer": [
+        [
+          28
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "MH-11-04",
+      "type": "multi_hop",
+      "template_id": "MH-11",
+      "question": "Which countries are home to the universities where friends of Louisa Adhia studied?",
+      "cypher": "MATCH (louisa:Person {firstName: 'Louisa', lastName: 'Adhia'})\nMATCH (louisa)-[:KNOWS]-(friend:Person)\nMATCH (friend)-[:STUDY_AT]->(uni:Organisation:University)\nMATCH (uni)-[:IS_LOCATED_IN]->(city:Place:City)\nMATCH (city)-[:IS_PART_OF]->(country:Place:Country)\nRETURN DISTINCT country.name AS country",
+      "gold": "MATCH (:Person {firstName: 'Louisa', lastName: 'Adhia'})-[:KNOWS]-(:Person)-[:STUDY_AT]->(:University)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k:Country) RETURN DISTINCT k.name",
+      "seconds": 6.5,
+      "gold_answer": [
+        [
+          "Spain"
+        ],
+        [
+          "Niger"
+        ],
+        [
+          "Zambia"
+        ],
+        [
+          "Cameroon"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 4,
+      "pred_preview": [
+        [
+          "Spain"
+        ],
+        [
+          "Niger"
+        ],
+        [
+          "Zambia"
+        ],
+        [
+          "Cameroon"
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "PA-11-04",
+      "type": "path",
+      "template_id": "PA-11",
+      "question": "Which people lie between George Ibrahim and Chutima At-Savanon on the shortest friendship path connecting them?",
+      "cypher": "MATCH (p1:Person {firstName: 'George', lastName: 'Ibrahim'}), (p2:Person {firstName: 'Chutima', lastName: 'At-Savanon'})\nMATCH path = shortestPath((p1)-[:KNOWS*]-(p2))\nWITH nodes(path)[1..-1] AS intermediates\nUNWIND intermediates AS person\nRETURN DISTINCT person.id AS id, person.firstName AS firstName, person.lastName AS lastName",
+      "gold": "MATCH (a:Person {firstName: 'George', lastName: 'Ibrahim'}), (b:Person {firstName: 'Chutima', lastName: 'At-Savanon'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) UNWIND nodes(p)[1..-1] AS m RETURN m.firstName, m.lastName",
+      "seconds": 20.5,
+      "gold_answer": [
+        [
+          "Emperor of Brazil",
+          "Silva"
+        ],
+        [
+          "Abdou",
+          "Dia"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 2,
+      "pred_preview": [
+        [
+          1564,
+          "Emperor of Brazil",
+          "Silva"
+        ],
+        [
+          6597069767708,
+          "Abdou",
+          "Dia"
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "TM-11-04",
+      "type": "temporal",
+      "template_id": "TM-11",
+      "question": "In 2012, how many posts, comments excluded, received a like from Nicolas Diaz?",
+      "cypher": "MATCH (p:Person {firstName: 'Nicolas', lastName: 'Diaz'})- [l:LIKES]->(post:Post:Message)\nWHERE l.creationDate >= datetime('2012-01-01T00:00:00') \n  AND l.creationDate < datetime('2013-01-01T00:00:00')\nRETURN count(DISTINCT post) AS postCount",
+      "gold": "MATCH (:Person {firstName: 'Nicolas', lastName: 'Diaz'})-[l:LIKES]->(m:Post) WHERE l.creationDate.year = 2012 RETURN count(DISTINCT m)",
+      "seconds": 2.2,
+      "gold_answer": [
+        [
+          17
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          17
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "LK-11-05",
+      "type": "lookup",
+      "template_id": "LK-11",
+      "question": "What are the titles of the forums moderated by Angelica Wong?",
+      "cypher": "MATCH (p:Person {firstName: 'Angelica', lastName: 'Wong'})<-[:HAS_MODERATOR]-(f:Forum)\nRETURN f.title AS title",
+      "gold": "MATCH (f:Forum)-[:HAS_MODERATOR]->(:Person {firstName: 'Angelica', lastName: 'Wong'}) RETURN f.title",
+      "seconds": 2.8,
+      "gold_answer": [
+        [
+          "Album 0 of Angelica Wong"
+        ],
+        [
+          "Album 1 of Angelica Wong"
+        ],
+        [
+          "Album 9 of Angelica Wong"
+        ],
+        [
+          "Album 8 of Angelica Wong"
+        ],
+        [
+          "Album 7 of Angelica Wong"
+        ],
+        [
+          "Album 3 of Angelica Wong"
+        ],
+        [
+          "Wall of Angelica Wong"
+        ],
+        [
+          "Album 6 of Angelica Wong"
+        ],
+        [
+          "Album 4 of Angelica Wong"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 9,
+      "pred_preview": [
+        [
+          "Album 0 of Angelica Wong"
+        ],
+        [
+          "Album 1 of Angelica Wong"
+        ],
+        [
+          "Album 9 of Angelica Wong"
+        ],
+        [
+          "Album 8 of Angelica Wong"
+        ],
+        [
+          "Album 7 of Angelica Wong"
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "AG-11-05",
+      "type": "aggregation",
+      "template_id": "AG-11",
+      "question": "How many forums are tagged with \"Ingrid Bergman\"?",
+      "cypher": "MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name: \"Ingrid Bergman\"})\nRETURN count(DISTINCT f) AS forumCount",
+      "gold": "MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'Ingrid_Bergman'}) RETURN count(DISTINCT f)",
+      "seconds": 6.2,
+      "gold_answer": [
+        [
+          2
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "MH-11-05",
+      "type": "multi_hop",
+      "template_id": "MH-11",
+      "question": "In which countries are the universities attended by Anatoly Shevchenko's friends located?",
+      "cypher": "MATCH (p:Person {firstName: 'Anatoly', lastName: 'Shevchenko'})-[:KNOWS]->(friend:Person)-[:STUDY_AT]->(uni:Organisation:University)\nMATCH (uni)-[:IS_LOCATED_IN]->(city:Place:City)-[:IS_PART_OF]->(country:Place:Country)\nRETURN DISTINCT country.name AS country",
+      "gold": "MATCH (:Person {firstName: 'Anatoly', lastName: 'Shevchenko'})-[:KNOWS]-(:Person)-[:STUDY_AT]->(:University)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k:Country) RETURN DISTINCT k.name",
+      "seconds": 8.4,
+      "gold_answer": [
+        [
+          "India"
+        ],
+        [
+          "Brazil"
+        ],
+        [
+          "Romania"
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "PA-11-05",
+      "type": "path",
+      "template_id": "PA-11",
+      "question": "On the shortest chain of friendships linking Marko Brajkovič and Kiyoshi Nakamura, who are the people in between?",
+      "cypher": "MATCH (a:Person {firstName: 'Marko', lastName: 'Brajkovič'}), (b:Person {firstName: 'Kiyoshi', lastName: 'Nakamura'})\nMATCH p=shortestPath((a)-[:KNOWS*]-(b))\nRETURN [n IN nodes(p)[1..-1] | {id: n.id, firstName: n.firstName, lastName: n.lastName}] AS intermediatePeople",
+      "gold": "MATCH (a:Person {firstName: 'Marko', lastName: 'Brajkovič'}), (b:Person {firstName: 'Kiyoshi', lastName: 'Nakamura'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) UNWIND nodes(p)[1..-1] AS m RETURN m.firstName, m.lastName",
+      "seconds": 5.1,
+      "gold_answer": [
+        [
+          "K.",
+          "Bose"
+        ],
+        [
+          "Yang",
+          "Zhang"
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          [
+            {
+              "firstName": "K.",
+              "lastName": "Bose",
+              "id": 2199023256816
+            },
+            {
+              "firstName": "Yang",
+              "lastName": "Zhang",
+              "id": 13194139533618
+            }
+          ]
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "TM-11-05",
+      "type": "temporal",
+      "template_id": "TM-11",
+      "question": "How many posts (not counting comments) did Karl Kurková like in 2012?",
+      "cypher": "MATCH (p:Person {firstName: 'Karl', lastName: 'Kurková'})-[:LIKES]->(m:Post:Message)\nWHERE l.creationDate.year = 2012\nRETURN count(DISTINCT m) AS likedPosts2012",
+      "gold": "MATCH (:Person {firstName: 'Karl', lastName: 'Kurková'})-[l:LIKES]->(m:Post) WHERE l.creationDate.year = 2012 RETURN count(DISTINCT m)",
+      "seconds": 8.3,
+      "gold_answer": [
+        [
+          78
+        ]
+      ],
+      "verdict": "execution_error",
+      "error": "Neo.ClientError.Statement.SyntaxError: Variable `l` not defined (line 2, column 7 (offset: 91))",
+      "exec_seconds": 0.03
+    },
+    {
+      "id": "LK-11-06",
+      "type": "lookup",
+      "template_id": "LK-11",
+      "question": "Which forums have Abdul Wahid Jahani as their moderator?",
+      "cypher": "MATCH (f:Forum)-[:HAS_MODERATOR]->(p:Person)\nWHERE (p.firstName = \"Abdul Wahid\" AND p.lastName = \"Jahani\") \n   OR (p.firstName = \"Abdul\" AND p.lastName = \"Jahani\")\nRETURN f.id AS forumId, f.title AS forumTitle",
+      "gold": "MATCH (f:Forum)-[:HAS_MODERATOR]->(:Person {firstName: 'Abdul Wahid', lastName: 'Jahani'}) RETURN f.title",
+      "seconds": 7.0,
+      "gold_answer": [
+        [
+          "Wall of Abdul Wahid Jahani"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          206158434374,
+          "Wall of Abdul Wahid Jahani"
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "AG-11-06",
+      "type": "aggregation",
+      "template_id": "AG-11",
+      "question": "What is the number of forums that carry the tag \"The Age of the Understatement\"?",
+      "cypher": "MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name: \"The Age of the Understatement\"})\nRETURN count(DISTINCT f) AS forumCount",
+      "gold": "MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'The_Age_of_the_Understatement'}) RETURN count(DISTINCT f)",
+      "seconds": 9.1,
+      "gold_answer": [
+        [
+          1
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "MH-11-06",
+      "type": "multi_hop",
+      "template_id": "MH-11",
+      "question": "Which countries are home to the universities where friends of Andres Araujo Castro studied?",
+      "cypher": "MATCH (p:Person {firstName: 'Andres', lastName: 'Araujo Castro'})\nMATCH (p)-[:KNOWS]-(friend:Person)\nMATCH (friend)-[:STUDY_AT]->(uni:Organisation:University)\nMATCH (uni)-[:IS_LOCATED_IN]->(city:Place:City)-[:IS_PART_OF]->(country:Place:Country)\nRETURN DISTINCT country.id AS countryId, country.name AS countryName",
+      "gold": "MATCH (:Person {firstName: 'Andres', lastName: 'Araujo Castro'})-[:KNOWS]-(:Person)-[:STUDY_AT]->(:University)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k:Country) RETURN DISTINCT k.name",
+      "seconds": 9.2,
+      "gold_answer": [
+        [
+          "India"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0,
+          "India"
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "PA-11-06",
+      "type": "path",
+      "template_id": "PA-11",
+      "question": "Which people lie between Kamel Belaid and Elijah Otieno Ouma on the shortest friendship path connecting them?",
+      "cypher": "MATCH (p1:Person {firstName: 'Kamel', lastName: 'Belaid'}), (p2:Person {firstName: 'Elijah', lastName: 'Otieno Ouma'})\nMATCH path = shortestPath((p1)-[:KNOWS*]-(p2))\nRETURN [n IN nodes(path)[1..-1] | n] AS intermediatePeople",
+      "gold": "MATCH (a:Person {firstName: 'Kamel', lastName: 'Belaid'}), (b:Person {firstName: 'Elijah Otieno', lastName: 'Ouma'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) UNWIND nodes(p)[1..-1] AS m RETURN m.firstName, m.lastName",
+      "seconds": 9.6,
+      "gold_answer": [
+        [
+          "Bruna",
+          "Costa"
+        ],
+        [
+          "Emperor of Brazil",
+          "Silva"
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "TM-11-06",
+      "type": "temporal",
+      "template_id": "TM-11",
+      "question": "In 2012, how many posts, comments excluded, received a like from Alfredo Fernandez?",
+      "cypher": "MATCH (p:Person {firstName: 'Alfredo', lastName: 'Fernandez'})\nMATCH (p)-[l:LIKES]->(post:Message:Post)\nWHERE l.creationDate >= datetime('2012-01-01T00:00:00')\n  AND l.creationDate < datetime('2013-01-01T00:00:00')\nRETURN count(DISTINCT post) AS postCount",
+      "gold": "MATCH (:Person {firstName: 'Alfredo', lastName: 'Fernandez'})-[l:LIKES]->(m:Post) WHERE l.creationDate.year = 2012 RETURN count(DISTINCT m)",
+      "seconds": 3.3,
+      "gold_answer": [
+        [
+          87
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          87
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "LK-12-01",
+      "type": "lookup",
+      "template_id": "LK-12",
+      "question": "Who are the members of the forum \"Album 6 of Yuki Yamada\"?",
+      "cypher": "MATCH (f:Forum {title: \"Album 6 of Yuki Yamada\"})-[:HAS_MEMBER]->(p:Person)\nRETURN p.id AS personId, p.firstName AS firstName, p.lastName AS lastName",
+      "gold": "MATCH (:Forum {title: 'Album 6 of Yuki Yamada'})-[:HAS_MEMBER]->(p:Person) RETURN p.firstName, p.lastName",
+      "seconds": 6.6,
+      "gold_answer": [
+        [
+          "Emperor of Brazil",
+          "Dom Pedro II"
+        ],
+        [
+          "Francis",
+          "Santos"
+        ],
+        [
+          "Salim Ahmed",
+          "Binalshibh"
+        ],
+        [
+          "Edward",
+          "Ouma"
+        ],
+        [
+          "Li",
+          "Zhang"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 5,
+      "pred_preview": [
+        [
+          26388279067534,
+          "Emperor of Brazil",
+          "Dom Pedro II"
+        ],
+        [
+          19791209301374,
+          "Francis",
+          "Santos"
+        ],
+        [
+          6597069767242,
+          "Salim Ahmed",
+          "Binalshibh"
+        ],
+        [
+          6597069768211,
+          "Edward",
+          "Ouma"
+        ],
+        [
+          1161,
+          "Li",
+          "Zhang"
+        ]
+      ],
+      "exec_seconds": 0.02
+    },
+    {
+      "id": "AG-12-01",
+      "type": "aggregation",
+      "template_id": "AG-12",
+      "question": "Among the tags in the \"BaseballPlayer\" category, which one is attached to the largest number of posts (not counting comments)?",
+      "cypher": "MATCH (baseTC:TagClass {name: 'BaseballPlayer'})\nMATCH (tc:TagClass)-[:IS_SUBCLASS_OF*0..]->(baseTC)\nMATCH (t:Tag)-[:HAS_TYPE]->(tc)\nMATCH (p:Post:Message)-[:HAS_TAG]->(t)\nWITH t.name AS tagName, count(DISTINCT p) AS postCount\nORDER BY postCount DESC\nLIMIT 1\nRETURN tagName, postCount",
+      "gold": "MATCH (:TagClass {name: 'BaseballPlayer'})<-[:HAS_TYPE]-(t:Tag)<-[:HAS_TAG]-(p:Post) RETURN t.name, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1",
+      "seconds": 1.7,
+      "gold_answer": [
+        [
+          "Sammy_Sosa"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Sammy_Sosa",
+          337
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "MH-12-01",
+      "type": "multi_hop",
+      "template_id": "MH-12",
+      "question": "Which friends of Joseph Bose work for a company based in Japan?",
+      "cypher": "MATCH (j:Person {firstName: 'Joseph', lastName: 'Bose'})\nMATCH (j)-[:KNOWS]-(friend:Person)\nMATCH (friend)-[:WORK_AT]->(c:Company)\nMATCH (c)-[:IS_LOCATED_IN]->(country:Country {name: 'Japan'})\nRETURN friend.id AS friendId, friend.firstName AS firstName, friend.lastName AS lastName",
+      "gold": "MATCH (:Person {firstName: 'Joseph', lastName: 'Bose'})-[:KNOWS]-(f:Person)-[:WORK_AT]->(:Company)-[:IS_LOCATED_IN]->(:Country {name: 'Japan'}) RETURN DISTINCT f.firstName, f.lastName",
+      "seconds": 3.0,
+      "gold_answer": [
+        [
+          "Koji",
+          "Kato"
+        ],
+        [
+          "Shweta",
+          "Singh"
+        ],
+        [
+          "Kenji",
+          "Matsudaira"
+        ],
+        [
+          "Takeshi",
+          "Yamamoto"
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 7,
+      "pred_preview": [
+        [
+          10995116279272,
+          "Koji",
+          "Kato"
+        ],
+        [
+          10995116279272,
+          "Koji",
+          "Kato"
+        ],
+        [
+          17592186045739,
+          "Shweta",
+          "Singh"
+        ],
+        [
+          30786325577859,
+          "Kenji",
+          "Matsudaira"
+        ],
+        [
+          24189255812607,
+          "Takeshi",
+          "Yamamoto"
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "PA-12-01",
+      "type": "path",
+      "template_id": "PA-12",
+      "question": "How many people are exactly three friendship links away from Ernst Lederer, meaning their shortest friendship path to Ernst Lederer has exactly 3 links?",
+      "cypher": "MATCH (e:Person {firstName: 'Ernst', lastName: 'Lederer'})\nMATCH (p:Person)\nWHERE (e)-[:KNOWS*3]-(p) AND NOT (e)-[:KNOWS*1..2]-(p)\nRETURN count(DISTINCT p) AS three_hop_friends",
+      "gold": "MATCH (p:Person {firstName: 'Ernst', lastName: 'Lederer'}) OPTIONAL MATCH (p)-[:KNOWS*1..2]-(x:Person) WITH p, collect(DISTINCT x) + [p] AS near MATCH (p)-[:KNOWS*3]-(f:Person) WHERE NOT f IN near RETURN count(DISTINCT f)",
+      "seconds": 7.9,
+      "gold_answer": [
+        [
+          994
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          994
+        ]
+      ],
+      "exec_seconds": 0.72
+    },
+    {
+      "id": "TM-12-01",
+      "type": "temporal",
+      "template_id": "TM-12",
+      "question": "Which forums did Tom Cauvin join in January 2012?",
+      "cypher": "MATCH (p:Person {firstName: 'Tom', lastName: 'Cauvin'})- [hm:HAS_MEMBER]->(f:Forum)\nWHERE hm.joinDate >= datetime('2012-01-01T00:00:00') \n  AND hm.joinDate <  datetime('2012-02-01T00:00:00')\nRETURN f.id AS forumId, f.title AS forumTitle",
+      "gold": "MATCH (f:Forum)-[m:HAS_MEMBER]->(:Person {firstName: 'Tom', lastName: 'Cauvin'}) WHERE m.joinDate.year = 2012 AND m.joinDate.month = 1 RETURN f.title",
+      "seconds": 9.3,
+      "gold_answer": [
+        [
+          "Album 2 of Anupam Reddy"
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "LK-12-02",
+      "type": "lookup",
+      "template_id": "LK-12",
+      "question": "Which people belong to the forum \"Album 4 of Baby Yang\"?",
+      "cypher": "MATCH (f:Forum {title: \"Album 4 of Baby Yang\"})<-[:HAS_MEMBER]-(p:Person)\nRETURN p.",
+      "gold": "MATCH (:Forum {title: 'Album 4 of Baby Yang'})-[:HAS_MEMBER]->(p:Person) RETURN p.firstName, p.lastName",
+      "seconds": 6.2,
+      "gold_answer": [
+        [
+          "John",
+          "Chopra"
+        ]
+      ],
+      "verdict": "execution_error",
+      "error": "Neo.ClientError.Statement.SyntaxError: Invalid input '': expected an identifier (line 2, column 10 (offset: 83))",
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "AG-12-02",
+      "type": "aggregation",
+      "template_id": "AG-12",
+      "question": "Which tag of the \"Writer\" category appears on the most posts, comments excluded?",
+      "cypher": "MATCH (t:Tag)-[:HAS_TYPE]->(tc:TagClass {name: 'Writer'})\nMATCH (p:Post:Message)-[:HAS_TAG]->(t)\nWITH t, count(DISTINCT p) AS postCount\nORDER BY postCount DESC\nLIMIT 1\nRETURN t.name AS tag, postCount",
+      "gold": "MATCH (:TagClass {name: 'Writer'})<-[:HAS_TYPE]-(t:Tag)<-[:HAS_TAG]-(p:Post) RETURN t.name, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1",
+      "seconds": 7.6,
+      "gold_answer": [
+        [
+          "Jorge_Luis_Borges"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Jorge_Luis_Borges",
+          134
+        ]
+      ],
+      "exec_seconds": 0.03
+    },
+    {
+      "id": "MH-12-02",
+      "type": "multi_hop",
+      "template_id": "MH-12",
+      "question": "Who among Anucha Supinyo's friends works at a company located in Nicaragua?",
+      "cypher": "MATCH (a:Person {firstName: 'Anucha', lastName: 'Supinyo'})\nMATCH (a)-[:KNOWS]-(f:Person)\nMATCH (f)-[:WORK_AT]->(c:Company)-[:IS_LOCATED_IN]->(country:Country {name: 'Nicaragua'})\nRETURN DISTINCT f.id AS id, f.firstName AS firstName, f.lastName AS lastName",
+      "gold": "MATCH (:Person {firstName: 'Anucha', lastName: 'Supinyo'})-[:KNOWS]-(f:Person)-[:WORK_AT]->(:Company)-[:IS_LOCATED_IN]->(:Country {name: 'Nicaragua'}) RETURN DISTINCT f.firstName, f.lastName",
+      "seconds": 2.9,
+      "gold_answer": [
+        [
+          "Jae-Jin",
+          "Park"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          4398046511180,
+          "Jae-Jin",
+          "Park"
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "PA-12-02",
+      "type": "path",
+      "template_id": "PA-12",
+      "question": "Counting only people whose shortest friendship path to Eddie Aquino is exactly 3 links long, how many such people are there?",
+      "cypher": "MATCH (eddie:Person {firstName: 'Eddie', lastName: 'Aquino'})\nMATCH (p:Person)\nWHERE p <> eddie\nWITH p, eddie, shortestPath((p)-[:KNOWS*]-(eddie)) AS sp\nWHERE length(sp) = 3\nRETURN count(DISTINCT p) AS count",
+      "gold": "MATCH (p:Person {firstName: 'Eddie', lastName: 'Aquino'}) OPTIONAL MATCH (p)-[:KNOWS*1..2]-(x:Person) WITH p, collect(DISTINCT x) + [p] AS near MATCH (p)-[:KNOWS*3]-(f:Person) WHERE NOT f IN near RETURN count(DISTINCT f)",
+      "seconds": 11.7,
+      "gold_answer": [
+        [
+          1034
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          1034
+        ]
+      ],
+      "exec_seconds": 0.04
+    },
+    {
+      "id": "TM-12-02",
+      "type": "temporal",
+      "template_id": "TM-12",
+      "question": "In March 2012, which forums did Abay Ibrahim Kanapyanov become a member of?",
+      "cypher": "MATCH (p:Person {firstName: 'Abay', lastName: 'Kanapyanov'})\nMATCH (f:Forum)-[r:HAS_MEMBER]->(p)\nWHERE r.joinDate >= datetime('2012-03-01T00:00:00')\n  AND r.joinDate < datetime('2012-04-01T00:00:00')\nRETURN f.title AS forumTitle, f.id AS forumId",
+      "gold": "MATCH (f:Forum)-[m:HAS_MEMBER]->(:Person {firstName: 'Abay Ibrahim', lastName: 'Kanapyanov'}) WHERE m.joinDate.year = 2012 AND m.joinDate.month = 3 RETURN f.title",
+      "seconds": 2.2,
+      "gold_answer": [
+        [
+          "Album 8 of K. Bose"
+        ],
+        [
+          "Album 1 of Salim Ahmed Binalshibh"
+        ],
+        [
+          "Album 21 of Babar Iqbal"
+        ],
+        [
+          "Album 2 of Babar Iqbal"
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "LK-12-03",
+      "type": "lookup",
+      "template_id": "LK-12",
+      "question": "Who has joined the forum \"Album 6 of Lev Kuzmina\"?",
+      "cypher": "MATCH (f:Forum {title: \"Album 6 of Lev Kuzmina\"})-[:HAS_MEMBER]->(p:Person)\nRETURN p.id AS personId, p.firstName, p.lastName",
+      "gold": "MATCH (:Forum {title: 'Album 6 of Lev Kuzmina'})-[:HAS_MEMBER]->(p:Person) RETURN p.firstName, p.lastName",
+      "seconds": 5.0,
+      "gold_answer": [
+        [
+          "Taras",
+          "Kofler"
+        ],
+        [
+          "Zhang",
+          "Wei"
+        ],
+        [
+          "Juliana",
+          "Silva"
+        ],
+        [
+          "Alyaksey",
+          "Akhiezer"
+        ],
+        [
+          "The",
+          "Kunda"
+        ],
+        [
+          "Mikhail",
+          "Popov"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 6,
+      "pred_preview": [
+        [
+          13194139533433,
+          "Taras",
+          "Kofler"
+        ],
+        [
+          8796093022887,
+          "Zhang",
+          "Wei"
+        ],
+        [
+          15393162789274,
+          "Juliana",
+          "Silva"
+        ],
+        [
+          24189255812639,
+          "Alyaksey",
+          "Akhiezer"
+        ],
+        [
+          24189255811566,
+          "The",
+          "Kunda"
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "AG-12-03",
+      "type": "aggregation",
+      "template_id": "AG-12",
+      "question": "Among the tags in the \"Comedian\" category, which one is attached to the largest number of posts (not counting comments)?",
+      "cypher": "MATCH (tc:TagClass {name: 'Comedian'})\nMATCH (t:Tag)-[:HAS_TYPE]->(tc)\nMATCH (p:Post:Message)-[:HAS_TAG]->(t)\nRETURN t.name AS tag, count(p) AS postCount\nORDER BY postCount DESC\nLIMIT 1",
+      "gold": "MATCH (:TagClass {name: 'Comedian'})<-[:HAS_TYPE]-(t:Tag)<-[:HAS_TAG]-(p:Post) RETURN t.name, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1",
+      "seconds": 7.6,
+      "gold_answer": [
+        [
+          "Charlie_Chaplin"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Charlie_Chaplin",
+          29
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "MH-12-03",
+      "type": "multi_hop",
+      "template_id": "MH-12",
+      "question": "Which friends of Deepa Irani work for a company based in Yemen?",
+      "cypher": "MATCH (deep:Person {firstName: 'Deepa', lastName: 'Irani'})\nMATCH (deep)-[:KNOWS]-(friend:Person)\nMATCH (friend)-[:WORK_AT]->(comp:Company:Organisation)-[:IS_LOCATED_IN]->(c:Country:Place {name: 'Yemen'})\nRETURN friend.id AS friendId, friend.firstName, friend.lastName, comp.name AS companyName",
+      "gold": "MATCH (:Person {firstName: 'Deepa', lastName: 'Irani'})-[:KNOWS]-(f:Person)-[:WORK_AT]->(:Company)-[:IS_LOCATED_IN]->(:Country {name: 'Yemen'}) RETURN DISTINCT f.firstName, f.lastName",
+      "seconds": 10.4,
+      "gold_answer": [
+        [
+          "Salim Ahmed",
+          "Binalshibh"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          6597069767242,
+          "Salim Ahmed",
+          "Binalshibh",
+          "Felix_Airways"
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "PA-12-03",
+      "type": "path",
+      "template_id": "PA-12",
+      "question": "How many people are exactly three friendship links away from Lena Nilsson, meaning their shortest friendship path to Lena Nilsson has exactly 3 links?",
+      "cypher": "MATCH (l:Person {firstName: 'Lena', lastName: 'Nilsson'})\nMATCH (p:Person)\nWHERE p <> l\nMATCH p = shortestPath((l)-[:KNOWS*..3]-(p))\nWHERE length(p) = 3\nRETURN count(DISTINCT p) AS count",
+      "gold": "MATCH (p:Person {firstName: 'Lena', lastName: 'Nilsson'}) OPTIONAL MATCH (p)-[:KNOWS*1..2]-(x:Person) WITH p, collect(DISTINCT x) + [p] AS near MATCH (p)-[:KNOWS*3]-(f:Person) WHERE NOT f IN near RETURN count(DISTINCT f)",
+      "seconds": 9.0,
+      "gold_answer": [
+        [
+          1053
+        ]
+      ],
+      "verdict": "execution_error",
+      "error": "Neo.ClientError.Statement.SyntaxError: Variable `p` already declared (line 4, column 7 (offset: 94))",
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "TM-12-03",
+      "type": "temporal",
+      "template_id": "TM-12",
+      "question": "Which forums did Marcel Haddou join in August 2011?",
+      "cypher": "MATCH (p:Person {firstName: 'Marcel', lastName: 'Haddou'})<-[:HAS_MEMBER {joinDate: jd}]-(f:Forum)\nWHERE jd >= datetime('2011-08-01T00:00:00') AND jd < datetime('2011-09-01T00:00:00')\nRETURN f.title AS forumTitle, f.id AS forumId",
+      "gold": "MATCH (f:Forum)-[m:HAS_MEMBER]->(:Person {firstName: 'Marcel', lastName: 'Haddou'}) WHERE m.joinDate.year = 2011 AND m.joinDate.month = 8 RETURN f.title",
+      "seconds": 10.3,
+      "gold_answer": [
+        [
+          "Wall of Marat Kolessov"
+        ]
+      ],
+      "verdict": "execution_error",
+      "error": "Neo.ClientError.Statement.SyntaxError: Variable `jd` not defined (line 1, column 85 (offset: 84))",
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "LK-12-04",
+      "type": "lookup",
+      "template_id": "LK-12",
+      "question": "Who are the members of the forum \"Album 4 of Mee Vongvichit\"?",
+      "cypher": "MATCH (f:Forum {title: \"Album 4 of Mee Vongvichit\"})-[:HAS_MEMBER]->(p:Person)\nRETURN p.id AS personId, p.firstName, p.lastName",
+      "gold": "MATCH (:Forum {title: 'Album 4 of Mee Vongvichit'})-[:HAS_MEMBER]->(p:Person) RETURN p.firstName, p.lastName",
+      "seconds": 7.4,
+      "gold_answer": [
+        [
+          "Binh",
+          "Nguyen"
+        ],
+        [
+          "Anh",
+          "Ha"
+        ],
+        [
+          "Anucha",
+          "Supinyo"
+        ],
+        [
+          "Yang",
+          "Chen"
+        ],
+        [
+          "Ching",
+          "Do"
+        ],
+        [
+          "Bingbing",
+          "Liu"
+        ],
+        [
+          "Arjun",
+          "Khan"
+        ],
+        [
+          "Emperor of Brazil",
+          "Dom Pedro II"
+        ],
+        [
+          "Hideo",
+          "Suzuki"
+        ],
+        [
+          "Annemarie",
+          "Bos"
+        ],
+        [
+          "John",
+          "Wilson"
+        ],
+        [
+          "Pol",
+          "Dara"
+        ],
+        [
+          "Don",
+          "Hoang"
+        ],
+        [
+          "Anh",
+          "Nguyen"
+        ],
+        [
+          "Jesus",
+          "Mendez"
+        ],
+        [
+          "Anh",
+          "Pham"
+        ],
+        [
+          "Wilhelm",
+          "Muller"
+        ],
+        [
+          "Shweta",
+          "Kumar"
+        ],
+        [
+          "Heinz",
+          "Frank"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 19,
+      "pred_preview": [
+        [
+          4398046512532,
+          "Binh",
+          "Nguyen"
+        ],
+        [
+          8796093023234,
+          "Anh",
+          "Ha"
+        ],
+        [
+          2199023255817,
+          "Anucha",
+          "Supinyo"
+        ],
+        [
+          13194139534191,
+          "Yang",
+          "Chen"
+        ],
+        [
+          1160,
+          "Ching",
+          "Do"
+        ]
+      ],
+      "exec_seconds": 0.02
+    },
+    {
+      "id": "AG-12-04",
+      "type": "aggregation",
+      "template_id": "AG-12",
+      "question": "Which tag of the \"SoccerPlayer\" category appears on the most posts, comments excluded?",
+      "cypher": "MATCH (t:Tag)-[:HAS_TYPE]->(tc:TagClass)\nWHERE tc.name = \"SoccerPlayer\" OR (tc)-[:IS_SUBCLASS_OF*]->(:TagClass {name: \"SoccerPlayer\"})\nWITH t\nMATCH (p:Post)-[:HAS_TAG]->(t)\nRETURN t.id AS tagId, t.name AS tagName, count(p) AS postCount\nORDER BY postCount DESC\nLIMIT 1",
+      "gold": "MATCH (:TagClass {name: 'SoccerPlayer'})<-[:HAS_TYPE]-(t:Tag)<-[:HAS_TAG]-(p:Post) RETURN t.name, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1",
+      "seconds": 1.3,
+      "gold_answer": [
+        [
+          "Luís_Figo"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          1602,
+          "Luís_Figo",
+          47
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "MH-12-04",
+      "type": "multi_hop",
+      "template_id": "MH-12",
+      "question": "Who among Alvaro Araujo Castro's friends works at a company located in Papua New Guinea?",
+      "cypher": "MATCH (p:Person {firstName: 'Alvaro', lastName: 'Araujo Castro'})\nMATCH (p)-[:KNOWS]-(friend:Person)\nMATCH (friend)-[:WORK_AT]->(c:Company)\nMATCH (c)-[:IS_LOCATED_IN]->(country:Country {name: 'Papua New Guinea'})\nRETURN friend.id AS id, friend.firstName AS firstName, friend.lastName AS lastName",
+      "gold": "MATCH (:Person {firstName: 'Alvaro', lastName: 'Araujo Castro'})-[:KNOWS]-(f:Person)-[:WORK_AT]->(:Company)-[:IS_LOCATED_IN]->(:Country {name: 'Papua_New_Guinea'}) RETURN DISTINCT f.firstName, f.lastName",
+      "seconds": 7.2,
+      "gold_answer": [
+        [
+          "Rodrigo",
+          "Balmaceda"
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "PA-12-04",
+      "type": "path",
+      "template_id": "PA-12",
+      "question": "Counting only people whose shortest friendship path to Dmytro Eduard is exactly 3 links long, how many such people are there?",
+      "cypher": "MATCH (target:Person {firstName: 'Dmytro', lastName: 'Eduard'})\nMATCH (p:Person)\nWHERE p <> target\n  AND length(shortestPath((target)-[:KNOWS*..3]-(p))) = 3\nRETURN count(DISTINCT p) AS count",
+      "gold": "MATCH (p:Person {firstName: 'Dmytro', lastName: 'Eduard'}) OPTIONAL MATCH (p)-[:KNOWS*1..2]-(x:Person) WITH p, collect(DISTINCT x) + [p] AS near MATCH (p)-[:KNOWS*3]-(f:Person) WHERE NOT f IN near RETURN count(DISTINCT f)",
+      "seconds": 12.2,
+      "gold_answer": [
+        [
+          1038
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          1038
+        ]
+      ],
+      "exec_seconds": 0.02
+    },
+    {
+      "id": "TM-12-04",
+      "type": "temporal",
+      "template_id": "TM-12",
+      "question": "In April 2011, which forums did Peter Taylor become a member of?",
+      "cypher": "MATCH (p:Person {firstName: 'Peter', lastName: 'Taylor'})\nMATCH (f:Forum)-[r:HAS_MEMBER]->(p)\nWHERE r.joinDate >= datetime('2011-04-01T00:00:00')\n  AND r.joinDate < datetime('2011-05-01T00:00:00')\nRETURN f.id AS forumId, f.title AS forumTitle",
+      "gold": "MATCH (f:Forum)-[m:HAS_MEMBER]->(:Person {firstName: 'Peter', lastName: 'Taylor'}) WHERE m.joinDate.year = 2011 AND m.joinDate.month = 4 RETURN f.title",
+      "seconds": 5.3,
+      "gold_answer": [
+        [
+          "Album 24 of Jae-Jin Park"
+        ],
+        [
+          "Album 7 of Philibert Roindefo"
+        ],
+        [
+          "Album 12 of Mehmet Ayhan"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 3,
+      "pred_preview": [
+        [
+          206158443743,
+          "Album 24 of Jae-Jin Park"
+        ],
+        [
+          206158433487,
+          "Album 7 of Philibert Roindefo"
+        ],
+        [
+          343597385876,
+          "Album 12 of Mehmet Ayhan"
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "LK-12-05",
+      "type": "lookup",
+      "template_id": "LK-12",
+      "question": "Which people belong to the forum \"Album 5 of Zhong Yang\"?",
+      "cypher": "MATCH (f:Forum {title: \"Album 5 of Zhong Yang\"})<-[:HAS_MEMBER|HAS_MODERATOR]-(p:Person)\nRETURN p.id AS personId, p.firstName, p.lastName",
+      "gold": "MATCH (:Forum {title: 'Album 5 of Zhong Yang'})-[:HAS_MEMBER]->(p:Person) RETURN p.firstName, p.lastName",
+      "seconds": 10.2,
+      "gold_answer": [
+        [
+          "A.",
+          "Chatterjee"
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.02
+    },
+    {
+      "id": "AG-12-05",
+      "type": "aggregation",
+      "template_id": "AG-12",
+      "question": "Among the tags in the \"AmericanFootballPlayer\" category, which one is attached to the largest number of posts (not counting comments)?",
+      "cypher": "MATCH (tc:TagClass {name: 'AmericanFootballPlayer'})\nMATCH (t:Tag)-[:HAS_TYPE]->(tc)\nMATCH (p:Post:Message)-[:HAS_TAG]->(t)\nRETURN t.name AS tag, count(DISTINCT p) AS postCount\nORDER BY postCount DESC\nLIMIT 1",
+      "gold": "MATCH (:TagClass {name: 'AmericanFootballPlayer'})<-[:HAS_TYPE]-(t:Tag)<-[:HAS_TAG]-(p:Post) RETURN t.name, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1",
+      "seconds": 1.0,
+      "gold_answer": [
+        [
+          "O._J._Simpson"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "O._J._Simpson",
+          7
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "MH-12-05",
+      "type": "multi_hop",
+      "template_id": "MH-12",
+      "question": "Which friends of André Abdelli work for a company based in Wales?",
+      "cypher": "MATCH (p:Person {firstName: 'André', lastName: 'Abdelli'})-[:KNOWS]-(f:Person)-[:WORK_AT]->(c:Company)-[:IS_LOCATED_IN]->(co:Country)\nWHERE co.name = 'Wales'\nRETURN DISTINCT f.id AS friendId, f.firstName, f.lastName",
+      "gold": "MATCH (:Person {firstName: 'André', lastName: 'Abdelli'})-[:KNOWS]-(f:Person)-[:WORK_AT]->(:Company)-[:IS_LOCATED_IN]->(:Country {name: 'Wales'}) RETURN DISTINCT f.firstName, f.lastName",
+      "seconds": 7.2,
+      "gold_answer": [
+        [
+          "Karl",
+          "Kurková"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          17592186045382,
+          "Karl",
+          "Kurková"
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "PA-12-05",
+      "type": "path",
+      "template_id": "PA-12",
+      "question": "How many people are exactly three friendship links away from Peter Cooper, meaning their shortest friendship path to Peter Cooper has exactly 3 links?",
+      "cypher": "MATCH (p:Person {firstName: 'Peter', lastName: 'Cooper'}), (other:Person)\nWHERE p <> other\n  AND length(shortestPath((p)-[:KNOWS*]-(other))) = 3\nRETURN count(DISTINCT other) AS threeHopFriends",
+      "gold": "MATCH (p:Person {firstName: 'Peter', lastName: 'Cooper'}) OPTIONAL MATCH (p)-[:KNOWS*1..2]-(x:Person) WITH p, collect(DISTINCT x) + [p] AS near MATCH (p)-[:KNOWS*3]-(f:Person) WHERE NOT f IN near RETURN count(DISTINCT f)",
+      "seconds": 9.9,
+      "gold_answer": [
+        [
+          1017
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          1017
+        ]
+      ],
+      "exec_seconds": 0.04
+    },
+    {
+      "id": "TM-12-05",
+      "type": "temporal",
+      "template_id": "TM-12",
+      "question": "Which forums did James Williams join in March 2012?",
+      "cypher": "MATCH (p:Person {firstName: 'James', lastName: 'Williams'})\nMATCH (f:Forum)-[r:HAS_MEMBER]->(p)\nWHERE r.joinDate >= datetime('2012-03-01T00:00:00')\n  AND r.joinDate < datetime('2012-04-01T00:00:00')\nRETURN f.id AS forumId, f.title AS forumTitle",
+      "gold": "MATCH (f:Forum)-[m:HAS_MEMBER]->(:Person {firstName: 'James', lastName: 'Williams'}) WHERE m.joinDate.year = 2012 AND m.joinDate.month = 3 RETURN f.title",
+      "seconds": 1.8,
+      "gold_answer": [
+        [
+          "Album 3 of John Brown"
+        ],
+        [
+          "Wall of Anh Nguyen"
+        ],
+        [
+          "Album 12 of Tom Brown"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 3,
+      "pred_preview": [
+        [
+          824633735483,
+          "Album 3 of John Brown"
+        ],
+        [
+          893353209190,
+          "Wall of Anh Nguyen"
+        ],
+        [
+          481036342532,
+          "Album 12 of Tom Brown"
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "LK-12-06",
+      "type": "lookup",
+      "template_id": "LK-12",
+      "question": "Who has joined the forum \"Album 24 of Roger Jones\"?",
+      "cypher": "MATCH (f:Forum {title: \"Album 24 of Roger Jones\"})-[:HAS_MEMBER {joinDate: joinDate}]->(p:Person)\nRETURN p.id AS personId, p.firstName, p.lastName, joinDate",
+      "gold": "MATCH (:Forum {title: 'Album 24 of Roger Jones'})-[:HAS_MEMBER]->(p:Person) RETURN p.firstName, p.lastName",
+      "seconds": 9.1,
+      "gold_answer": [
+        [
+          "Abdoulaye",
+          "Djibo"
+        ],
+        [
+          "Juan",
+          "Aquino"
+        ],
+        [
+          "Karim",
+          "Bhiari"
+        ]
+      ],
+      "verdict": "execution_error",
+      "error": "Neo.ClientError.Statement.SyntaxError: Variable `joinDate` not defined (line 1, column 76 (offset: 75))",
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "AG-12-06",
+      "type": "aggregation",
+      "template_id": "AG-12",
+      "question": "Which tag of the \"SoccerManager\" category appears on the most posts, comments excluded?",
+      "cypher": "MATCH (tc:TagClass {name: \"SoccerManager\"})<-[:HAS_TYPE]-(t:Tag)\nMATCH (p:Post:Message)-[:HAS_TAG]->t\nRETURN t.name AS tag, count(p) AS postCount\nORDER BY postCount DESC\nLIMIT 1",
+      "gold": "MATCH (:TagClass {name: 'SoccerManager'})<-[:HAS_TYPE]-(t:Tag)<-[:HAS_TAG]-(p:Post) RETURN t.name, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1",
+      "seconds": 4.5,
+      "gold_answer": [
+        [
+          "Sven-Göran_Eriksson"
+        ]
+      ],
+      "verdict": "execution_error",
+      "error": "Neo.ClientError.Statement.SyntaxError: Invalid input 't': expected '(' (line 2, column 36 (offset: 100))",
+      "exec_seconds": 0.03
+    },
+    {
+      "id": "MH-12-06",
+      "type": "multi_hop",
+      "template_id": "MH-12",
+      "question": "Who among K. Bose's friends works at a company located in Scotland?",
+      "cypher": "MATCH (k:Person {firstName: 'K.', lastName: 'Bose'})\nMATCH (k)-[:KNOWS]-(friend:Person)\nMATCH (friend)-[:WORK_AT]->(c:Organisation:Company)\nMATCH (c)-[:IS_LOCATED_IN]->(country:Place:Country {name: 'Scotland'})\nRETURN friend.id AS id, friend.firstName AS firstName, friend.lastName AS lastName",
+      "gold": "MATCH (:Person {firstName: 'K.', lastName: 'Bose'})-[:KNOWS]-(f:Person)-[:WORK_AT]->(:Company)-[:IS_LOCATED_IN]->(:Country {name: 'Scotland'}) RETURN DISTINCT f.firstName, f.lastName",
+      "seconds": 4.6,
+      "gold_answer": [
+        [
+          "Chris",
+          "Hall"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          24189255811663,
+          "Chris",
+          "Hall"
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "PA-12-06",
+      "type": "path",
+      "template_id": "PA-12",
+      "question": "Counting only people whose shortest friendship path to Charlie Huang is exactly 3 links long, how many such people are there?",
+      "cypher": "MATCH (target:Person {firstName: 'Charlie', lastName: 'Huang'})\nMATCH path = shortestPath((p:Person)-[:KNOWS*]-(target))\nWHERE length(path) = 3\nRETURN count(DISTINCT p) AS count",
+      "gold": "MATCH (p:Person {firstName: 'Charlie', lastName: 'Huang'}) OPTIONAL MATCH (p)-[:KNOWS*1..2]-(x:Person) WITH p, collect(DISTINCT x) + [p] AS near MATCH (p)-[:KNOWS*3]-(f:Person) WHERE NOT f IN near RETURN count(DISTINCT f)",
+      "seconds": 2.9,
+      "gold_answer": [
+        [
+          937
+        ]
+      ],
+      "verdict": "timeout",
+      "error": "Neo.ClientError.Transaction.TransactionTimedOutClientConfiguration: The transaction has been terminated. Retry your operation in a new transaction, and you should see a successful result. The transaction has not completed within the timeout specified at its start by the client. You may want to retry with a longer timeout.",
+      "exec_seconds": 30.59
+    },
+    {
+      "id": "TM-12-06",
+      "type": "temporal",
+      "template_id": "TM-12",
+      "question": "In July 2010, which forums did Kamal Aziz become a member of?",
+      "cypher": "MATCH (p:Person {firstName: 'Kamal', lastName: 'Aziz'})- [hm:HAS_MEMBER]->(f:Forum)\nWHERE hm.joinDate >= datetime('2010-07-01T00:00:00') AND hm.joinDate < datetime('2010-08-01T00:00:00')\nRETURN f.id AS forumId, f.title AS forumTitle",
+      "gold": "MATCH (f:Forum)-[m:HAS_MEMBER]->(:Person {firstName: 'Kamal', lastName: 'Aziz'}) WHERE m.joinDate.year = 2010 AND m.joinDate.month = 7 RETURN f.title",
+      "seconds": 2.0,
+      "gold_answer": [
+        [
+          "Wall of Fritz Engel"
+        ],
+        [
+          "Wall of Jae-Jin Park"
+        ],
+        [
+          "Wall of Mikhail Popov"
+        ],
+        [
+          "Wall of Arnold Laur"
+        ],
+        [
+          "Wall of Mahmoud Ali"
+        ],
+        [
+          "Wall of Dumitru David"
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "LK-13-01",
+      "type": "lookup",
+      "template_id": "LK-13",
+      "question": "In which year did Emilio Fernandez start working at Aero Caribbean?",
+      "cypher": "MATCH (p:Person {firstName: 'Emilio', lastName: 'Fernandez'})-[r:WORK_AT]->(c:Company {name: 'Aero Caribbean'})\nRETURN r.workFrom AS startYear",
+      "gold": "MATCH (:Person {firstName: 'Emilio', lastName: 'Fernandez'})-[w:WORK_AT]->(:Company {name: 'Aero_Caribbean'}) RETURN w.workFrom",
+      "seconds": 3.7,
+      "gold_answer": [
+        [
+          2009
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "AG-13-01",
+      "type": "aggregation",
+      "template_id": "AG-13",
+      "question": "How many likes in total have the posts written by Mee Vongvichit received (not counting likes on comments)?",
+      "cypher": "MATCH (p:Person {firstName: 'Mee', lastName: 'Vongvichit'})\nMATCH (post:Post:Message)-[:HAS_CREATOR]->(p)\nMATCH (liker:Person)-[l:LIKES]->(post)\nRETURN count(l) AS totalLikes",
+      "gold": "MATCH (:Person {firstName: 'Mee', lastName: 'Vongvichit'})<-[:HAS_CREATOR]-(m:Post)<-[l:LIKES]-(:Person) RETURN count(l)",
+      "seconds": 1.4,
+      "gold_answer": [
+        [
+          216
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          216
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "MH-13-01",
+      "type": "multi_hop",
+      "template_id": "MH-13",
+      "question": "Who wrote the posts that Jacques Van Mau Ha has replied to directly with a comment?",
+      "cypher": "MATCH (j:Person {firstName: 'Jacques', lastName: 'Van Mau Ha'})\nMATCH (c:Comment)-[:HAS_CREATOR]->(j)\nMATCH (c)-[:REPLY_OF]->(p:Post)\nMATCH (p)-[:HAS_CREATOR]->(author:Person)\nRETURN DISTINCT author.id AS authorId, author.firstName AS firstName, author.lastName AS lastName",
+      "gold": "MATCH (:Person {firstName: 'Jacques Van Mau', lastName: 'Ha'})<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(a:Person) RETURN DISTINCT a.firstName, a.lastName",
+      "seconds": 1.2,
+      "gold_answer": [
+        [
+          "Carlos",
+          "Santos"
+        ],
+        [
+          "Linas",
+          "Mamontovas"
+        ],
+        [
+          "Anh",
+          "Nguyen"
+        ],
+        [
+          "Lin",
+          "Yang"
+        ],
+        [
+          "K.",
+          "Rao"
+        ],
+        [
+          "Karim",
+          "Ambane"
+        ],
+        [
+          "Shweta",
+          "Singh"
+        ],
+        [
+          "Kieu Cong",
+          "Do"
+        ],
+        [
+          "Shweta",
+          "Kapoor"
+        ],
+        [
+          "Henri",
+          "Martens"
+        ],
+        [
+          "Fritz",
+          "Fischer"
+        ],
+        [
+          "Jesus",
+          "Mendez"
+        ],
+        [
+          "Wei",
+          "Huang"
+        ],
+        [
+          "Jie",
+          "Zhang"
+        ],
+        [
+          "Pablo",
+          "Bernal"
+        ],
+        [
+          "Lei",
+          "Zhang"
+        ],
+        [
+          "Pol",
+          "Dara"
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "PA-13-01",
+      "type": "path",
+      "template_id": "PA-13",
+      "question": "What is the length, in friendship links, of the shortest friendship path from Babar Malik to anyone else who studied at National University of Rosario?",
+      "cypher": "MATCH (p:Person {firstName: 'Babar', lastName: 'Malik'})\nMATCH (uni:Organisation:University {name: 'National University of Rosario'})\nMATCH (target:Person)-[:STUDY_AT]->(uni)\nWHERE target <> p\nWITH p, collect(target) AS targets\nMATCH path = shortestPath((p)-[:KNOWS*..10]-(t))\nWHERE t IN targets\nRETURN length(path) AS shortestFriendshipLength\nORDER BY shortestFriendshipLength ASC\nLIMIT 1",
+      "gold": "MATCH (a:Person {firstName: 'Babar', lastName: 'Malik'}), (b:Person)-[:STUDY_AT]->(:University {name: 'National_University_of_Rosario'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d",
+      "seconds": 1.6,
+      "gold_answer": [
+        [
+          2
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "TM-13-01",
+      "type": "temporal",
+      "template_id": "TM-13",
+      "question": "In which year did Yitzhak Peretz write the most posts (not counting comments)?",
+      "cypher": "MATCH (p:Person {firstName: 'Yitzhak', lastName: 'Peretz'})<-[:HAS_CREATOR]-(post:Post:Message)\nWITH post.creationDate.year AS year, count(post) AS postCount\nORDER BY postCount DESC, year\nLIMIT 1\nRETURN year",
+      "gold": "MATCH (:Person {firstName: 'Yitzhak', lastName: 'Peretz'})<-[:HAS_CREATOR]-(p:Post) RETURN p.creationDate.year AS year, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1",
+      "seconds": 1.5,
+      "gold_answer": [
+        [
+          2011
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          2011
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "LK-13-02",
+      "type": "lookup",
+      "template_id": "LK-13",
+      "question": "Since what year has Linas Mamontovas been employed by Aviavilsa?",
+      "cypher": "MATCH (p:Person {firstName: 'Linas', lastName: 'Mamontovas'})- [w:WORK_AT]->(c:Company {name: 'Aviavilsa'})\nRETURN w.workFrom AS year",
+      "gold": "MATCH (:Person {firstName: 'Linas', lastName: 'Mamontovas'})-[w:WORK_AT]->(:Company {name: 'Aviavilsa'}) RETURN w.workFrom",
+      "seconds": 1.7,
+      "gold_answer": [
+        [
+          2003
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          2003
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "AG-13-02",
+      "type": "aggregation",
+      "template_id": "AG-13",
+      "question": "In total, how many likes did Rudolf Engel's posts get, excluding likes on their comments?",
+      "cypher": "MATCH (p:Person {firstName: 'Rudolf', lastName: 'Engel'})\nMATCH (post:Post:Message)-[:HAS_CREATOR]->p\nMATCH (:Person)-[l:LIKES]->(post)\nRETURN count(l) AS totalLikes",
+      "gold": "MATCH (:Person {firstName: 'Rudolf', lastName: 'Engel'})<-[:HAS_CREATOR]-(m:Post)<-[l:LIKES]-(:Person) RETURN count(l)",
+      "seconds": 1.3,
+      "gold_answer": [
+        [
+          165
+        ]
+      ],
+      "verdict": "execution_error",
+      "error": "Neo.ClientError.Statement.SyntaxError: Invalid input 'p': expected '(' (line 2, column 43 (offset: 100))",
+      "exec_seconds": 0.02
+    },
+    {
+      "id": "MH-13-02",
+      "type": "multi_hop",
+      "template_id": "MH-13",
+      "question": "Whose posts has Albaye Papa Diouf commented on directly?",
+      "cypher": "MATCH (alb:Person {firstName: \"Albaye\", lastName: \"Papa Diouf\"})\nMATCH (c:Comment)-[:HAS_CREATOR]->(alb)\nMATCH (c)-[:REPLY_OF]->(post:Post)\nMATCH (post)-[:HAS_CREATOR]->(owner:Person)\nRETURN DISTINCT owner.id AS personId, owner.firstName AS firstName, owner.lastName AS lastName",
+      "gold": "MATCH (:Person {firstName: 'Albaye Papa', lastName: 'Diouf'})<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(a:Person) RETURN DISTINCT a.firstName, a.lastName",
+      "seconds": 4.6,
+      "gold_answer": [
+        [
+          "Bulent",
+          "Simsek"
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "PA-13-02",
+      "type": "path",
+      "template_id": "PA-13",
+      "question": "How many friendship links separate Abdoulaye Khouma Faye from the closest other person who attended University of Stuttgart?",
+      "cypher": "MATCH (p:Person {firstName: 'Abdoulaye', lastName: 'Khouma Faye'})\nMATCH (u:Organisation:University {name: 'University of Stuttgart'})\nMATCH (other:Person)-[:STUDY_AT]->(u)\nWHERE other <> p\nMATCH path = shortestPath((p)-[:KNOWS*..]-(other))\nRETURN min(length(path)) AS friendshipLinks",
+      "gold": "MATCH (a:Person {firstName: 'Abdoulaye Khouma', lastName: 'Faye'}), (b:Person)-[:STUDY_AT]->(:University {name: 'University_of_Stuttgart'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d",
+      "seconds": 9.1,
+      "gold_answer": [
+        [
+          2
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          null
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "TM-13-02",
+      "type": "temporal",
+      "template_id": "TM-13",
+      "question": "Which year saw Choi Choi publish the largest number of posts, comments excluded?",
+      "cypher": "MATCH (p:Person {firstName: 'Choi', lastName: 'Choi'})\nMATCH (post:Post:Message)-[:HAS_CREATOR]->(p)\nWITH date(post.creationDate).year AS year, count(post) AS cnt\nORDER BY cnt DESC\nLIMIT 1\nRETURN year",
+      "gold": "MATCH (:Person {firstName: 'Choi', lastName: 'Choi'})<-[:HAS_CREATOR]-(p:Post) RETURN p.creationDate.year AS year, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1",
+      "seconds": 3.6,
+      "gold_answer": [
+        [
+          2010
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          2010
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "LK-13-03",
+      "type": "lookup",
+      "template_id": "LK-13",
+      "question": "In which year did Andrew Chung start working at Coastal Aviation?",
+      "cypher": "MATCH (p:Person {firstName: 'Andrew', lastName: 'Chung'})-[r:WORK_AT]->(c:Company {name: 'Coastal Aviation'})\nRETURN r.workFrom.year AS year",
+      "gold": "MATCH (:Person {firstName: 'Andrew', lastName: 'Chung'})-[w:WORK_AT]->(:Company {name: 'Coastal_Aviation'}) RETURN w.workFrom",
+      "seconds": 12.2,
+      "gold_answer": [
+        [
+          2005
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "AG-13-03",
+      "type": "aggregation",
+      "template_id": "AG-13",
+      "question": "How many likes in total have the posts written by Robert Carter received (not counting likes on comments)?",
+      "cypher": "MATCH (p:Person {firstName: 'Robert', lastName: 'Carter'})\nMATCH (post:Post:Message)-[:HAS_CREATOR]->(p)\nMATCH (liker:Person)-[l:LIKES]->(post)\nRETURN count(l) AS totalLikes",
+      "gold": "MATCH (:Person {firstName: 'Robert', lastName: 'Carter'})<-[:HAS_CREATOR]-(m:Post)<-[l:LIKES]-(:Person) RETURN count(l)",
+      "seconds": 1.6,
+      "gold_answer": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          1
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "MH-13-03",
+      "type": "multi_hop",
+      "template_id": "MH-13",
+      "question": "Who wrote the posts that Luigi Donati has replied to directly with a comment?",
+      "cypher": "MATCH (luigi:Person {firstName: 'Luigi', lastName: 'Donati'})\nMATCH (c:Comment:Message)-[:HAS_CREATOR]->(luigi)\nMATCH (c)-[:REPLY_OF]->(p:Post:Message)\nMATCH (p)-[:HAS_CREATOR]->(author:Person)\nRETURN DISTINCT author.id AS authorId, author.firstName AS firstName, author.lastName AS lastName",
+      "gold": "MATCH (:Person {firstName: 'Luigi', lastName: 'Donati'})<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(a:Person) RETURN DISTINCT a.firstName, a.lastName",
+      "seconds": 6.8,
+      "gold_answer": [
+        [
+          "Luis",
+          "Rodriguez"
+        ],
+        [
+          "Ai",
+          "Liu"
+        ],
+        [
+          "Anh",
+          "Nguyen"
+        ],
+        [
+          "Emperor of Brazil",
+          "Dom Pedro II"
+        ],
+        [
+          "Bruna",
+          "Costa"
+        ],
+        [
+          "Abdessalam",
+          "Ali"
+        ],
+        [
+          "Benhalima",
+          "Ferrer"
+        ],
+        [
+          "Paulo",
+          "Alves"
+        ],
+        [
+          "Alexander",
+          "Hleb"
+        ],
+        [
+          "Zeki",
+          "Ak"
+        ],
+        [
+          "Sergio",
+          "Machado"
+        ],
+        [
+          "Claude",
+          "Radafison"
+        ],
+        [
+          "Paolo",
+          "Colombo"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 13,
+      "pred_preview": [
+        [
+          6597069767851,
+          "Luis",
+          "Rodriguez"
+        ],
+        [
+          2199023256351,
+          "Ai",
+          "Liu"
+        ],
+        [
+          28587302322537,
+          "Anh",
+          "Nguyen"
+        ],
+        [
+          26388279067534,
+          "Emperor of Brazil",
+          "Dom Pedro II"
+        ],
+        [
+          21990232556811,
+          "Bruna",
+          "Costa"
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "PA-13-03",
+      "type": "path",
+      "template_id": "PA-13",
+      "question": "What is the length, in friendship links, of the shortest friendship path from Leonid Makarova to anyone else who studied at AFDA, The South African School of Motion Picture Medium and Live Performance?",
+      "cypher": "MATCH (p:Person {firstName: 'Leonid', lastName: 'Makarova'})\nMATCH (uni:Organisation:University {name: 'AFDA, The South African School of Motion Picture Medium and Live Performance'})\nMATCH (other:Person)-[:STUDY_AT]->(uni)\nWHERE other <> p\nMATCH path = allShortestPaths((p)-[:KNOWS*]-(other))\nRETURN length(path) AS shortestFriendshipLength\nORDER BY shortestFriendshipLength ASC\nLIMIT 1",
+      "gold": "MATCH (a:Person {firstName: 'Leonid', lastName: 'Makarova'}), (b:Person)-[:STUDY_AT]->(:University {name: 'AFDA,_The_South_African_School_of_Motion_Picture_Medium_and_Live_Performance'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d",
+      "seconds": 8.8,
+      "gold_answer": [
+        [
+          2
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "TM-13-03",
+      "type": "temporal",
+      "template_id": "TM-13",
+      "question": "In which year did Jan Cauvin write the most posts (not counting comments)?",
+      "cypher": "MATCH (p:Person {firstName: 'Jan', lastName: 'Cauvin'})<-[:HAS_CREATOR]-(post:Post:Message)\nWITH post.creationDate.year AS year, count(*) AS cnt\nRETURN year\nORDER BY cnt DESC, year ASC\nLIMIT 1",
+      "gold": "MATCH (:Person {firstName: 'Jan', lastName: 'Cauvin'})<-[:HAS_CREATOR]-(p:Post) RETURN p.creationDate.year AS year, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1",
+      "seconds": 12.8,
+      "gold_answer": [
+        [
+          2012
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          2012
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "LK-13-04",
+      "type": "lookup",
+      "template_id": "LK-13",
+      "question": "Since what year has Luigi Colombo been employed by Air One?",
+      "cypher": "MATCH (p:Person {firstName: 'Luigi', lastName: 'Colombo'})-[:WORK_AT {workFrom: wf}]->(c:Company {name: 'Air One'})\nRETURN wf AS year",
+      "gold": "MATCH (:Person {firstName: 'Luigi', lastName: 'Colombo'})-[w:WORK_AT]->(:Company {name: 'Air_One'}) RETURN w.workFrom",
+      "seconds": 4.6,
+      "gold_answer": [
+        [
+          2006
+        ]
+      ],
+      "verdict": "execution_error",
+      "error": "Neo.ClientError.Statement.SyntaxError: Variable `wf` not defined (line 1, column 81 (offset: 80))",
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "AG-13-04",
+      "type": "aggregation",
+      "template_id": "AG-13",
+      "question": "In total, how many likes did Mpeti Kanam's posts get, excluding likes on their comments?",
+      "cypher": "MATCH (person:Person {firstName: 'Mpeti', lastName: 'Kanam'})\nMATCH (post:Message:Post)-[:HAS_CREATOR]->person\nMATCH (liker:Person)-[l:LIKES]->post\nRETURN count(l) AS totalLikes",
+      "gold": "MATCH (:Person {firstName: 'Mpeti', lastName: 'Kanam'})<-[:HAS_CREATOR]-(m:Post)<-[l:LIKES]-(:Person) RETURN count(l)",
+      "seconds": 5.4,
+      "gold_answer": [
+        [
+          3
+        ]
+      ],
+      "verdict": "execution_error",
+      "error": "Neo.ClientError.Statement.SyntaxError: Invalid input 'person': expected '(' (line 2, column 43 (offset: 104))",
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "MH-13-04",
+      "type": "multi_hop",
+      "template_id": "MH-13",
+      "question": "Whose posts has Wilhelm Engel commented on directly?",
+      "cypher": "MATCH (wilhelm:Person {firstName: 'Wilhelm', lastName: 'Engel'})\nMATCH (c:Comment:Message)-[:HAS_CREATOR]->wilhelm\nMATCH (c)-[:REPLY_OF]->(post:Post:Message)\nMATCH (post)-[:HAS_CREATOR]->(author:Person)\nRETURN DISTINCT author.id AS authorId, author.firstName AS firstName, author.lastName AS lastName",
+      "gold": "MATCH (:Person {firstName: 'Wilhelm', lastName: 'Engel'})<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(a:Person) RETURN DISTINCT a.firstName, a.lastName",
+      "seconds": 6.9,
+      "gold_answer": [
+        [
+          "Arjun",
+          "Rao"
+        ],
+        [
+          "Otto",
+          "Muller"
+        ],
+        [
+          "Emad",
+          "Mahmoud"
+        ],
+        [
+          "Carl",
+          "Becker"
+        ],
+        [
+          "Otto",
+          "Becker"
+        ],
+        [
+          "Fekri Al",
+          "Binalshibh"
+        ],
+        [
+          "Max",
+          "Bauer"
+        ],
+        [
+          "Antonio",
+          "Alvarez"
+        ],
+        [
+          "Wolfgang",
+          "Becker"
+        ],
+        [
+          "Karan",
+          "Reddy"
+        ],
+        [
+          "Lin",
+          "Zhang"
+        ],
+        [
+          "Walter",
+          "Schmidt"
+        ],
+        [
+          "Karl",
+          "Muller"
+        ],
+        [
+          "Karl",
+          "Fischer"
+        ],
+        [
+          "Anand",
+          "Rao"
+        ],
+        [
+          "Burak",
+          "Koksal"
+        ],
+        [
+          "Javed",
+          "Sheikh"
+        ],
+        [
+          "Alexander",
+          "Budjana"
+        ],
+        [
+          "Jie",
+          "Li"
+        ]
+      ],
+      "verdict": "execution_error",
+      "error": "Neo.ClientError.Statement.SyntaxError: Invalid input 'wilhelm': expected '(' (line 2, column 43 (offset: 107))",
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "PA-13-04",
+      "type": "path",
+      "template_id": "PA-13",
+      "question": "How many friendship links separate Ken Kobayashi from the closest other person who attended Fluminense Federal University?",
+      "cypher": "MATCH (p:Person {firstName: \"Ken\", lastName: \"Kobayashi\"})\nMATCH (uni:Organisation:University {name: \"Fluminense Federal University\"})\nMATCH (other:Person)-[:STUDY_AT]->(uni)\nWHERE other <> p\nMATCH path = shortestPath((p)-[:KNOWS*]-(other))\nRETURN length(path) AS friendshipLinks\nLIMIT 1",
+      "gold": "MATCH (a:Person {firstName: 'Ken', lastName: 'Kobayashi'}), (b:Person)-[:STUDY_AT]->(:University {name: 'Fluminense_Federal_University'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d",
+      "seconds": 9.9,
+      "gold_answer": [
+        [
+          3
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "TM-13-04",
+      "type": "temporal",
+      "template_id": "TM-13",
+      "question": "Which year saw Ludwig Fuchs publish the largest number of posts, comments excluded?",
+      "cypher": "MATCH (post:Post:Message)-[:HAS_CREATOR]->(p:Person {firstName: \"Ludwig\", lastName: \"Fuchs\"})\nWITH post.creationDate.year AS year, count(*) AS cnt\nORDER BY cnt DESC\nLIMIT 1\nRETURN year",
+      "gold": "MATCH (:Person {firstName: 'Ludwig', lastName: 'Fuchs'})<-[:HAS_CREATOR]-(p:Post) RETURN p.creationDate.year AS year, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1",
+      "seconds": 4.1,
+      "gold_answer": [
+        [
+          2012
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          2012
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "LK-13-05",
+      "type": "lookup",
+      "template_id": "LK-13",
+      "question": "In which year did Gabriel Gonzalez start working at Líneas Aéreas Suramericanas?",
+      "cypher": "MATCH (p:Person {firstName: \"Gabriel\", lastName: \"Gonzalez\"})-[r:WORK_AT]->(c:Company {name: \"Líneas Aéreas Suramericanas\"})\nRETURN r.workFrom.year AS year",
+      "gold": "MATCH (:Person {firstName: 'Gabriel', lastName: 'Gonzalez'})-[w:WORK_AT]->(:Company {name: 'Líneas_Aéreas_Suramericanas'}) RETURN w.workFrom",
+      "seconds": 5.7,
+      "gold_answer": [
+        [
+          1999
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "AG-13-05",
+      "type": "aggregation",
+      "template_id": "AG-13",
+      "question": "How many likes in total have the posts written by Abdul-Malik Binalshibh received (not counting likes on comments)?",
+      "cypher": "MATCH (p:Person {firstName: 'Abdul-Malik', lastName: 'Binalshibh'})\nMATCH (post:Post:Message)-[:HAS_CREATOR]->(p)\nMATCH (liker:Person)-[l:LIKES]->(post)\nRETURN count(l) AS totalLikes",
+      "gold": "MATCH (:Person {firstName: 'Abdul-Malik', lastName: 'Binalshibh'})<-[:HAS_CREATOR]-(m:Post)<-[l:LIKES]-(:Person) RETURN count(l)",
+      "seconds": 4.2,
+      "gold_answer": [
+        [
+          127
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          127
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "MH-13-05",
+      "type": "multi_hop",
+      "template_id": "MH-13",
+      "question": "Who wrote the posts that Chan Han has replied to directly with a comment?",
+      "cypher": "MATCH (chan:Person {firstName: 'Chan', lastName: 'Han'})<-[:HAS_CREATOR]-(c:Comment:Message)-[:REPLY_OF]->(post:Post:Message)-[:HAS_CREATOR]->(author:Person)\nRETURN DISTINCT author.id AS authorId, author.firstName AS firstName, author.lastName AS lastName",
+      "gold": "MATCH (:Person {firstName: 'Chan', lastName: 'Han'})<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(a:Person) RETURN DISTINCT a.firstName, a.lastName",
+      "seconds": 1.6,
+      "gold_answer": [
+        [
+          "Salim Ahmed",
+          "Binalshibh"
+        ],
+        [
+          "Peng",
+          "Zhang"
+        ],
+        [
+          "Alim",
+          "Guliyev"
+        ],
+        [
+          "Li",
+          "Zhang"
+        ],
+        [
+          "Benedict",
+          "Zhang"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 5,
+      "pred_preview": [
+        [
+          6597069767242,
+          "Salim Ahmed",
+          "Binalshibh"
+        ],
+        [
+          8796093023000,
+          "Peng",
+          "Zhang"
+        ],
+        [
+          17592186044425,
+          "Alim",
+          "Guliyev"
+        ],
+        [
+          1161,
+          "Li",
+          "Zhang"
+        ],
+        [
+          10995116278915,
+          "Benedict",
+          "Zhang"
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "PA-13-05",
+      "type": "path",
+      "template_id": "PA-13",
+      "question": "What is the length, in friendship links, of the shortest friendship path from Paolo Colombo to anyone else who studied at Strathmore University?",
+      "cypher": "MATCH (p:Person {firstName: 'Paolo', lastName: 'Colombo'})\nMATCH (uni:Organisation:University {name: 'Strathmore University'})\nMATCH (s:Person)-[:STUDY_AT]->(uni)\nWHERE s <> p\nMATCH path = shortestPath((p)-[:KNOWS*]-(s))\nRETURN min(length(path)) AS shortestFriendshipLength",
+      "gold": "MATCH (a:Person {firstName: 'Paolo', lastName: 'Colombo'}), (b:Person)-[:STUDY_AT]->(:University {name: 'Strathmore_University'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d",
+      "seconds": 4.8,
+      "gold_answer": [
+        [
+          2
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          null
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "TM-13-05",
+      "type": "temporal",
+      "template_id": "TM-13",
+      "question": "In which year did Kamal Gauchan write the most posts (not counting comments)?",
+      "cypher": "MATCH (p:Person {firstName: 'Kamal', lastName: 'Gauchan'})\nMATCH (m:Post:Message)-[:HAS_CREATOR]->(p)\nWITH m.creationDate.year AS year, count(*) AS postCount\nRETURN year\nORDER BY postCount DESC\nLIMIT 1",
+      "gold": "MATCH (:Person {firstName: 'Kamal', lastName: 'Gauchan'})<-[:HAS_CREATOR]-(p:Post) RETURN p.creationDate.year AS year, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1",
+      "seconds": 5.6,
+      "gold_answer": [
+        [
+          2011
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          2011
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "LK-13-06",
+      "type": "lookup",
+      "template_id": "LK-13",
+      "question": "Since what year has Sanjay Bose been employed by Air India?",
+      "cypher": "MATCH (p:Person {firstName: 'Sanjay', lastName: 'Bose'})-[r:WORK_AT]->(c:Company {name: 'Air India'})\nRETURN r.workFrom AS year",
+      "gold": "MATCH (:Person {firstName: 'Sanjay', lastName: 'Bose'})-[w:WORK_AT]->(:Company {name: 'Air_India'}) RETURN w.workFrom",
+      "seconds": 3.4,
+      "gold_answer": [
+        [
+          2009
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "AG-13-06",
+      "type": "aggregation",
+      "template_id": "AG-13",
+      "question": "In total, how many likes did Tomi Blomqvist's posts get, excluding likes on their comments?",
+      "cypher": "MATCH (p:Person {firstName: 'Tomi', lastName: 'Blomqvist'})\nMATCH (post:Post:Message)-[:HAS_CREATOR]->p\nMATCH (liker:Person)-[l:LIKES]->post\nRETURN count(l) AS totalLikes",
+      "gold": "MATCH (:Person {firstName: 'Tomi', lastName: 'Blomqvist'})<-[:HAS_CREATOR]-(m:Post)<-[l:LIKES]-(:Person) RETURN count(l)",
+      "seconds": 1.3,
+      "gold_answer": [
+        [
+          2
+        ]
+      ],
+      "verdict": "execution_error",
+      "error": "Neo.ClientError.Statement.SyntaxError: Invalid input 'p': expected '(' (line 2, column 43 (offset: 102))",
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "MH-13-06",
+      "type": "multi_hop",
+      "template_id": "MH-13",
+      "question": "Whose posts has Mário Ferreira commented on directly?",
+      "cypher": "MATCH (commenter:Person {firstName: \"Mário\", lastName: \"Ferreira\"})\nMATCH (c:Comment:Message)-[:HAS_CREATOR]->(commenter)\nMATCH (c)-[:REPLY_OF]->(post:Post:Message)\nMATCH (post)-[:HAS_CREATOR]->(author:Person)\nRETURN DISTINCT author.id AS authorId, author.firstName AS firstName, author.lastName AS lastName",
+      "gold": "MATCH (:Person {firstName: 'Mário', lastName: 'Ferreira'})<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(a:Person) RETURN DISTINCT a.firstName, a.lastName",
+      "seconds": 3.6,
+      "gold_answer": [
+        [
+          "Binh",
+          "Nguyen"
+        ],
+        [
+          "James",
+          "Wilson"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 2,
+      "pred_preview": [
+        [
+          19791209300793,
+          "Binh",
+          "Nguyen"
+        ],
+        [
+          32985348834053,
+          "James",
+          "Wilson"
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "PA-13-06",
+      "type": "path",
+      "template_id": "PA-13",
+      "question": "How many friendship links separate Jack Evans from the closest other person who attended Anhui University of Science and Technology?",
+      "cypher": "MATCH (jack:Person {firstName: 'Jack', lastName: 'Evans'}),\n      (target:Person)-[:STUDY_AT]->(uni:Organisation:University {name: 'Anhui University of Science and Technology'})\nWHERE jack <> target\nMATCH p = shortestPath((jack)-[:KNOWS*..]-(target))\nRETURN length(p) AS friendshipHops\nORDER BY friendshipHops ASC\nLIMIT 1",
+      "gold": "MATCH (a:Person {firstName: 'Jack', lastName: 'Evans'}), (b:Person)-[:STUDY_AT]->(:University {name: 'Anhui_University_of_Science_and_Technology'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d",
+      "seconds": 9.2,
+      "gold_answer": [
+        [
+          2
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "TM-13-06",
+      "type": "temporal",
+      "template_id": "TM-13",
+      "question": "Which year saw Patrick Atem publish the largest number of posts, comments excluded?",
+      "cypher": "MATCH (p:Person {firstName: 'Patrick', lastName: 'Atem'})\nMATCH (post:Post:Message)-[:HAS_CREATOR]->(p)\nWITH post.creationDate.year AS year, count(*) AS postCount\nORDER BY postCount DESC, year ASC\nRETURN year\nLIMIT 1",
+      "gold": "MATCH (:Person {firstName: 'Patrick', lastName: 'Atem'})<-[:HAS_CREATOR]-(p:Post) RETURN p.creationDate.year AS year, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1",
+      "seconds": 6.9,
+      "gold_answer": [
+        [
+          2012
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          2012
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "LK-14-01",
+      "type": "lookup",
+      "template_id": "LK-14",
+      "question": "Which universities are located in the city of Tirunelveli?",
+      "cypher": "MATCH (u:Organisation:University)-[:IS_LOCATED_IN]->(c:City:Place {name: 'Tirunelveli'})\nRETURN u.name AS universityName, u.id AS universityId",
+      "gold": "MATCH (u:University)-[:IS_LOCATED_IN]->(:City {name: 'Tirunelveli'}) RETURN u.name",
+      "seconds": 9.0,
+      "gold_answer": [
+        [
+          "Government_College_of_Engineering,_Tirunelveli"
+        ],
+        [
+          "Anna_University_of_Technology_Tirunelveli"
+        ],
+        [
+          "Tirunelveli_Medical_College"
+        ],
+        [
+          "Government_Law_College,_Tirunelveli"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 4,
+      "pred_preview": [
+        [
+          "Government_College_of_Engineering,_Tirunelveli",
+          4330
+        ],
+        [
+          "Anna_University_of_Technology_Tirunelveli",
+          4331
+        ],
+        [
+          "Tirunelveli_Medical_College",
+          3661
+        ],
+        [
+          "Government_Law_College,_Tirunelveli",
+          3662
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "AG-14-01",
+      "type": "aggregation",
+      "template_id": "AG-14",
+      "question": "Among the people who live in Rạch Giá, what is the largest number of friends that any one of them has?",
+      "cypher": "MATCH (city:City {name: \"Rạch Giá\"})<-[:IS_LOCATED_IN]-(p:Person)\nOPTIONAL MATCH (p)-[:KNOWS]->(friend:Person)\nWITH p, count(friend) AS friendCount\nRETURN max(friendCount) AS maxFriendCount",
+      "gold": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Rạch_Giá'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)",
+      "seconds": 6.6,
+      "gold_answer": [
+        [
+          10
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          null
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "MH-14-01",
+      "type": "multi_hop",
+      "template_id": "MH-14",
+      "question": "Which friends of Robert Williams have never liked any post or comment written by Robert Williams?",
+      "cypher": "MATCH (robert:Person {firstName: 'Robert', lastName: 'Williams'})\nMATCH (robert)-[:KNOWS]-(friend:Person)\nWHERE NOT EXISTS {\n  MATCH (friend)-[:LIKES]->(msg:Message)-[:HAS_CREATOR]->(robert)\n}\nRETURN friend.id AS id, friend.firstName AS firstName, friend.lastName AS lastName",
+      "gold": "MATCH (p:Person {firstName: 'Robert', lastName: 'Williams'})-[:KNOWS]-(f:Person) WHERE NOT EXISTS { (f)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(p) } RETURN DISTINCT f.firstName, f.lastName",
+      "seconds": 2.9,
+      "gold_answer": [
+        [
+          "Paul",
+          "Brown"
+        ],
+        [
+          "Chau",
+          "Ho"
+        ],
+        [
+          "Alejandro",
+          "Gonzalez"
+        ],
+        [
+          "Naresh",
+          "Singh"
+        ],
+        [
+          "Rodrigo",
+          "Balmaceda"
+        ],
+        [
+          "Antonio",
+          "Alvarez"
+        ],
+        [
+          "Roberto",
+          "Fernandez"
+        ],
+        [
+          "Eduardo",
+          "Gutierrez"
+        ],
+        [
+          "Emperor of Brazil",
+          "Dom Pedro II"
+        ],
+        [
+          "Carlos",
+          "Fernandez"
+        ],
+        [
+          "Alfonso",
+          "Cardenas"
+        ],
+        [
+          "Jim",
+          "Smith"
+        ],
+        [
+          "Anh",
+          "Ha"
+        ],
+        [
+          "Alfonso",
+          "Alvarez"
+        ],
+        [
+          "Chris",
+          "Hall"
+        ],
+        [
+          "Miguel",
+          "Rodriguez"
+        ],
+        [
+          "Eduardo",
+          "Rodriguez"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 17,
+      "pred_preview": [
+        [
+          19791209301403,
+          "Paul",
+          "Brown"
+        ],
+        [
+          28587302323020,
+          "Chau",
+          "Ho"
+        ],
+        [
+          24189255812733,
+          "Alejandro",
+          "Gonzalez"
+        ],
+        [
+          19791209300631,
+          "Naresh",
+          "Singh"
+        ],
+        [
+          2199023256031,
+          "Rodrigo",
+          "Balmaceda"
+        ]
+      ],
+      "exec_seconds": 0.04
+    },
+    {
+      "id": "PA-14-01",
+      "type": "path",
+      "template_id": "PA-14",
+      "question": "Who is closer to Peng Wang in the friendship network, Meera Sridhar or Alexander Hleb, measured by the number of links on the shortest friendship path?",
+      "cypher": "MATCH (peng:Person {firstName: 'Peng', lastName: 'Wang'}),\n      (meera:Person {firstName: 'Meera', lastName: 'Sridhar'}),\n      (alex:Person {firstName: 'Alexander', lastName: 'Hleb'})\nMATCH pathM = shortestPath((peng)-[:KNOWS*..10]-(meera))\nMATCH pathA = shortestPath((peng)-[:KNOWS*..10]-(alex))\nRETURN CASE\n         WHEN length(pathM) < length(pathA) THEN meera.firstName + ' ' + meera.lastName\n         WHEN length(pathA) < length(pathM) THEN alex.firstName + ' ' + alex.lastName\n         ELSE 'Tie'\n       END AS closerPerson",
+      "gold": "MATCH (a:Person {firstName: 'Peng', lastName: 'Wang'}), (x:Person) WHERE (x.firstName = 'Meera' AND x.lastName = 'Sridhar') OR (x.firstName = 'Alexander' AND x.lastName = 'Hleb') MATCH p = shortestPath((a)-[:KNOWS*]-(x)) RETURN x.firstName, x.lastName ORDER BY length(p) LIMIT 1",
+      "seconds": 9.7,
+      "gold_answer": [
+        [
+          "Alexander",
+          "Hleb"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Alexander Hleb"
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "TM-14-01",
+      "type": "temporal",
+      "template_id": "TM-14",
+      "question": "How many of Giuseppe Donati's friends joined the network before Giuseppe Donati did?",
+      "cypher": "MATCH (g:Person {firstName: 'Giuseppe', lastName: 'Donati'})\nMATCH (g)-[:KNOWS]-(friend:Person)\nWHERE friend.creationDate < g.creationDate\nRETURN count(DISTINCT friend) AS friendsJoinedBefore",
+      "gold": "MATCH (p:Person {firstName: 'Giuseppe', lastName: 'Donati'})-[:KNOWS]-(f:Person) WHERE f.creationDate < p.creationDate RETURN count(DISTINCT f)",
+      "seconds": 3.2,
+      "gold_answer": [
+        [
+          8
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          8
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "LK-14-02",
+      "type": "lookup",
+      "template_id": "LK-14",
+      "question": "What universities are there in the city of Niterói?",
+      "cypher": "MATCH (c:City {name: 'Niterói'})<-[:IS_LOCATED_IN]-(u:Organisation:University)\nRETURN u.name AS university",
+      "gold": "MATCH (u:University)-[:IS_LOCATED_IN]->(:City {name: 'Niterói'}) RETURN u.name",
+      "seconds": 9.9,
+      "gold_answer": [
+        [
+          "Fluminense_Federal_University"
+        ],
+        [
+          "Law_School_of_Fluminense_Federal_University"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 2,
+      "pred_preview": [
+        [
+          "Fluminense_Federal_University"
+        ],
+        [
+          "Law_School_of_Fluminense_Federal_University"
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "AG-14-02",
+      "type": "aggregation",
+      "template_id": "AG-14",
+      "question": "What is the highest friend count of a single person living in Osorno?",
+      "cypher": "MATCH (c:City {name: 'Osorno'})\nMATCH (p:Person)-[:IS_LOCATED_IN]->(c)\nOPTIONAL MATCH (p)-[:KNOWS]-(f:Person)\nWITH p, count(DISTINCT f) AS friendCount\nRETURN max(friendCount) AS highestFriendCount",
+      "gold": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Osorno'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)",
+      "seconds": 7.6,
+      "gold_answer": [
+        [
+          71
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          71
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "MH-14-02",
+      "type": "multi_hop",
+      "template_id": "MH-14",
+      "question": "Who among Carey Dogg's friends has never liked a single post or comment by Carey Dogg?",
+      "cypher": "MATCH (carey:Person {firstName: 'Carey', lastName: 'Dogg'})\nMATCH (friend:Person)-[:KNOWS]-(carey)\nWHERE NOT EXISTS {\n    MATCH (friend)-[:LIKES]->(msg)\n    WHERE (msg)-[:HAS_CREATOR]->(carey)\n}\nRETURN friend.id AS friendId, friend.firstName, friend.lastName",
+      "gold": "MATCH (p:Person {firstName: 'Carey', lastName: 'Dogg'})-[:KNOWS]-(f:Person) WHERE NOT EXISTS { (f)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(p) } RETURN DISTINCT f.firstName, f.lastName",
+      "seconds": 8.9,
+      "gold_answer": [
+        [
+          "Benhalima",
+          "Ferrer"
+        ],
+        [
+          "Emperor of Brazil",
+          "Dom Pedro II"
+        ],
+        [
+          "Deepak",
+          "Bose"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 3,
+      "pred_preview": [
+        [
+          13194139533574,
+          "Benhalima",
+          "Ferrer"
+        ],
+        [
+          26388279067534,
+          "Emperor of Brazil",
+          "Dom Pedro II"
+        ],
+        [
+          24189255812226,
+          "Deepak",
+          "Bose"
+        ]
+      ],
+      "exec_seconds": 0.02
+    },
+    {
+      "id": "PA-14-02",
+      "type": "path",
+      "template_id": "PA-14",
+      "question": "Which of Abdoulatifou Aly and Oleg Bazayev has a shorter friendship path (fewer links) to Sam Hsu?",
+      "cypher": "MATCH (a:Person {firstName: 'Abdoulatifou', lastName: 'Aly'}),\n      (b:Person {firstName: 'Oleg', lastName: 'Bazayev'}),\n      (s:Person {firstName: 'Sam', lastName: 'Hsu'})\nMATCH pA = shortestPath((a)-[:KNOWS*]-(s))\nMATCH pB = shortestPath((b)-[:KNOWS*]-(s))\nWITH a, b, s,\n     length(pA) AS lenA,\n     length(pB) AS lenB,\n     CASE\n         WHEN lenA < lenB THEN a.firstName + ' ' + a.lastName\n         WHEN lenB < lenA THEN b.firstName + ' ' + b.lastName\n         ELSE 'Tie'\n     END AS shorterFriendshipPathPerson\nRETURN shorterFriendshipPathPerson, lenA, lenB",
+      "gold": "MATCH (a:Person {firstName: 'Sam', lastName: 'Hsu'}), (x:Person) WHERE (x.firstName = 'Abdoulatifou' AND x.lastName = 'Aly') OR (x.firstName = 'Oleg' AND x.lastName = 'Bazayev') MATCH p = shortestPath((a)-[:KNOWS*]-(x)) RETURN x.firstName, x.lastName ORDER BY length(p) LIMIT 1",
+      "seconds": 3.2,
+      "gold_answer": [
+        [
+          "Abdoulatifou",
+          "Aly"
+        ]
+      ],
+      "verdict": "execution_error",
+      "error": "Neo.ClientError.Statement.SyntaxError: Variable `lenA` not defined (line 10, column 15 (offset: 349))",
+      "exec_seconds": 0.03
+    },
+    {
+      "id": "TM-14-02",
+      "type": "temporal",
+      "template_id": "TM-14",
+      "question": "Among the friends of Mikhail Basov, how many created their account earlier than Mikhail Basov?",
+      "cypher": "MATCH (m:Person {firstName: 'Mikhail', lastName: 'Basov'})\nMATCH (m)-[:KNOWS]-(f:Person)\nWHERE f.creationDate < m.creationDate\nRETURN count(f) AS friendCount",
+      "gold": "MATCH (p:Person {firstName: 'Mikhail', lastName: 'Basov'})-[:KNOWS]-(f:Person) WHERE f.creationDate < p.creationDate RETURN count(DISTINCT f)",
+      "seconds": 3.5,
+      "gold_answer": [
+        [
+          6
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          6
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "LK-14-03",
+      "type": "lookup",
+      "template_id": "LK-14",
+      "question": "Which universities are located in the city of Mthatha?",
+      "cypher": "MATCH (c:City {name: 'Mthatha'})\nMATCH (u:University)-[:IS_LOCATED_IN]->(c)\nRETURN u.name AS university_name",
+      "gold": "MATCH (u:University)-[:IS_LOCATED_IN]->(:City {name: 'Mthatha'}) RETURN u.name",
+      "seconds": 8.9,
+      "gold_answer": [
+        [
+          "Walter_Sisulu_University"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Walter_Sisulu_University"
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "AG-14-03",
+      "type": "aggregation",
+      "template_id": "AG-14",
+      "question": "Among the people who live in Lusaka, what is the largest number of friends that any one of them has?",
+      "cypher": "MATCH (c:City {name: 'Lusaka'})\nMATCH (p:Person)-[:IS_LOCATED_IN]->(c)\nOPTIONAL MATCH (p)-[:KNOWS]->(f:Person)\nWITH p, count(DISTINCT f) AS friendCount\nRETURN max(friendCount) AS maxFriends",
+      "gold": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Lusaka'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)",
+      "seconds": 5.3,
+      "gold_answer": [
+        [
+          34
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          15
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "MH-14-03",
+      "type": "multi_hop",
+      "template_id": "MH-14",
+      "question": "Which friends of Dawa Dolma Jia have never liked any post or comment written by Dawa Dolma Jia?",
+      "cypher": "MATCH (d:Person {firstName: 'Dawa', lastName: 'Dolma Jia'})\nMATCH (d)-[:KNOWS]-(f:Person)\nWHERE NOT (f)-[:LIKES]->(:Post:Message)-[:HAS_CREATOR]->(d)\n  AND NOT (f)-[:LIKES]->(:Comment:Message)-[:HAS_CREATOR]->(d)\nRETURN f.id AS friendId, f.firstName, f.lastName",
+      "gold": "MATCH (p:Person {firstName: 'Dawa Dolma', lastName: 'Jia'})-[:KNOWS]-(f:Person) WHERE NOT EXISTS { (f)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(p) } RETURN DISTINCT f.firstName, f.lastName",
+      "seconds": 4.6,
+      "gold_answer": [
+        [
+          "Li",
+          "Zhang"
+        ],
+        [
+          "Ge",
+          "Liu"
+        ],
+        [
+          "John",
+          "Chopra"
+        ],
+        [
+          "Arjun",
+          "Rao"
+        ],
+        [
+          "Karan",
+          "Nair"
+        ],
+        [
+          "Hoang Yen",
+          "Pham"
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.16
+    },
+    {
+      "id": "PA-14-03",
+      "type": "path",
+      "template_id": "PA-14",
+      "question": "Who is closer to Miguel Gonzalez in the friendship network, Avraham Ben-Tzur or Tom Allen, measured by the number of links on the shortest friendship path?",
+      "cypher": "MATCH (mig:Person {firstName: 'Miguel', lastName: 'Gonzalez'})\nMATCH (av:Person {firstName: 'Avraham', lastName: 'Ben-Tzur'})\nMATCH (tom:Person {firstName: 'Tom', lastName: 'Allen'})\nWITH mig, av, tom,\n     shortestPath((mig)-[:KNOWS*..20]-(av)) AS pathAv,\n     shortestPath((mig)-[:KNOWS*..20]-(tom)) AS pathTom\nRETURN CASE\n         WHEN length(pathAv) < length(pathTom) THEN av.firstName + ' ' + av.lastName\n         WHEN length(pathTom) < length(pathAv) THEN tom.firstName + ' ' + tom.lastName\n         ELSE 'Tie'\n       END AS closerPerson,\n       length(pathAv) AS distanceToAvraham,\n       length(pathTom) AS distanceToTom",
+      "gold": "MATCH (a:Person {firstName: 'Miguel', lastName: 'Gonzalez'}), (x:Person) WHERE (x.firstName = 'Avraham' AND x.lastName = 'Ben-Tzur') OR (x.firstName = 'Tom' AND x.lastName = 'Allen') MATCH p = shortestPath((a)-[:KNOWS*]-(x)) RETURN x.firstName, x.lastName ORDER BY length(p) LIMIT 1",
+      "seconds": 1.7,
+      "gold_answer": [
+        [
+          "Tom",
+          "Allen"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Tom Allen",
+          3,
+          2
+        ]
+      ],
+      "exec_seconds": 0.13
+    },
+    {
+      "id": "TM-14-03",
+      "type": "temporal",
+      "template_id": "TM-14",
+      "question": "How many of Carey Nyambe Mulenga's friends joined the network before Carey Nyambe Mulenga did?",
+      "cypher": "MATCH (c:Person {firstName: 'Carey', lastName: 'Mulenga'})\nMATCH (c)-[:KNOWS]-(friend:Person)\nWHERE friend.creationDate < c.creationDate\nRETURN count(DISTINCT friend) AS friendsJoinedBefore",
+      "gold": "MATCH (p:Person {firstName: 'Carey', lastName: 'Nyambe Mulenga'})-[:KNOWS]-(f:Person) WHERE f.creationDate < p.creationDate RETURN count(DISTINCT f)",
+      "seconds": 1.5,
+      "gold_answer": [
+        [
+          5
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.08
+    },
+    {
+      "id": "LK-14-04",
+      "type": "lookup",
+      "template_id": "LK-14",
+      "question": "What universities are there in the city of Lyon?",
+      "cypher": "MATCH (c:City {name: 'Lyon'})<-[:IS_LOCATED_IN]-(u:University)\nRETURN u.name AS universityName",
+      "gold": "MATCH (u:University)-[:IS_LOCATED_IN]->(:City {name: 'Lyon'}) RETURN u.name",
+      "seconds": 1.0,
+      "gold_answer": [
+        [
+          "Wesford"
+        ],
+        [
+          "Institut_supérieur_européen_de_formation_par_l'action"
+        ],
+        [
+          "Claude_Bernard_University_Lyon_1"
+        ],
+        [
+          "Lumière_University_Lyon_2"
+        ],
+        [
+          "Institut_d'études_politiques_de_Lyon"
+        ],
+        [
+          "IAE_Jean_Moulin_University_Lyon_3"
+        ],
+        [
+          "École_pour_l'informatique_et_les_nouvelles_technologies"
+        ],
+        [
+          "ESDES"
+        ],
+        [
+          "Catholic_University_of_Lyon"
+        ],
+        [
+          "Centrale_Graduate_School"
+        ],
+        [
+          "École_supérieure_de_chimie_physique_électronique_de_Lyon"
+        ],
+        [
+          "Jean_Moulin_University_Lyon_3"
+        ],
+        [
+          "École_Normale_Supérieure_de_Lyon"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 13,
+      "pred_preview": [
+        [
+          "Wesford"
+        ],
+        [
+          "Institut_supérieur_européen_de_formation_par_l'action"
+        ],
+        [
+          "Claude_Bernard_University_Lyon_1"
+        ],
+        [
+          "Lumière_University_Lyon_2"
+        ],
+        [
+          "Institut_d'études_politiques_de_Lyon"
+        ]
+      ],
+      "exec_seconds": 0.04
+    },
+    {
+      "id": "AG-14-04",
+      "type": "aggregation",
+      "template_id": "AG-14",
+      "question": "What is the highest friend count of a single person living in Larkana District?",
+      "cypher": "MATCH (p:Person)-[:IS_LOCATED_IN]->(c:City {name: 'Larkana District'})\nOPTIONAL MATCH (p)-[:KNOWS]->(friend:Person)\nWITH p, count(DISTINCT friend) AS friendCount\nORDER BY friendCount DESC\nLIMIT 1\nRETURN friendCount",
+      "gold": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Larkana_District'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)",
+      "seconds": 1.8,
+      "gold_answer": [
+        [
+          86
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.05
+    },
+    {
+      "id": "MH-14-04",
+      "type": "multi_hop",
+      "template_id": "MH-14",
+      "question": "Who among Giorgos Ioannidis's friends has never liked a single post or comment by Giorgos Ioannidis?",
+      "cypher": "MATCH (g:Person {firstName: 'Giorgos', lastName: 'Ioannidis'})\nMATCH (g)-[:KNOWS]-(friend:Person)\nWHERE NOT (friend)-[:LIKES]->(:Message)<-[:HAS_CREATOR]-(g)\nRETURN DISTINCT friend.id AS friendId, friend.firstName, friend.lastName",
+      "gold": "MATCH (p:Person {firstName: 'Giorgos', lastName: 'Ioannidis'})-[:KNOWS]-(f:Person) WHERE NOT EXISTS { (f)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(p) } RETURN DISTINCT f.firstName, f.lastName",
+      "seconds": 1.9,
+      "gold_answer": [
+        [
+          "Evangelos",
+          "Alkaios"
+        ],
+        [
+          "Jorge",
+          "Arango"
+        ],
+        [
+          "Philibert",
+          "Roindefo"
+        ],
+        [
+          "Benhalima",
+          "Ferrer"
+        ],
+        [
+          "Kamal",
+          "Aziz"
+        ],
+        [
+          "Christos",
+          "Angello"
+        ],
+        [
+          "Stanimir",
+          "Ivanov"
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 23,
+      "pred_preview": [
+        [
+          15393162788865,
+          "Evangelos",
+          "Alkaios"
+        ],
+        [
+          8796093022641,
+          "Batong",
+          "Do"
+        ],
+        [
+          4398046512201,
+          "Jorge",
+          "Arango"
+        ],
+        [
+          10995116278915,
+          "Benedict",
+          "Zhang"
+        ],
+        [
+          102,
+          "Philibert",
+          "Roindefo"
+        ]
+      ],
+      "exec_seconds": 0.12
+    },
+    {
+      "id": "PA-14-04",
+      "type": "path",
+      "template_id": "PA-14",
+      "question": "Which of Jack Ellis and Conor Campbell has a shorter friendship path (fewer links) to Jorge Araujo Castro?",
+      "cypher": "MATCH (p1:Person {firstName: 'Jack', lastName: 'Ellis'}),\n      (p2:Person {firstName: 'Conor', lastName: 'Campbell'}),\n      (target:Person {firstName: 'Jorge', lastName: 'Araujo Castro'})\nWITH p1, p2, target,\n     length(shortestPath((p1)-[:KNOWS*]-(target))) AS len1,\n     length(shortestPath((p2)-[:KNOWS*]-(target))) AS len2\nRETURN CASE\n         WHEN len1 < len2 THEN p1.firstName + ' ' + p1.lastName\n         WHEN len2 < len1 THEN p2.firstName + ' ' + p2.lastName\n         ELSE 'Tie'\n       END AS personWithShorterPath,\n       len1, len2",
+      "gold": "MATCH (a:Person {firstName: 'Jorge', lastName: 'Araujo Castro'}), (x:Person) WHERE (x.firstName = 'Jack' AND x.lastName = 'Ellis') OR (x.firstName = 'Conor' AND x.lastName = 'Campbell') MATCH p = shortestPath((a)-[:KNOWS*]-(x)) RETURN x.firstName, x.lastName ORDER BY length(p) LIMIT 1",
+      "seconds": 2.5,
+      "gold_answer": [
+        [
+          "Conor",
+          "Campbell"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Conor Campbell",
+          3,
+          2
+        ]
+      ],
+      "exec_seconds": 0.09
+    },
+    {
+      "id": "TM-14-04",
+      "type": "temporal",
+      "template_id": "TM-14",
+      "question": "Among the friends of Hoang Yen Ha, how many created their account earlier than Hoang Yen Ha?",
+      "cypher": "MATCH (p:Person)\nWHERE p.firstName = 'Hoang' AND p.lastName = 'Yen Ha'\nMATCH (p)-[:KNOWS]-(f:Person)\nWHERE f.creationDate < p.creationDate\nRETURN count(DISTINCT f) AS friendCount",
+      "gold": "MATCH (p:Person {firstName: 'Hoang Yen', lastName: 'Ha'})-[:KNOWS]-(f:Person) WHERE f.creationDate < p.creationDate RETURN count(DISTINCT f)",
+      "seconds": 1.5,
+      "gold_answer": [
+        [
+          7
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.04
+    },
+    {
+      "id": "LK-14-05",
+      "type": "lookup",
+      "template_id": "LK-14",
+      "question": "Which universities are located in the city of El Mourouj?",
+      "cypher": "MATCH (c:City {name: 'El Mourouj'})\nMATCH (u:Organisation:University)-[:IS_LOCATED_IN]->(c)\nRETURN u.name AS university_name, u.id AS university_id",
+      "gold": "MATCH (u:University)-[:IS_LOCATED_IN]->(:City {name: 'El_Mourouj'}) RETURN u.name",
+      "seconds": 1.3,
+      "gold_answer": [
+        [
+          "Tunis_Business_School"
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.04
+    },
+    {
+      "id": "AG-14-05",
+      "type": "aggregation",
+      "template_id": "AG-14",
+      "question": "Among the people who live in Diamantina, what is the largest number of friends that any one of them has?",
+      "cypher": "MATCH (c:City {name: 'Diamantina'})\nMATCH (p:Person)-[:IS_LOCATED_IN]->(c)\nWITH p, size((p)-[:KNOWS]-()) AS friendsCount\nRETURN max(friendsCount) AS maxFriends",
+      "gold": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Diamantina'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)",
+      "seconds": 1.1,
+      "gold_answer": [
+        [
+          109
+        ]
+      ],
+      "verdict": "execution_error",
+      "error": "Neo.ClientError.Statement.SyntaxError: A pattern expression should only be used in order to test the existence of a pattern. It can no longer be used inside the function size(), an alternative is to replace size() with COUNT {}. (line 3, column 14 (offset: 88))",
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "MH-14-05",
+      "type": "multi_hop",
+      "template_id": "MH-14",
+      "question": "Which friends of Mee Vang have never liked any post or comment written by Mee Vang?",
+      "cypher": "MATCH (mee:Person {firstName: 'Mee', lastName: 'Vang'})\nMATCH (friend:Person)-[:KNOWS]-(mee)\nWHERE NOT (friend)-[:LIKES]->(:Post:Message)-[:HAS_CREATOR]->(mee)\n  AND NOT (friend)-[:LIKES]->(:Comment:Message)-[:HAS_CREATOR]->(mee)\nRETURN friend.id AS friendId, friend.firstName, friend.lastName",
+      "gold": "MATCH (p:Person {firstName: 'Mee', lastName: 'Vang'})-[:KNOWS]-(f:Person) WHERE NOT EXISTS { (f)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(p) } RETURN DISTINCT f.firstName, f.lastName",
+      "seconds": 2.0,
+      "gold_answer": [
+        [
+          "K.",
+          "Bose"
+        ],
+        [
+          "Karthik",
+          "Kapoor"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 2,
+      "pred_preview": [
+        [
+          2199023256816,
+          "K.",
+          "Bose"
+        ],
+        [
+          8796093023560,
+          "Karthik",
+          "Kapoor"
+        ]
+      ],
+      "exec_seconds": 0.15
+    },
+    {
+      "id": "PA-14-05",
+      "type": "path",
+      "template_id": "PA-14",
+      "question": "Who is closer to Jorge Escobar in the friendship network, Jurgen Bettens or Cristian Diaz, measured by the number of links on the shortest friendship path?",
+      "cypher": "MATCH (j:Person {firstName: 'Jorge', lastName: 'Escobar'})\nUNWIND [{first: 'Jurgen', last: 'Bettens'}, {first: 'Cristian', last: 'Diaz'}] AS info\nMATCH (p:Person {firstName: info.first, lastName: info.last})\nMATCH path = shortestPath((j)-[:KNOWS*..]-(p))\nRETURN p.firstName + ' ' + p.lastName AS closerPerson, length(path) AS distance\nORDER BY distance ASC\nLIMIT 1",
+      "gold": "MATCH (a:Person {firstName: 'Jorge', lastName: 'Escobar'}), (x:Person) WHERE (x.firstName = 'Jurgen' AND x.lastName = 'Bettens') OR (x.firstName = 'Cristian' AND x.lastName = 'Diaz') MATCH p = shortestPath((a)-[:KNOWS*]-(x)) RETURN x.firstName, x.lastName ORDER BY length(p) LIMIT 1",
+      "seconds": 7.6,
+      "gold_answer": [
+        [
+          "Cristian",
+          "Diaz"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Cristian Diaz",
+          2
+        ]
+      ],
+      "exec_seconds": 0.08
+    },
+    {
+      "id": "TM-14-05",
+      "type": "temporal",
+      "template_id": "TM-14",
+      "question": "How many of Bolat Bajt's friends joined the network before Bolat Bajt did?",
+      "cypher": "MATCH (p:Person {firstName: 'Bolat', lastName: 'Bajt'})\nMATCH (p)-[:KNOWS]-(f:Person)\nWHERE f.creationDate < p.creationDate\nRETURN count(f) AS friendsJoinedBefore",
+      "gold": "MATCH (p:Person {firstName: 'Bolat', lastName: 'Bajt'})-[:KNOWS]-(f:Person) WHERE f.creationDate < p.creationDate RETURN count(DISTINCT f)",
+      "seconds": 6.5,
+      "gold_answer": [
+        [
+          14
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          14
+        ]
+      ],
+      "exec_seconds": 0.03
+    },
+    {
+      "id": "LK-14-06",
+      "type": "lookup",
+      "template_id": "LK-14",
+      "question": "What universities are there in the city of Kassel?",
+      "cypher": "MATCH (u:Organisation:University)-[:IS_LOCATED_IN]->(c:City)\nWHERE c.name = 'Kassel'\nRETURN u.name AS university_name",
+      "gold": "MATCH (u:University)-[:IS_LOCATED_IN]->(:City {name: 'Kassel'}) RETURN u.name",
+      "seconds": 5.4,
+      "gold_answer": [
+        [
+          "International_Summer_University_Kassel"
+        ],
+        [
+          "University_of_Kassel"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 2,
+      "pred_preview": [
+        [
+          "International_Summer_University_Kassel"
+        ],
+        [
+          "University_of_Kassel"
+        ]
+      ],
+      "exec_seconds": 0.02
+    },
+    {
+      "id": "AG-14-06",
+      "type": "aggregation",
+      "template_id": "AG-14",
+      "question": "What is the highest friend count of a single person living in Móng Cái?",
+      "cypher": "MATCH (c:City {name: \"Móng Cái\"})<-[:IS_LOCATED_IN]-(p:Person)\nWITH p, size((p)-[:KNOWS]-()) AS friendCount\nRETURN max(friendCount) AS highestFriendCount",
+      "gold": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Móng_Cái'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)",
+      "seconds": 1.3,
+      "gold_answer": [
+        [
+          18
+        ]
+      ],
+      "verdict": "execution_error",
+      "error": "Neo.ClientError.Statement.SyntaxError: A pattern expression should only be used in order to test the existence of a pattern. It can no longer be used inside the function size(), an alternative is to replace size() with COUNT {}. (line 2, column 14 (offset: 76))",
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "MH-14-06",
+      "type": "multi_hop",
+      "template_id": "MH-14",
+      "question": "Who among Rafael Fernández's friends has never liked a single post or comment by Rafael Fernández?",
+      "cypher": "MATCH (r:Person {firstName: 'Rafael', lastName: 'Fernández'})\nMATCH (r)-[:KNOWS]-(friend:Person)\nWHERE NOT (friend)-[:LIKES]->(:Message)<-[:HAS_CREATOR]-(r)\nRETURN DISTINCT friend.id AS friendId, friend.firstName, friend.lastName",
+      "gold": "MATCH (p:Person {firstName: 'Rafael', lastName: 'Fernández'})-[:KNOWS]-(f:Person) WHERE NOT EXISTS { (f)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(p) } RETURN DISTINCT f.firstName, f.lastName",
+      "seconds": 11.1,
+      "gold_answer": [
+        [
+          "Otto",
+          "Becker"
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 88,
+      "pred_preview": [
+        [
+          10995116278320,
+          "Michel",
+          "David"
+        ],
+        [
+          4398046511257,
+          "Abdala",
+          "Ndiaye"
+        ],
+        [
+          6597069766998,
+          "Sergio",
+          "Suarez"
+        ],
+        [
+          6597069766993,
+          "Alfred",
+          "Mulder"
+        ],
+        [
+          8796093023550,
+          "Konstantinos",
+          "Angello"
+        ]
+      ],
+      "exec_seconds": 0.06
+    },
+    {
+      "id": "PA-14-06",
+      "type": "path",
+      "template_id": "PA-14",
+      "question": "Which of Asyifa Anwar and Jonas Bergman has a shorter friendship path (fewer links) to Kunal Chopra?",
+      "cypher": "MATCH (p1:Person {firstName: 'Asyifa', lastName: 'Anwar'}),\n      (p2:Person {firstName: 'Jonas',  lastName: 'Bergman'}),\n      (target:Person {firstName: 'Kunal', lastName: 'Chopra'})\nWITH p1, p2, target,\n     shortestPath((p1)-[:KNOWS*]-(target)) AS path1,\n     shortestPath((p2)-[:KNOWS*]-(target)) AS path2\nWITH p1, p2,\n     length(path1) AS len1,\n     length(path2) AS len2,\n     CASE WHEN len1 < len2 THEN p1 ELSE p2 END AS closer,\n     CASE WHEN len1 < len2 THEN len1 ELSE len2 END AS closerLen\nRETURN closer.firstName + ' ' + closer.lastName AS person, closerLen AS pathLength",
+      "gold": "MATCH (a:Person {firstName: 'Kunal', lastName: 'Chopra'}), (x:Person) WHERE (x.firstName = 'Asyifa' AND x.lastName = 'Anwar') OR (x.firstName = 'Jonas' AND x.lastName = 'Bergman') MATCH p = shortestPath((a)-[:KNOWS*]-(x)) RETURN x.firstName, x.lastName ORDER BY length(p) LIMIT 1",
+      "seconds": 1.7,
+      "gold_answer": [
+        [
+          "Asyifa",
+          "Anwar"
+        ]
+      ],
+      "verdict": "execution_error",
+      "error": "Neo.ClientError.Statement.SyntaxError: Variable `len1` not defined (line 10, column 16 (offset: 395))",
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "TM-14-06",
+      "type": "temporal",
+      "template_id": "TM-14",
+      "question": "Among the friends of Johan Lindberg, how many created their account earlier than Johan Lindberg?",
+      "cypher": "MATCH (j:Person {firstName: 'Johan', lastName: 'Lindberg'})\nMATCH (j)-[:KNOWS]-(friend:Person)\nWHERE friend.creationDate < j.creationDate\nRETURN count(DISTINCT friend) AS earlierFriendsCount",
+      "gold": "MATCH (p:Person {firstName: 'Johan', lastName: 'Lindberg'})-[:KNOWS]-(f:Person) WHERE f.creationDate < p.creationDate RETURN count(DISTINCT f)",
+      "seconds": 5.2,
+      "gold_answer": [
+        [
+          2
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          2
+        ]
+      ],
+      "exec_seconds": 0.03
+    },
+    {
+      "id": "LK-15-01",
+      "type": "lookup",
+      "template_id": "LK-15",
+      "question": "Who is older, Ivan Georgiev or Min-Jung Lee?",
+      "cypher": "MATCH (p1:Person {firstName: 'Ivan', lastName: 'Georgiev'}), (p2:Person {firstName: 'Min-Jung', lastName: 'Lee'})\nRETURN CASE\n         WHEN p1.birthday < p2.birthday THEN p1.firstName + ' ' + p1.lastName\n         WHEN p2.birthday < p1.birthday THEN p2.firstName + ' ' + p2.lastName\n         ELSE 'Same age'\n       END AS olderPerson",
+      "gold": "MATCH (p:Person) WHERE (p.firstName = 'Ivan' AND p.lastName = 'Georgiev') OR (p.firstName = 'Min-Jung' AND p.lastName = 'Lee') RETURN p.firstName, p.lastName ORDER BY p.birthday LIMIT 1",
+      "seconds": 8.2,
+      "gold_answer": [
+        [
+          "Min-Jung",
+          "Lee"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Min-Jung Lee"
+        ]
+      ],
+      "exec_seconds": 0.04
+    },
+    {
+      "id": "AG-15-01",
+      "type": "aggregation",
+      "template_id": "AG-15",
+      "question": "How many people living in England have never written a single post or comment?",
+      "cypher": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:Place:City)-[:IS_PART_OF]->(c:Country {name: 'England'})\nWHERE NOT ( (p)<-[:HAS_CREATOR]-(:Post:Message) )\n  AND NOT ( (p)<-[:HAS_CREATOR]-(:Comment:Message) )\nRETURN count(p) AS peopleCount",
+      "gold": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'England'}) WHERE NOT EXISTS { (p)<-[:HAS_CREATOR]-(:Message) } RETURN count(DISTINCT p)",
+      "seconds": 9.3,
+      "gold_answer": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          1
+        ]
+      ],
+      "exec_seconds": 0.1
+    },
+    {
+      "id": "MH-15-01",
+      "type": "multi_hop",
+      "template_id": "MH-15",
+      "question": "Which tag is attached to the largest number of posts (not counting comments) written by Moses Znaimer's friends?",
+      "cypher": "MATCH (moses:Person {firstName: 'Moses', lastName: 'Znaimer'})\nMATCH (moses)-[:KNOWS]-(friend:Person)\nMATCH (post:Post:Message)-[:HAS_CREATOR]->(friend)\nMATCH (post)-[:HAS_TAG]->(tag:Tag)\nWITH tag, count(DISTINCT post) AS postCount\nORDER BY postCount DESC\nLIMIT 1\nRETURN tag.name AS tagName, postCount",
+      "gold": "MATCH (:Person {firstName: 'Moses', lastName: 'Znaimer'})-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(m:Post)-[:HAS_TAG]->(t:Tag) RETURN t.name, count(DISTINCT m) AS n ORDER BY n DESC LIMIT 1",
+      "seconds": 3.7,
+      "gold_answer": [
+        [
+          "Humayun"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Humayun",
+          183
+        ]
+      ],
+      "exec_seconds": 0.07
+    },
+    {
+      "id": "PA-15-01",
+      "type": "path",
+      "template_id": "PA-15",
+      "question": "Manuel Gonzalez and Sergio Herrera both live in Mexico. If the path may only pass through people who also live in Mexico, how many friendship links does the shortest friendship path between them have?",
+      "cypher": "MATCH (p1:Person {firstName: 'Manuel', lastName: 'Gonzalez'}),\n      (p2:Person {firstName: 'Sergio', lastName: 'Herrera'})\nMATCH path = shortestPath((p1)-[:KNOWS*]-(p2))\nWHERE all(n IN nodes(path) \n          WHERE (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Mexico'}))\nRETURN length(path) AS friendshipLinks",
+      "gold": "MATCH (a:Person {firstName: 'Manuel', lastName: 'Gonzalez'}), (b:Person {firstName: 'Sergio', lastName: 'Herrera'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WHERE all(n IN nodes(p) WHERE EXISTS { (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Mexico'}) }) RETURN length(p)",
+      "seconds": 4.9,
+      "gold_answer": [
+        [
+          3
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          3
+        ]
+      ],
+      "exec_seconds": 0.07
+    },
+    {
+      "id": "TM-15-01",
+      "type": "temporal",
+      "template_id": "TM-15",
+      "question": "How many posts (not counting comments) tagged \"George Gershwin\" were created between the start of June 2010 and the end of August 2010?",
+      "cypher": "MATCH (p:Post:Message)-[:HAS_TAG]->(t:Tag {name: \"George Gershwin\"})\nWHERE p.creationDate >= datetime('2010-06-01T00:00:00')\n  AND p.creationDate <= datetime('2010-08-31T23:59:59')\nRETURN count(p) AS postCount",
+      "gold": "MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: 'George_Gershwin'}) WHERE p.creationDate.year = 2010 AND p.creationDate.month >= 6 AND p.creationDate.month <= 8 RETURN count(DISTINCT p)",
+      "seconds": 3.5,
+      "gold_answer": [
+        [
+          1
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "LK-15-02",
+      "type": "lookup",
+      "template_id": "LK-15",
+      "question": "Which of Jean Berty and Steve Moore was born earlier?",
+      "cypher": "MATCH (p1:Person {firstName: 'Jean', lastName: 'Berty'}), (p2:Person {firstName: 'Steve', lastName: 'Moore'})\nUNWIND [p1, p2] AS p\nRETURN p.firstName + ' ' + p.lastName AS earlierBorn\nORDER BY p.birthday ASC\nLIMIT 1",
+      "gold": "MATCH (p:Person) WHERE (p.firstName = 'Jean' AND p.lastName = 'Berty') OR (p.firstName = 'Steve' AND p.lastName = 'Moore') RETURN p.firstName, p.lastName ORDER BY p.birthday LIMIT 1",
+      "seconds": 6.2,
+      "gold_answer": [
+        [
+          "Steve",
+          "Moore"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Steve Moore"
+        ]
+      ],
+      "exec_seconds": 0.08
+    },
+    {
+      "id": "AG-15-02",
+      "type": "aggregation",
+      "template_id": "AG-15",
+      "question": "What is the number of people who live in Madagascar and have never created any post or comment?",
+      "cypher": "MATCH (p:Person)-[:IS_LOCATED_IN]->(c:City)-[:IS_PART_OF]->(co:Country {name: 'Madagascar'})\nWHERE NOT (p)<-[:HAS_CREATOR]-(:Message)\nRETURN count(p) AS numPeople",
+      "gold": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Madagascar'}) WHERE NOT EXISTS { (p)<-[:HAS_CREATOR]-(:Message) } RETURN count(DISTINCT p)",
+      "seconds": 3.2,
+      "gold_answer": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          1
+        ]
+      ],
+      "exec_seconds": 0.04
+    },
+    {
+      "id": "MH-15-02",
+      "type": "multi_hop",
+      "template_id": "MH-15",
+      "question": "Across all posts by friends of Ida Kawawa, comments excluded, which tag appears on the most posts?",
+      "cypher": "MATCH (ida:Person {firstName: 'Ida', lastName: 'Kawawa'})\nMATCH (ida)-[:KNOWS]-(friend:Person)\nMATCH (p:Post:Message)-[:HAS_CREATOR]->(friend)\nMATCH (p)-[:HAS_TAG]->(t:Tag)\nWITH t, count(DISTINCT p) AS postCount\nRETURN t.name AS tag, postCount\nORDER BY postCount DESC, tag\nLIMIT 1",
+      "gold": "MATCH (:Person {firstName: 'Ida', lastName: 'Kawawa'})-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(m:Post)-[:HAS_TAG]->(t:Tag) RETURN t.name, count(DISTINCT m) AS n ORDER BY n DESC LIMIT 1",
+      "seconds": 2.2,
+      "gold_answer": [
+        [
+          "Charles_V,_Holy_Roman_Emperor"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Charles_V,_Holy_Roman_Emperor",
+          108
+        ]
+      ],
+      "exec_seconds": 0.07
+    },
+    {
+      "id": "PA-15-02",
+      "type": "path",
+      "template_id": "PA-15",
+      "question": "K. Sen and Naresh Nair both live in India. Considering only friendship paths on which every person lives in India, what is the length (number of links) of the shortest one between them?",
+      "cypher": "MATCH (p1:Person {firstName: 'K.', lastName: 'Sen'})-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'India'}),\n      (p2:Person {firstName: 'Naresh', lastName: 'Nair'})-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'India'})\nMATCH path = shortestPath((p1)-[:KNOWS*..]-(p2))\nWHERE ALL(node IN nodes(path) \n          WHERE (node)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'India'}))\nRETURN length(path) AS shortestLength",
+      "gold": "MATCH (a:Person {firstName: 'K.', lastName: 'Sen'}), (b:Person {firstName: 'Naresh', lastName: 'Nair'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WHERE all(n IN nodes(p) WHERE EXISTS { (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'India'}) }) RETURN length(p)",
+      "seconds": 3.2,
+      "gold_answer": [
+        [
+          3
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          3
+        ]
+      ],
+      "exec_seconds": 0.13
+    },
+    {
+      "id": "TM-15-02",
+      "type": "temporal",
+      "template_id": "TM-15",
+      "question": "From the beginning of October 2011 to the end of December 2011, how many posts with the tag \"Dr. Dre\" were published, comments excluded?",
+      "cypher": "MATCH (p:Post:Message)-[:HAS_TAG]->(t:Tag {name: \"Dr. Dre\"})\nWHERE p.creationDate >= datetime('2011-10-01T00:00:00')\n  AND p.creationDate <= datetime('2011-12-31T23:59:59')\nRETURN count(p) AS postCount",
+      "gold": "MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: 'Dr._Dre'}) WHERE p.creationDate.year = 2011 AND p.creationDate.month >= 10 AND p.creationDate.month <= 12 RETURN count(DISTINCT p)",
+      "seconds": 1.8,
+      "gold_answer": [
+        [
+          2
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.03
+    },
+    {
+      "id": "LK-15-03",
+      "type": "lookup",
+      "template_id": "LK-15",
+      "question": "Who is older, Chatree Amarttayakul or Koji Nakamura?",
+      "cypher": "MATCH (p1:Person {firstName: 'Chatree', lastName: 'Amarttayakul'}), (p2:Person {firstName: 'Koji', lastName: 'Nakamura'})\nWITH p1, p2, CASE WHEN p1.birthday < p2.birthday THEN p1 ELSE p2 END AS older\nRETURN older.firstName + ' ' + older.lastName AS olderPerson",
+      "gold": "MATCH (p:Person) WHERE (p.firstName = 'Chatree' AND p.lastName = 'Amarttayakul') OR (p.firstName = 'Koji' AND p.lastName = 'Nakamura') RETURN p.firstName, p.lastName ORDER BY p.birthday LIMIT 1",
+      "seconds": 1.2,
+      "gold_answer": [
+        [
+          "Chatree",
+          "Amarttayakul"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Chatree Amarttayakul"
+        ]
+      ],
+      "exec_seconds": 0.02
+    },
+    {
+      "id": "AG-15-03",
+      "type": "aggregation",
+      "template_id": "AG-15",
+      "question": "How many people living in Slovenia have never written a single post or comment?",
+      "cypher": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(c:Country {name: 'Slovenia'})\nWHERE NOT ( (p)<-[:HAS_CREATOR]-(:Message:Post) )\n  AND NOT ( (p)<-[:HAS_CREATOR]-(:Comment:Message) )\nRETURN count(p) AS peopleWithoutPostsOrComments",
+      "gold": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Slovenia'}) WHERE NOT EXISTS { (p)<-[:HAS_CREATOR]-(:Message) } RETURN count(DISTINCT p)",
+      "seconds": 9.8,
+      "gold_answer": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          1
+        ]
+      ],
+      "exec_seconds": 0.1
+    },
+    {
+      "id": "MH-15-03",
+      "type": "multi_hop",
+      "template_id": "MH-15",
+      "question": "Which tag is attached to the largest number of posts (not counting comments) written by Lukwesa Dogg's friends?",
+      "cypher": "MATCH (p:Person {firstName: 'Lukwesa', lastName: 'Dogg'})-[:KNOWS]-(friend:Person)\nMATCH (post:Post:Message)-[:HAS_CREATOR]->(friend)\nMATCH (post)-[:HAS_TAG]->(t:Tag)\nWITH t, count(DISTINCT post) AS postCount\nORDER BY postCount DESC\nLIMIT 1\nRETURN t.name AS tag, postCount",
+      "gold": "MATCH (:Person {firstName: 'Lukwesa', lastName: 'Dogg'})-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(m:Post)-[:HAS_TAG]->(t:Tag) RETURN t.name, count(DISTINCT m) AS n ORDER BY n DESC LIMIT 1",
+      "seconds": 2.7,
+      "gold_answer": [
+        [
+          "Adolf_Hitler"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Adolf_Hitler",
+          64
+        ]
+      ],
+      "exec_seconds": 0.06
+    },
+    {
+      "id": "PA-15-03",
+      "type": "path",
+      "template_id": "PA-15",
+      "question": "Don Hoang and Anh Pham both live in Vietnam. If the path may only pass through people who also live in Vietnam, how many friendship links does the shortest friendship path between them have?",
+      "cypher": "MATCH (country:Country {name: 'Vietnam'})\nMATCH (city1:City)-[:IS_PART_OF]->(country)<-[:IS_PART_OF]-(city2:City)\nMATCH (p1:Person {firstName: 'Don', lastName: 'Hoang'})-[:IS_LOCATED_IN]->(city1)\nMATCH (p2:Person {firstName: 'Anh', lastName: 'Pham'})-[:IS_LOCATED_IN]->(city2)\nMATCH path = shortestPath((p1)-[:KNOWS*]-(p2))\nWHERE ALL(node IN nodes(path) WHERE\n      (node:Person) AND\n      (node)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(country))\nRETURN length(path) AS friendshipLinks",
+      "gold": "MATCH (a:Person {firstName: 'Don', lastName: 'Hoang'}), (b:Person {firstName: 'Anh', lastName: 'Pham'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WHERE all(n IN nodes(p) WHERE EXISTS { (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Vietnam'}) }) RETURN length(p)",
+      "seconds": 3.1,
+      "gold_answer": [
+        [
+          3
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          3
+        ]
+      ],
+      "exec_seconds": 0.14
+    },
+    {
+      "id": "TM-15-03",
+      "type": "temporal",
+      "template_id": "TM-15",
+      "question": "How many posts (not counting comments) tagged \"Tanganyika\" were created between the start of January 2011 and the end of March 2011?",
+      "cypher": "MATCH (p:Post:Message)-[:HAS_TAG]->(t:Tag {name: \"Tanganyika\"})\nWHERE p.creationDate >= datetime('2011-01-01T00:00:00')\n  AND p.creationDate <= datetime('2011-03-31T23:59:59')\nRETURN count(p) AS postCount",
+      "gold": "MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: 'Tanganyika'}) WHERE p.creationDate.year = 2011 AND p.creationDate.month >= 1 AND p.creationDate.month <= 3 RETURN count(DISTINCT p)",
+      "seconds": 5.3,
+      "gold_answer": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          1
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "LK-15-04",
+      "type": "lookup",
+      "template_id": "LK-15",
+      "question": "Which of Daria Ivanov and Abdul Rashid Wong was born earlier?",
+      "cypher": "MATCH (p:Person)\nWHERE p.firstName + ' ' + p.lastName IN ['Daria Ivanov', 'Abdul Rashid Wong']\nRETURN p.firstName + ' ' + p.lastName AS name, p.birthday AS birthday\nORDER BY p.birthday ASC\nLIMIT 1",
+      "gold": "MATCH (p:Person) WHERE (p.firstName = 'Daria' AND p.lastName = 'Ivanov') OR (p.firstName = 'Abdul Rashid' AND p.lastName = 'Wong') RETURN p.firstName, p.lastName ORDER BY p.birthday LIMIT 1",
+      "seconds": 1.8,
+      "gold_answer": [
+        [
+          "Daria",
+          "Ivanov"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Daria Ivanov",
+          "1986-01-09"
+        ]
+      ],
+      "exec_seconds": 0.05
+    },
+    {
+      "id": "AG-15-04",
+      "type": "aggregation",
+      "template_id": "AG-15",
+      "question": "What is the number of people who live in Romania and have never created any post or comment?",
+      "cypher": "MATCH (p:Person)-[:IS_LOCATED_IN]->(c:City)-[:IS_PART_OF]->(co:Country {name: 'Romania'})\nWHERE NOT (p)<-[:HAS_CREATOR]-(:Message)\nRETURN count(p) AS numPeople",
+      "gold": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Romania'}) WHERE NOT EXISTS { (p)<-[:HAS_CREATOR]-(:Message) } RETURN count(DISTINCT p)",
+      "seconds": 3.1,
+      "gold_answer": [
+        [
+          2
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          2
+        ]
+      ],
+      "exec_seconds": 0.02
+    },
+    {
+      "id": "MH-15-04",
+      "type": "multi_hop",
+      "template_id": "MH-15",
+      "question": "Across all posts by friends of Isabel Perez, comments excluded, which tag appears on the most posts?",
+      "cypher": "MATCH (isabel:Person {firstName: 'Isabel', lastName: 'Perez'})-[:KNOWS]-(friend:Person)\nMATCH (post:Post:Message)-[:HAS_CREATOR]->(friend)\nMATCH (post)-[:HAS_TAG]->(tag:Tag)\nRETURN tag.name AS tag, count(DISTINCT post) AS postCount\nORDER BY postCount DESC\nLIMIT 1",
+      "gold": "MATCH (:Person {firstName: 'Isabel', lastName: 'Perez'})-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(m:Post)-[:HAS_TAG]->(t:Tag) RETURN t.name, count(DISTINCT m) AS n ORDER BY n DESC LIMIT 1",
+      "seconds": 1.5,
+      "gold_answer": [
+        [
+          "Humayun"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Humayun",
+          186
+        ]
+      ],
+      "exec_seconds": 0.04
+    },
+    {
+      "id": "PA-15-04",
+      "type": "path",
+      "template_id": "PA-15",
+      "question": "Abdul Haris Adianto and Muhammad Gallagher both live in Indonesia. Considering only friendship paths on which every person lives in Indonesia, what is the length (number of links) of the shortest one between them?",
+      "cypher": "MATCH (a:Person {firstName: 'Abdul Haris', lastName: 'Adianto'})-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Indonesia'}),\n      (b:Person {firstName: 'Muhammad', lastName: 'Gallagher'})-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Indonesia'})\nMATCH p=shortestPath((a)-[:KNOWS*]-(b))\nWHERE all(n IN nodes(p) WHERE (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Indonesia'}))\nRETURN size(relationships(p)) AS shortestLength",
+      "gold": "MATCH (a:Person {firstName: 'Abdul Haris', lastName: 'Adianto'}), (b:Person {firstName: 'Muhammad', lastName: 'Gallagher'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WHERE all(n IN nodes(p) WHERE EXISTS { (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Indonesia'}) }) RETURN length(p)",
+      "seconds": 7.2,
+      "gold_answer": [
+        [
+          3
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          3
+        ]
+      ],
+      "exec_seconds": 0.14
+    },
+    {
+      "id": "TM-15-04",
+      "type": "temporal",
+      "template_id": "TM-15",
+      "question": "From the beginning of April 2011 to the end of June 2011, how many posts with the tag \"Trinidad and Tobago\" were published, comments excluded?",
+      "cypher": "MATCH (p:Post:Message)-[:HAS_TAG]->(t:Tag {name: \"Trinidad and Tobago\"})\nWHERE p.creationDate >= datetime('2011-04-01T00:00:00')\n  AND p.creationDate <= datetime('2011-06-30T23:59:59')\nRETURN count(p) AS postCount",
+      "gold": "MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: 'Trinidad_and_Tobago'}) WHERE p.creationDate.year = 2011 AND p.creationDate.month >= 4 AND p.creationDate.month <= 6 RETURN count(DISTINCT p)",
+      "seconds": 3.6,
+      "gold_answer": [
+        [
+          4
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "LK-15-05",
+      "type": "lookup",
+      "template_id": "LK-15",
+      "question": "Who is older, Nils Johansson or Luigi Bonomi?",
+      "cypher": "MATCH (p1:Person {firstName: 'Nils', lastName: 'Johansson'}), (p2:Person {firstName: 'Luigi', lastName: 'Bonomi'})\nWITH p1, p2, CASE WHEN p1.birthday < p2.birthday THEN p1 ELSE p2 END AS older\nRETURN older.firstName + ' ' + older.lastName AS olderPerson",
+      "gold": "MATCH (p:Person) WHERE (p.firstName = 'Nils' AND p.lastName = 'Johansson') OR (p.firstName = 'Luigi' AND p.lastName = 'Bonomi') RETURN p.firstName, p.lastName ORDER BY p.birthday LIMIT 1",
+      "seconds": 1.6,
+      "gold_answer": [
+        [
+          "Luigi",
+          "Bonomi"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Luigi Bonomi"
+        ]
+      ],
+      "exec_seconds": 0.03
+    },
+    {
+      "id": "AG-15-05",
+      "type": "aggregation",
+      "template_id": "AG-15",
+      "question": "How many people living in the Philippines have never written a single post or comment?",
+      "cypher": "MATCH (p:Person)-[:IS_LOCATED_IN]->(c:City)-[:IS_PART_OF]->(co:Country {name: \"Philippines\"})\nWHERE NOT ( (p)<-[:HAS_CREATOR]-(:Post:Message) )\n  AND NOT ( (p)<-[:HAS_CREATOR]-(:Comment:Message) )\nRETURN count(p) AS peopleCount",
+      "gold": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Philippines'}) WHERE NOT EXISTS { (p)<-[:HAS_CREATOR]-(:Message) } RETURN count(DISTINCT p)",
+      "seconds": 8.5,
+      "gold_answer": [
+        [
+          5
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          5
+        ]
+      ],
+      "exec_seconds": 0.06
+    },
+    {
+      "id": "MH-15-05",
+      "type": "multi_hop",
+      "template_id": "MH-15",
+      "question": "Which tag is attached to the largest number of posts (not counting comments) written by Angel Barre's friends?",
+      "cypher": "MATCH (angel:Person {firstName: 'Angel', lastName: 'Barre'})\nMATCH (angel)-[:KNOWS]-(friend:Person)\nMATCH (post:Post:Message)-[:HAS_CREATOR]->(friend)\nMATCH (post)-[:HAS_TAG]->(tag:Tag)\nWITH tag, count(DISTINCT post) AS postCount\nORDER BY postCount DESC\nLIMIT 1\nRETURN tag.name AS tagName, postCount",
+      "gold": "MATCH (:Person {firstName: 'Angel', lastName: 'Barre'})-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(m:Post)-[:HAS_TAG]->(t:Tag) RETURN t.name, count(DISTINCT m) AS n ORDER BY n DESC LIMIT 1",
+      "seconds": 4.3,
+      "gold_answer": [
+        [
+          "Aung_San_Suu_Kyi"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Aung_San_Suu_Kyi",
+          68
+        ]
+      ],
+      "exec_seconds": 0.05
+    },
+    {
+      "id": "PA-15-05",
+      "type": "path",
+      "template_id": "PA-15",
+      "question": "Chris Michie and Eric Mettacara both live in Burma. If the path may only pass through people who also live in Burma, how many friendship links does the shortest friendship path between them have?",
+      "cypher": "MATCH (p1:Person {firstName: 'Chris', lastName: 'Michie'})-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Burma'}),\n      (p2:Person {firstName: 'Eric', lastName: 'Mettacara'})-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Burma'})\nMATCH path = shortestPath((p1)-[:KNOWS*]-(p2))\nWHERE ALL(node IN nodes(path) \n          WHERE (node)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Burma'}))\nRETURN length(path) AS friendshipLinks",
+      "gold": "MATCH (a:Person {firstName: 'Chris', lastName: 'Michie'}), (b:Person {firstName: 'Eric', lastName: 'Mettacara'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WHERE all(n IN nodes(p) WHERE EXISTS { (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Burma'}) }) RETURN length(p)",
+      "seconds": 2.7,
+      "gold_answer": [
+        [
+          2
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.11
+    },
+    {
+      "id": "TM-15-05",
+      "type": "temporal",
+      "template_id": "TM-15",
+      "question": "How many posts (not counting comments) tagged \"Queen Victoria\" were created between the start of September 2010 and the end of November 2010?",
+      "cypher": "MATCH (p:Post:Message)-[:HAS_TAG]->(t:Tag {name: \"Queen Victoria\"})\nWHERE p.creationDate >= datetime('2010-09-01T00:00:00')\n  AND p.creationDate <= datetime('2010-11-30T23:59:59')\nRETURN count(p) AS postCount",
+      "gold": "MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: 'Queen_Victoria'}) WHERE p.creationDate.year = 2010 AND p.creationDate.month >= 9 AND p.creationDate.month <= 11 RETURN count(DISTINCT p)",
+      "seconds": 12.8,
+      "gold_answer": [
+        [
+          5
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.02
+    },
+    {
+      "id": "LK-15-06",
+      "type": "lookup",
+      "template_id": "LK-15",
+      "question": "Which of Billy Barahona and Sofiane Ferrer was born earlier?",
+      "cypher": "MATCH (p:Person)\nWHERE p.firstName + ' ' + p.lastName IN ['Billy Barahona', 'Sofiane Ferrer']\nRETURN p.firstName + ' ' + p.lastName AS name\nORDER BY p.birthday ASC\nLIMIT 1",
+      "gold": "MATCH (p:Person) WHERE (p.firstName = 'Billy' AND p.lastName = 'Barahona') OR (p.firstName = 'Sofiane' AND p.lastName = 'Ferrer') RETURN p.firstName, p.lastName ORDER BY p.birthday LIMIT 1",
+      "seconds": 0.9,
+      "gold_answer": [
+        [
+          "Billy",
+          "Barahona"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Billy Barahona"
+        ]
+      ],
+      "exec_seconds": 0.04
+    },
+    {
+      "id": "AG-15-06",
+      "type": "aggregation",
+      "template_id": "AG-15",
+      "question": "What is the number of people who live in China and have never created any post or comment?",
+      "cypher": "MATCH (p:Person)-[:IS_LOCATED_IN]->(city:City)-[:IS_PART_OF]->(c:Country {name: 'China'})\nWHERE NOT EXISTS { MATCH (p)<-[:HAS_CREATOR]-(:Post:Message) }\n  AND NOT EXISTS { MATCH (p)<-[:HAS_CREATOR]-(:Comment:Message) }\nRETURN count(p) AS peopleCount",
+      "gold": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'China'}) WHERE NOT EXISTS { (p)<-[:HAS_CREATOR]-(:Message) } RETURN count(DISTINCT p)",
+      "seconds": 3.3,
+      "gold_answer": [
+        [
+          5
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          5
+        ]
+      ],
+      "exec_seconds": 0.05
+    },
+    {
+      "id": "MH-15-06",
+      "type": "multi_hop",
+      "template_id": "MH-15",
+      "question": "Across all posts by friends of Kurt Hansen, comments excluded, which tag appears on the most posts?",
+      "cypher": "MATCH (k:Person {firstName: 'Kurt', lastName: 'Hansen'})\nMATCH (k)-[:KNOWS]-(friend:Person)\nMATCH (post:Post:Message)-[:HAS_CREATOR]->(friend)\nMATCH (post)-[:HAS_TAG]->(tag:Tag)\nWITH tag, count(DISTINCT post) AS postCount\nRETURN tag.name AS tagName, postCount\nORDER BY postCount DESC\nLIMIT 1",
+      "gold": "MATCH (:Person {firstName: 'Kurt', lastName: 'Hansen'})-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(m:Post)-[:HAS_TAG]->(t:Tag) RETURN t.name, count(DISTINCT m) AS n ORDER BY n DESC LIMIT 1",
+      "seconds": 1.8,
+      "gold_answer": [
+        [
+          "Henri_Matisse"
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          "Henri_Matisse",
+          24
+        ]
+      ],
+      "exec_seconds": 0.05
+    },
+    {
+      "id": "PA-15-06",
+      "type": "path",
+      "template_id": "PA-15",
+      "question": "Gordon Calvert and Chris du Preez both live in South Africa. Considering only friendship paths on which every person lives in South Africa, what is the length (number of links) of the shortest one between them?",
+      "cypher": "MATCH (p1:Person {firstName: 'Gordon', lastName: 'Calvert'})-[:IS_LOCATED_IN]->(:Place:City)-[:IS_PART_OF*0..]->(:Place:Country {name: 'South Africa'}),\n      (p2:Person {firstName: 'Chris', lastName: 'du Preez'})-[:IS_LOCATED_IN]->(:Place:City)-[:IS_PART_OF*0..]->(:Place:Country {name: 'South Africa'})\nMATCH p = shortestPath((p1)-[:KNOWS*]-(p2))\nWHERE ALL(person IN nodes(p) WHERE (person)-[:IS_LOCATED_IN]->(:Place:City)-[:IS_PART_OF*0..]->(:Place:Country {name: 'South Africa'}))\nRETURN length(p) AS shortestLength",
+      "gold": "MATCH (a:Person {firstName: 'Gordon', lastName: 'Calvert'}), (b:Person {firstName: 'Chris', lastName: 'du Preez'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WHERE all(n IN nodes(p) WHERE EXISTS { (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'South_Africa'}) }) RETURN length(p)",
+      "seconds": 3.7,
+      "gold_answer": [
+        [
+          2
+        ]
+      ],
+      "verdict": "empty_result",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.19
+    },
+    {
+      "id": "TM-15-06",
+      "type": "temporal",
+      "template_id": "TM-15",
+      "question": "From the beginning of January 2011 to the end of March 2011, how many posts with the tag \"James Cook\" were published, comments excluded?",
+      "cypher": "MATCH (p:Post:Message)-[:HAS_TAG]->(t:Tag {name: \"James Cook\"})\nWHERE p.creationDate >= datetime('2011-01-01T00:00:00')\n  AND p.creationDate <= datetime('2011-03-31T23:59:59')\nRETURN count(p) AS postCount",
+      "gold": "MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: 'James_Cook'}) WHERE p.creationDate.year = 2011 AND p.creationDate.month >= 1 AND p.creationDate.month <= 3 RETURN count(DISTINCT p)",
+      "seconds": 3.3,
+      "gold_answer": [
+        [
+          2
+        ]
+      ],
+      "verdict": "wrong_result",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "LK-12-Z01",
+      "type": "lookup",
+      "template_id": "LK-12",
+      "question": "Who are the members of the forum \"Album 1 of Ernst Lederer\"?",
+      "cypher": "MATCH (f:Forum {title: \"Album 1 of Ernst Lederer\"})-[:HAS_MEMBER]->(p:Person)\nRETURN p.id AS personId, p.firstName, p.lastName",
+      "gold": "MATCH (:Forum {title: 'Album 1 of Ernst Lederer'})-[:HAS_MEMBER]->(p:Person) RETURN p.firstName, p.lastName",
+      "seconds": 2.3,
+      "subset": "zero",
+      "gold_answer": [],
+      "verdict": "correct",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "AG-11-Z01",
+      "type": "aggregation",
+      "template_id": "AG-11",
+      "question": "How many forums are tagged with \"Positively 4th Street\"?",
+      "cypher": "MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name: \"Positively 4th Street\"})\nRETURN count(DISTINCT f) AS forumCount",
+      "gold": "MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'Positively_4th_Street'}) RETURN count(DISTINCT f)",
+      "seconds": 13.5,
+      "subset": "zero",
+      "gold_answer": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "MH-12-Z01",
+      "type": "multi_hop",
+      "template_id": "MH-12",
+      "question": "Which friends of Abraham Jacob van der Berg work for a company based in the Netherlands?",
+      "cypher": "MATCH (p:Person {firstName: 'Abraham Jacob', lastName: 'van der Berg'})\nMATCH (p)-[:KNOWS]-(f:Person)-[:WORK_AT]->(c:Company)-[:IS_LOCATED_IN]->(cntry:Country {name: 'Netherlands'})\nRETURN f.id AS friendId, f.firstName, f.lastName",
+      "gold": "MATCH (:Person {firstName: 'Abraham Jacob van der', lastName: 'Berg'})-[:KNOWS]-(f:Person)-[:WORK_AT]->(:Company)-[:IS_LOCATED_IN]->(:Country {name: 'Netherlands'}) RETURN DISTINCT f.firstName, f.lastName",
+      "seconds": 4.4,
+      "subset": "zero",
+      "gold_answer": [],
+      "verdict": "correct",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.03
+    },
+    {
+      "id": "PA-11-Z01",
+      "type": "path",
+      "template_id": "PA-11",
+      "question": "On the shortest chain of friendships linking Marguerite Tsiranana and Tamas Gabor, who are the people in between?",
+      "cypher": "MATCH (p1:Person {firstName: 'Marguerite', lastName: 'Tsiranana'}),\n      (p2:Person {firstName: 'Tamas', lastName: 'Gabor'}),\n      p = shortestPath((p1)-[:KNOWS*]-(p2))\nRETURN [n IN nodes(p)[1..-1] | {firstName: n.firstName, lastName: n.lastName}] AS intermediatePeople",
+      "gold": "MATCH (a:Person {firstName: 'Marguerite', lastName: 'Tsiranana'}), (b:Person {firstName: 'Tamas', lastName: 'Gabor'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) UNWIND nodes(p)[1..-1] AS m RETURN m.firstName, m.lastName",
+      "seconds": 1.5,
+      "subset": "zero",
+      "gold_answer": [],
+      "verdict": "correct",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.03
+    },
+    {
+      "id": "TM-11-Z01",
+      "type": "temporal",
+      "template_id": "TM-11",
+      "question": "How many posts (not counting comments) did Nirina Simon like in 2010?",
+      "cypher": "MATCH (p:Person {firstName: 'Nirina', lastName: 'Simon'})- [l:LIKES]->(m:Message:Post)\nWHERE l.creationDate >= datetime('2010-01-01T00:00:00')\n  AND l.creationDate < datetime('2011-01-01T00:00:00')\nRETURN count(DISTINCT m) AS likedPosts2010",
+      "gold": "MATCH (:Person {firstName: 'Nirina', lastName: 'Simon'})-[l:LIKES]->(m:Post) WHERE l.creationDate.year = 2010 RETURN count(DISTINCT m)",
+      "seconds": 4.7,
+      "subset": "zero",
+      "gold_answer": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.03
+    },
+    {
+      "id": "LK-12-Z02",
+      "type": "lookup",
+      "template_id": "LK-12",
+      "question": "Which people belong to the forum \"Album 3 of Pavel Dryml\"?",
+      "cypher": "MATCH (f:Forum {title: \"Album 3 of Pavel Dryml\"})-[:HAS_MEMBER]->(p:Person)\nRETURN p.id AS personId, p.firstName, p.lastName, p.email",
+      "gold": "MATCH (:Forum {title: 'Album 3 of Pavel Dryml'})-[:HAS_MEMBER]->(p:Person) RETURN p.firstName, p.lastName",
+      "seconds": 3.2,
+      "subset": "zero",
+      "gold_answer": [],
+      "verdict": "correct",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.02
+    },
+    {
+      "id": "AG-11-Z02",
+      "type": "aggregation",
+      "template_id": "AG-11",
+      "question": "What is the number of forums that carry the tag \"Laid to Rest\"?",
+      "cypher": "MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name: \"Laid to Rest\"})\nRETURN count(DISTINCT f) AS forumCount",
+      "gold": "MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'Laid_to_Rest'}) RETURN count(DISTINCT f)",
+      "seconds": 2.1,
+      "subset": "zero",
+      "gold_answer": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "MH-12-Z02",
+      "type": "multi_hop",
+      "template_id": "MH-12",
+      "question": "Who among Leonid Komarkova's friends works at a company located in Russia?",
+      "cypher": "MATCH (leon:Person {firstName: 'Leonid', lastName: 'Komarkova'})\nMATCH (leon)-[:KNOWS]-(friend:Person)\nMATCH (friend)-[:WORK_AT]->(company:Company)\nMATCH (company)-[:IS_LOCATED_IN]->(:Country {name: 'Russia'})\nRETURN friend.id AS id, friend.firstName AS firstName, friend.lastName AS lastName",
+      "gold": "MATCH (:Person {firstName: 'Leonid', lastName: 'Komarkova'})-[:KNOWS]-(f:Person)-[:WORK_AT]->(:Company)-[:IS_LOCATED_IN]->(:Country {name: 'Russia'}) RETURN DISTINCT f.firstName, f.lastName",
+      "seconds": 1.9,
+      "subset": "zero",
+      "gold_answer": [],
+      "verdict": "correct",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.04
+    },
+    {
+      "id": "PA-12-Z01",
+      "type": "path",
+      "template_id": "PA-12",
+      "question": "How many people are exactly three friendship links away from Jacques Abdeslam, meaning their shortest friendship path to Jacques Abdeslam has exactly 3 links?",
+      "cypher": "MATCH (p:Person {firstName: 'Jacques', lastName: 'Abdeslam'})\nMATCH (other:Person)\nWHERE p <> other\n  AND length(shortestPath((p)-[:KNOWS*..3]-(other))) = 3\nRETURN count(DISTINCT other) AS count",
+      "gold": "MATCH (p:Person {firstName: 'Jacques', lastName: 'Abdeslam'}) OPTIONAL MATCH (p)-[:KNOWS*1..2]-(x:Person) WITH p, collect(DISTINCT x) + [p] AS near MATCH (p)-[:KNOWS*3]-(f:Person) WHERE NOT f IN near RETURN count(DISTINCT f)",
+      "seconds": 3.4,
+      "subset": "zero",
+      "gold_answer": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.03
+    },
+    {
+      "id": "TM-11-Z02",
+      "type": "temporal",
+      "template_id": "TM-11",
+      "question": "In 2010, how many posts, comments excluded, received a like from Dặng Dinh Hoang?",
+      "cypher": "MATCH (p:Person {firstName: \"Dặng\", lastName: \"Dinh Hoang\"})-[l:LIKES]->(post:Post:Message)\nWHERE l.creationDate >= datetime('2010-01-01T00:00:00') AND l.creationDate < datetime('2011-01-01T00:00:00')\nRETURN count(DISTINCT post) AS postCount",
+      "gold": "MATCH (:Person {firstName: 'Dặng Dinh', lastName: 'Hoang'})-[l:LIKES]->(m:Post) WHERE l.creationDate.year = 2010 RETURN count(DISTINCT m)",
+      "seconds": 1.9,
+      "subset": "zero",
+      "gold_answer": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.02
+    },
+    {
+      "id": "LK-14-Z01",
+      "type": "lookup",
+      "template_id": "LK-14",
+      "question": "Which universities are located in the city of Gaoping?",
+      "cypher": "MATCH (c:City {name: 'Gaoping'})\nMATCH (u:University)-[:IS_LOCATED_IN]->(c)\nRETURN u.name AS university_name",
+      "gold": "MATCH (u:University)-[:IS_LOCATED_IN]->(:City {name: 'Gaoping'}) RETURN u.name",
+      "seconds": 4.4,
+      "subset": "zero",
+      "gold_answer": [],
+      "verdict": "correct",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "AG-13-Z01",
+      "type": "aggregation",
+      "template_id": "AG-13",
+      "question": "How many likes in total have the posts written by Dith Sisamouth received (not counting likes on comments)?",
+      "cypher": "MATCH (p:Person {firstName: 'Dith', lastName: 'Sisamouth'})\nMATCH (post:Post:Message)-[:HAS_CREATOR]->(p)\nMATCH (liker:Person)-[l:LIKES]->(post)\nRETURN count(l) AS totalLikes",
+      "gold": "MATCH (:Person {firstName: 'Dith', lastName: 'Sisamouth'})<-[:HAS_CREATOR]-(m:Post)<-[l:LIKES]-(:Person) RETURN count(l)",
+      "seconds": 8.8,
+      "subset": "zero",
+      "gold_answer": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "MH-13-Z01",
+      "type": "multi_hop",
+      "template_id": "MH-13",
+      "question": "Who wrote the posts that Benny Gallagher has replied to directly with a comment?",
+      "cypher": "MATCH (b:Person {firstName: 'Benny', lastName: 'Gallagher'})\nMATCH (c:Comment:Message)-[:HAS_CREATOR]->(b)\nMATCH (c)-[:REPLY_OF]->(p:Post:Message)\nMATCH (p)-[:HAS_CREATOR]->(author:Person)\nRETURN DISTINCT author.id AS authorId, author.firstName AS firstName, author.lastName AS lastName",
+      "gold": "MATCH (:Person {firstName: 'Benny', lastName: 'Gallagher'})<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(a:Person) RETURN DISTINCT a.firstName, a.lastName",
+      "seconds": 3.0,
+      "subset": "zero",
+      "gold_answer": [],
+      "verdict": "correct",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.03
+    },
+    {
+      "id": "PA-13-Z01",
+      "type": "path",
+      "template_id": "PA-13",
+      "question": "What is the length, in friendship links, of the shortest friendship path from Camila Filho to anyone else who studied at Royal University of Agriculture, Cambodia?",
+      "cypher": "MATCH (p:Person {firstName: 'Camila', lastName: 'Filho'}), \n      (u:Organisation:University {name: 'Royal University of Agriculture, Cambodia'}), \n      (other:Person)-[:STUDY_AT]->(u)\nWHERE other <> p\nWITH p, other\nMATCH pth = shortestPath((p)-[:KNOWS*..]-(other))\nRETURN length(pth) AS friendshipLength\nORDER BY friendshipLength ASC\nLIMIT 1",
+      "gold": "MATCH (a:Person {firstName: 'Camila', lastName: 'Filho'}), (b:Person)-[:STUDY_AT]->(:University {name: 'Royal_University_of_Agriculture,_Cambodia'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d",
+      "seconds": 7.9,
+      "subset": "zero",
+      "gold_answer": [],
+      "verdict": "correct",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.03
+    },
+    {
+      "id": "TM-12-Z01",
+      "type": "temporal",
+      "template_id": "TM-12",
+      "question": "Which forums did Collins Omondi Ouma join in February 2011?",
+      "cypher": "MATCH (p:Person {firstName: \"Collins\", lastName: \"Ouma\"})<-[:HAS_MEMBER {joinDate: jd}]-(f:Forum)\nWHERE jd >= datetime('2011-02-01T00:00:00') AND jd < datetime('2011-03-01T00:00:00')\nRETURN f.id AS forumId, f.title AS forumTitle",
+      "gold": "MATCH (f:Forum)-[m:HAS_MEMBER]->(:Person {firstName: 'Collins Omondi', lastName: 'Ouma'}) WHERE m.joinDate.year = 2011 AND m.joinDate.month = 2 RETURN f.title",
+      "seconds": 4.6,
+      "subset": "zero",
+      "gold_answer": [],
+      "verdict": "execution_error",
+      "error": "Neo.ClientError.Statement.SyntaxError: Variable `jd` not defined (line 1, column 84 (offset: 83))",
+      "exec_seconds": 0.0
+    },
+    {
+      "id": "LK-14-Z02",
+      "type": "lookup",
+      "template_id": "LK-14",
+      "question": "What universities are there in the city of Datong?",
+      "cypher": "MATCH (c:City {name: 'Datong'})<-[:IS_LOCATED_IN]-(u:Organisation:University)\nRETURN u.name AS universityName",
+      "gold": "MATCH (u:University)-[:IS_LOCATED_IN]->(:City {name: 'Datong'}) RETURN u.name",
+      "seconds": 7.6,
+      "subset": "zero",
+      "gold_answer": [],
+      "verdict": "correct",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.02
+    },
+    {
+      "id": "AG-13-Z02",
+      "type": "aggregation",
+      "template_id": "AG-13",
+      "question": "In total, how many likes did Carlo Colombo's posts get, excluding likes on their comments?",
+      "cypher": "MATCH (person:Person {firstName: 'Carlo', lastName: 'Colombo'})\nMATCH (post:Post:Message)-[:HAS_CREATOR]->(person)\nMATCH (liker:Person)-[l:LIKES]->(post)\nRETURN count(l) AS totalLikes",
+      "gold": "MATCH (:Person {firstName: 'Carlo', lastName: 'Colombo'})<-[:HAS_CREATOR]-(m:Post)<-[l:LIKES]-(:Person) RETURN count(l)",
+      "seconds": 2.5,
+      "subset": "zero",
+      "gold_answer": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.07
+    },
+    {
+      "id": "MH-14-Z01",
+      "type": "multi_hop",
+      "template_id": "MH-14",
+      "question": "Which friends of Rodrigo Balmaceda have never liked any post or comment written by Rodrigo Balmaceda?",
+      "cypher": "MATCH (r:Person {firstName: 'Rodrigo', lastName: 'Balmaceda'})\nMATCH (r)-[:KNOWS]-(friend:Person)\nWHERE NOT (friend)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(r)\nRETURN friend.id, friend.firstName, friend.lastName",
+      "gold": "MATCH (p:Person {firstName: 'Rodrigo', lastName: 'Balmaceda'})-[:KNOWS]-(f:Person) WHERE NOT EXISTS { (f)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(p) } RETURN DISTINCT f.firstName, f.lastName",
+      "seconds": 6.4,
+      "subset": "zero",
+      "gold_answer": [],
+      "verdict": "correct",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.05
+    },
+    {
+      "id": "PA-15-Z01",
+      "type": "path",
+      "template_id": "PA-15",
+      "question": "Levy Patrick Latham and Lily Tembo Dogg both live in Zambia. If the path may only pass through people who also live in Zambia, how many friendship links does the shortest friendship path between them have?",
+      "cypher": "MATCH (a:Person), (b:Person)\nWHERE a.firstName CONTAINS 'Levy' AND a.lastName CONTAINS 'Latham'\n  AND b.firstName CONTAINS 'Lily' AND b.lastName CONTAINS 'Dogg'\n  AND (a)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF*]->(:Country {name: 'Zambia'})\n  AND (b)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF*]->(:Country {name: 'Zambia'})\nMATCH p=shortestPath((a)-[:KNOWS*..]-(b))\nWHERE ALL(x IN nodes(p) WHERE (x)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF*]->(:Country {name: 'Zambia'}))\nRETURN length(p) AS friendshipLinks",
+      "gold": "MATCH (a:Person {firstName: 'Levy Patrick', lastName: 'Latham'}), (b:Person {firstName: 'Lily Tembo', lastName: 'Dogg'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WHERE all(n IN nodes(p) WHERE EXISTS { (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Zambia'}) }) RETURN length(p)",
+      "seconds": 9.8,
+      "subset": "zero",
+      "gold_answer": [],
+      "verdict": "correct",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.12
+    },
+    {
+      "id": "TM-14-Z01",
+      "type": "temporal",
+      "template_id": "TM-14",
+      "question": "How many of Seung-Hoon Kim's friends joined the network before Seung-Hoon Kim did?",
+      "cypher": "MATCH (p:Person {firstName: 'Seung-Hoon', lastName: 'Kim'})\nMATCH (p)-[:KNOWS]-(f:Person)\nWHERE f.creationDate < p.creationDate\nRETURN count(f) AS friendsJoinedBefore",
+      "gold": "MATCH (p:Person {firstName: 'Seung-Hoon', lastName: 'Kim'})-[:KNOWS]-(f:Person) WHERE f.creationDate < p.creationDate RETURN count(DISTINCT f)",
+      "seconds": 5.0,
+      "subset": "zero",
+      "gold_answer": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.01
+    },
+    {
+      "id": "LK-14-Z03",
+      "type": "lookup",
+      "template_id": "LK-14",
+      "question": "Which universities are located in the city of Beiliu?",
+      "cypher": "MATCH (u:Organisation:University)-[:IS_LOCATED_IN]->(c:City:Place {name: 'Beiliu'})\nRETURN u.name AS universityName, u.id AS universityId",
+      "gold": "MATCH (u:University)-[:IS_LOCATED_IN]->(:City {name: 'Beiliu'}) RETURN u.name",
+      "seconds": 4.0,
+      "subset": "zero",
+      "gold_answer": [],
+      "verdict": "correct",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.02
+    },
+    {
+      "id": "AG-15-Z01",
+      "type": "aggregation",
+      "template_id": "AG-15",
+      "question": "How many people living in Moldova have never written a single post or comment?",
+      "cypher": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(c:Country {name: 'Moldova'})\nWHERE NOT (p)<-[:HAS_CREATOR]-(:Post:Message) AND NOT (p)<-[:HAS_CREATOR]-(:Comment:Message)\nRETURN count(p) AS peopleCount",
+      "gold": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Moldova'}) WHERE NOT EXISTS { (p)<-[:HAS_CREATOR]-(:Message) } RETURN count(DISTINCT p)",
+      "seconds": 3.0,
+      "subset": "zero",
+      "gold_answer": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.03
+    },
+    {
+      "id": "MH-14-Z02",
+      "type": "multi_hop",
+      "template_id": "MH-14",
+      "question": "Who among Prince Kobayashi's friends has never liked a single post or comment by Prince Kobayashi?",
+      "cypher": "MATCH (prince:Person {firstName: 'Prince', lastName: 'Kobayashi'})\nMATCH (prince)-[:KNOWS]-(friend:Person)\nWHERE NOT EXISTS {\n  MATCH (friend)-[:LIKES]->(msg:Message)-[:HAS_CREATOR]->(prince)\n}\nRETURN friend.id AS id, friend.firstName AS firstName, friend.lastName AS lastName",
+      "gold": "MATCH (p:Person {firstName: 'Prince', lastName: 'Kobayashi'})-[:KNOWS]-(f:Person) WHERE NOT EXISTS { (f)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(p) } RETURN DISTINCT f.firstName, f.lastName",
+      "seconds": 2.5,
+      "subset": "zero",
+      "gold_answer": [],
+      "verdict": "correct",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.04
+    },
+    {
+      "id": "PA-15-Z02",
+      "type": "path",
+      "template_id": "PA-15",
+      "question": "Muhammad Amjad and Yasir Ahsan both live in Pakistan. Considering only friendship paths on which every person lives in Pakistan, what is the length (number of links) of the shortest one between them?",
+      "cypher": "MATCH (a:Person {firstName: 'Muhammad', lastName: 'Amjad'})-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Pakistan'}),\n      (b:Person {firstName: 'Yasir',   lastName: 'Ahsan'})-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Pakistan'})\nMATCH p=shortestPath((a)-[:KNOWS*]-(b))\nWHERE ALL(node IN nodes(p) \n          WHERE (node)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Pakistan'}))\nRETURN length(p) AS shortestLength",
+      "gold": "MATCH (a:Person {firstName: 'Muhammad', lastName: 'Amjad'}), (b:Person {firstName: 'Yasir', lastName: 'Ahsan'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WHERE all(n IN nodes(p) WHERE EXISTS { (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Pakistan'}) }) RETURN length(p)",
+      "seconds": 2.9,
+      "subset": "zero",
+      "gold_answer": [],
+      "verdict": "correct",
+      "pred_rows": 0,
+      "pred_preview": [],
+      "exec_seconds": 0.07
+    },
+    {
+      "id": "TM-15-Z01",
+      "type": "temporal",
+      "template_id": "TM-15",
+      "question": "How many posts (not counting comments) tagged \"Diana & Marvin\" were created between the start of June 2010 and the end of August 2010?",
+      "cypher": "MATCH (p:Post:Message)-[:HAS_TAG]->(t:Tag {name: \"Diana & Marvin\"})\nWHERE p.creationDate >= datetime('2010-06-01T00:00:00')\n  AND p.creationDate <= datetime('2010-08-31T23:59:59')\nRETURN count(p) AS postCount",
+      "gold": "MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: 'Diana_&_Marvin'}) WHERE p.creationDate.year = 2010 AND p.creationDate.month >= 6 AND p.creationDate.month <= 8 RETURN count(DISTINCT p)",
+      "seconds": 4.9,
+      "subset": "zero",
+      "gold_answer": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct",
+      "pred_rows": 1,
+      "pred_preview": [
+        [
+          0
+        ]
+      ],
+      "exec_seconds": 0.01
+    }
+  ]
+}
