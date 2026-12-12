@@ -16,6 +16,7 @@ EX của một cấu hình = trung bình qua các lượt ± độ lệch chuẩ
 """
 import argparse
 import csv
+import hashlib
 import json
 import math
 import statistics
@@ -135,6 +136,14 @@ def mean_or_none(values):
     return statistics.mean(values) if values else None
 
 
+def rel(path):
+    """Đường dẫn tương đối so với DoAn/ nếu được, không thì đường dẫn đầy đủ (thư mục ra ở ngoài repo)."""
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 def git(*args):
     try:
         return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
@@ -161,6 +170,38 @@ def mcnemar_p(b, c):
 
 # ---------- các bảng ----------
 
+def provenance_line(split, runs):
+    """Đối chiếu từng file kết quả với results/audit/<split>_provenance.json (do scripts/run_test2.py ghi)."""
+    path = ROOT / "results" / "audit" / f"{split}_provenance.json"
+    note = "`run_eval.py` ở tag không ghi commit vào `meta`"
+    if not path.exists():
+        return f"- Nguồn gốc lượt chạy: {note}; không có `{path.relative_to(ROOT).as_posix()}`."
+    prov = json.loads(path.read_text(encoding="utf-8"))
+    files = [ROOT / d["file"] for rs in runs.values() for d in rs.values()]
+    missing, changed, bad, checkouts = [], [], [], Counter()
+    for f in files:
+        rec = prov.get(f.name)
+        if rec is None:
+            missing.append(f.name)
+        elif rec["file_sha256"] != hashlib.sha256(f.read_bytes()).hexdigest():
+            changed.append(f.name)
+        else:
+            checkouts[rec["checkout_commit"][:7]] += 1
+            if not (rec["pipeline_same_as_tag"] and rec["eval_clean"] and rec["tag_is_ancestor_of_checkout"]):
+                bad.append(f.name)
+    ok = sum(checkouts.values())
+    text = (f"- Nguồn gốc lượt chạy ({note}; xem `{path.relative_to(ROOT).as_posix()}`): {ok}/{len(files)} file "
+            f"khớp mã băm với bản ghi, chạy từ commit {', '.join(f'`{c}` ({n})' for c, n in checkouts.items()) or '–'}"
+            + ("; code pipeline giống tag và `eval/` sạch ở mọi file này" if ok and not bad else ""))
+    if bad:
+        text += f"; **code khác tag hoặc eval/ không sạch**: {', '.join(bad)}"
+    if missing:
+        text += f"; **chưa có bản ghi**: {', '.join(missing)}"
+    if changed:
+        text += f"; **file khác bản ghi**: {', '.join(changed)}"
+    return text
+
+
 def header(split, runs, out):
     lines = [f"# Kết quả cuối kỳ – tập `{split}`", "",
              "Sinh tự động bởi `eval/summarize_final.py` từ các file trong "
@@ -169,14 +210,13 @@ def header(split, runs, out):
     info = json.loads((QDIR / "split_info.json").read_text(encoding="utf-8"))
     expected = (info.get(split) or {}).get("sha256") if split != "test" else info.get("test_sha256")
     tag_commit = git("rev-parse", f"{FREEZE_TAG}^{{commit}}")
-    commits = Counter(d["meta"].get("commit") or "(baseline không ghi)" for rs in runs.values() for d in rs.values())
     models = sorted({d["meta"]["model"] for rs in runs.values() for d in rs.values()})
     lines += ["## Thông tin chung", "",
               f"- Mã băm câu hỏi trong các lượt: {', '.join(f'`{h}` ({n} lượt)' for h, n in hashes.items())}"
               + (f"; `split_info.json`: `{expected}` → {'khớp' if set(hashes) == {expected} else '**KHÔNG KHỚP**'}"
                  if expected else ""),
               f"- Tag `{FREEZE_TAG}`: commit `{tag_commit or '?'}`",
-              f"- Commit ghi trong các lượt: {', '.join(f'`{c}` ({n})' for c, n in commits.items())}",
+              provenance_line(split, runs),
               f"- Model: {', '.join(f'`{m}`' for m in models)}",
               "- Temperature 0, timeout 30 s, Neo4j chỉ đọc (xem `meta` của từng file).", ""]
     pk = Counter(json.dumps(d["meta"].get("packages") or {}, sort_keys=True) for rs in runs.values()
@@ -399,7 +439,7 @@ def export_e4(runs, out_dir):
         w = csv.DictWriter(f, fieldnames=list(rows[0]) if rows else ["cau_hinh", "id"])
         w.writeheader()
         w.writerows(rows)
-    print(f"Đã ghi {path.relative_to(ROOT)} ({len(rows)} dòng; nhãn: {', '.join(E4_LABELS)})")
+    print(f"Đã ghi {rel(path)} ({len(rows)} dòng; nhãn: {', '.join(E4_LABELS)})")
 
 
 def e4_table(out_dir):
@@ -410,7 +450,7 @@ def e4_table(out_dir):
         rows = list(csv.DictReader(f))
     labelled = [r for r in rows if r.get("nhan_tay")]
     lines = ["## E4 – Nguyên nhân lỗi (gán nhãn tay)", "",
-             f"Từ `{path.relative_to(ROOT).as_posix()}`: {len(labelled)}/{len(rows)} dòng đã gán nhãn. Mỗi dòng là "
+             f"Từ `{rel(path)}`: {len(labelled)}/{len(rows)} dòng đã gán nhãn. Mỗi dòng là "
              "một câu sai (ở đa số lượt) của một cấu hình.", ""]
     if not labelled:
         return lines + ["Chưa gán nhãn.", ""]
@@ -577,7 +617,7 @@ def main():
         figs.append("latency_vs_ex.png")
     lines += ["## Hình", ""] + [f"![{f}]({f})" for f in figs] + [""]
     (out_dir / "RESULTS.md").write_text("\n".join(lines), encoding="utf-8")
-    print(f"Đã ghi {(out_dir / 'RESULTS.md').relative_to(ROOT)} và {len(figs)} hình; "
+    print(f"Đã ghi {rel(out_dir / 'RESULTS.md')} và {len(figs)} hình; "
           f"{len(runs)} cấu hình, {sum(len(r) for r in runs.values())} lượt.")
 
 

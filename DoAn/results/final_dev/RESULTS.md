@@ -6,7 +6,7 @@ Sinh tự động bởi `eval/summarize_final.py` từ các file trong `results/
 
 - Mã băm câu hỏi trong các lượt: `03a2e19f79ed1c58278f98cebce1f61427ab58a8aea7f90cef60576cc55aee26` (8 lượt)
 - Tag `freeze-cuoi-ky`: commit `253b7efb23ad61f2100ba415c074d23e7d1703a4`
-- Commit ghi trong các lượt: `(baseline không ghi)` (5), `0aceba8a6ee93dab86b54e8edcbfea126f913e3a` (1), `ad93bc6011c4b17ec15bf0b5bf09726bf8a66bbd` (1), `66ab2cda0df1fa3c04a743f858156d6d4926df90` (1)
+- Nguồn gốc lượt chạy: `run_eval.py` ở tag không ghi commit vào `meta`; không có `results/audit/dev_provenance.json`.
 - Model: `none`, `openai/gpt-oss-120b`, `openai/gpt-oss-20b`
 - Temperature 0, timeout 30 s, Neo4j chỉ đọc (xem `meta` của từng file).
 

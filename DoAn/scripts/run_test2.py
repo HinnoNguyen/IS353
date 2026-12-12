@@ -17,12 +17,17 @@ Khi run_eval dừng vì hết hạn mức ngày (mã thoát 2), key đó nghỉ 
 key kế tiếp. Mọi key đều đang nghỉ thì chờ. Key sai (401) bị bỏ. Sau mỗi lượt kiểm tra (mục 5.3):
 - đủ số câu;
 - không có llm_error (nếu có thì chạy lại đúng lệnh một lần, vẫn còn thì giữ và ghi lại);
-- questions_sha256 khớp split_info.json;
-- meta.commit không có "+dirty".
+- questions_sha256 khớp split_info.json.
 Trước mỗi lần chạy, kiểm tra code pipeline không khác tag freeze-cuoi-ky và eval/ không có thay đổi chưa commit.
 Nhật ký: private/test2_runner/ (đã gitignore).
+
+run_eval.py ở tag không ghi commit vào meta, nên nguồn gốc từng file kết quả được ghi riêng vào
+results/audit/test2_provenance.json (mã băm SHA-256 của file, commit của bản checkout, commit của tag, kết quả hai
+phép kiểm ở trên, lúc ghi). Script tự ghi sau mỗi lượt xong; ghi bù cho mọi file đã có:
+    python scripts/run_test2.py --provenance
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -88,8 +93,6 @@ def check_result(baseline, model, run):
         problems.append(f"{len(res)}/{n} câu")
     if meta.get("questions_sha256") != sha:
         problems.append("mã băm câu hỏi không khớp split_info.json")
-    if str(meta.get("commit") or "").endswith("+dirty"):
-        problems.append("commit +dirty")
     errors = sum(r["verdict"] == "llm_error" for r in res)
     if errors:
         problems.append(f"{errors} llm_error")
@@ -99,7 +102,56 @@ def check_result(baseline, model, run):
 def summary(baseline, model, run):
     d = json.loads((RUNS / "test2" / file_name(baseline, model, run)).read_text(encoding="utf-8"))
     ok = sum(r["verdict"] == "correct" for r in d["results"])
-    return f"{ok}/{len(d['results'])} đúng, commit {str(d['meta'].get('commit') or '-')[:12]}"
+    return f"{ok}/{len(d['results'])} đúng"
+
+
+def git(*args):
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8").stdout.strip()
+
+
+_prov_lock = threading.Lock()
+
+
+def provenance():
+    """Ghi nguồn gốc mọi file kết quả test2 chưa có bản ghi (hoặc đã đổi nội dung) vào results/audit/."""
+    out = ROOT / "results" / "audit" / "test2_provenance.json"
+    with _prov_lock:
+        data = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
+        head, tag = git("rev-parse", "HEAD"), git("rev-parse", f"{FREEZE_TAG}^{{commit}}")
+        ancestor = subprocess.run(["git", "merge-base", "--is-ancestor", FREEZE_TAG, "HEAD"], cwd=ROOT,
+                                  capture_output=True).returncode == 0
+        diff = subprocess.run(["git", "diff", "--stat", FREEZE_TAG, "--", *FROZEN], cwd=ROOT, capture_output=True,
+                              text=True, encoding="utf-8")
+        same = diff.returncode == 0 and not diff.stdout.strip()
+        eval_clean = not git("status", "--porcelain", "--", "eval")
+        added = 0
+        for path in sorted((RUNS / "test2").glob("*.json")):
+            if path.name.endswith(".partial.json"):
+                continue
+            raw = path.read_bytes()
+            sha = hashlib.sha256(raw).hexdigest()
+            if (data.get(path.name) or {}).get("file_sha256") == sha:
+                continue
+            try:
+                meta = json.loads(raw)["meta"]
+            except ValueError:   # run_eval đang ghi dở file này: lần sau ghi
+                continue
+            data[path.name] = {
+                "file_sha256": sha,
+                "recorded_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+                "checkout_commit": head,
+                "freeze_tag_commit": tag,
+                "tag_is_ancestor_of_checkout": ancestor,
+                "pipeline_same_as_tag": same,
+                "eval_clean": eval_clean,
+                "started_at": meta.get("started_at"),
+                "finished_at": meta.get("finished_at"),
+                "questions_sha256": meta.get("questions_sha256"),
+            }
+            added += 1
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(dict(sorted(data.items())), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        return added
 
 
 def pipeline_clean():
@@ -225,6 +277,7 @@ def run_job(keys, baseline, model, run, queue, retried=False):
                 return run_job(keys, baseline, model, run, queue, retried=True)
             say(f"XONG {baseline} {model or ''} run{run}: {summary(baseline, model, run)}"
                 + (f" | CẦN XEM: {problem}" if problem else ""), queue)
+            provenance()
             return True
         if code == 2 and "hạn mức theo ngày" in text:
             keys.rest(name, model)
@@ -279,7 +332,13 @@ def main():
     ap = argparse.ArgumentParser(description="Chạy các lượt test2 theo mục 5.1, tự đổi key Groq.")
     ap.add_argument("--keys", default=str(ROOT / "private" / "groq_keys.txt"), help="file key Groq")
     ap.add_argument("--status", action="store_true", help="chỉ in trạng thái các lượt")
+    ap.add_argument("--provenance", action="store_true",
+                    help="chỉ ghi nguồn gốc các file kết quả vào results/audit/test2_provenance.json")
     args = ap.parse_args()
+
+    if args.provenance:
+        print(f"Đã ghi {provenance()} bản ghi mới vào results/audit/test2_provenance.json")
+        return
 
     jobs = [("b0_rulebased", None, 1)] + PLAN
     if args.status:
