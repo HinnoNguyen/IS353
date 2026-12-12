@@ -7,10 +7,11 @@ Chạy:  python eval/summarize_final.py                 # test2 -> results/final
 Không gọi API, không cần Neo4j. Chỉ đọc:
 - results/runs/<split>/*.json, bỏ oracle và file .partial.json;
 - <thư mục ra>/misrepair_*.json (do eval/audit/misrepair.py ghi) cho tỉ lệ sửa nhầm ở T2;
-- <thư mục ra>/e4_cau_sai.csv (cột nhan_tay điền tay) cho bảng E4.
+- <thư mục ra>/e4_cau_sai.csv (cột nhan_tay: nhãn nguyên nhân lỗi; ở test2 do LLM (Claude) gán, không có người
+  duyệt lại) cho bảng E4.
 
 Bảng: T1 EX trên câu thường · T2 câu rỗng/0 và sửa nhầm · T3 chi phí · T4 bậc thang (E2) · T5 McNemar ·
-T6 E3 (120b) · T7 phân bố nhãn · T8 test cũ so với test2 (chỉ khi --split test2) · E4 nếu đã gán nhãn tay.
+T6 E3 (120b) · T7 phân bố nhãn · T8 test cũ so với test2 (chỉ khi --split test2) · E4 nếu đã gán nhãn.
 EX của một cấu hình = trung bình qua các lượt ± độ lệch chuẩn mẫu (ghi số lượt). McNemar: đúng/sai mỗi câu = đúng ở
 đa số lượt (số lượt đúng > nửa số lượt); p chính xác hai phía = min(1, 2·Σ_{i≤min(b,c)} C(b+c, i) / 2^(b+c)).
 """
@@ -422,7 +423,7 @@ def t8(runs):
 # ---------- E4 ----------
 
 def export_e4(runs, out_dir):
-    """Ghi e4_cau_sai.csv: mỗi dòng = (cấu hình, câu sai ở đa số lượt). Giữ nhãn tay đã điền nếu file đã có."""
+    """Ghi e4_cau_sai.csv: mỗi dòng = (cấu hình, câu sai ở đa số lượt). Giữ nhãn đã gán nếu file đã có."""
     path = out_dir / "e4_cau_sai.csv"
     kept = {}
     if path.exists():
@@ -456,9 +457,14 @@ def e4_table(out_dir):
     with path.open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
     labelled = [r for r in rows if r.get("nhan_tay")]
-    lines = ["## E4 – Nguyên nhân lỗi (gán nhãn tay)", "",
+    lines = ["## E4 – Nguyên nhân lỗi (nhãn do LLM gán)", "",
              f"Từ `{rel(path)}`: {len(labelled)}/{len(rows)} dòng đã gán nhãn. Mỗi dòng là "
-             "một câu sai (ở đa số lượt) của một cấu hình.", ""]
+             "một câu sai (ở đa số lượt) của một cấu hình. Nhãn do một LLM (Claude) gán theo định nghĩa nhãn của "
+             "nhóm (T57), không phải do người gán tay và không có người duyệt lại, nên bảng chỉ dùng để mô tả xu "
+             "hướng: `be_mat` = logic đúng nhưng viết sai giá trị (dấu `_`, tách họ tên); `model_sai` = sai logic "
+             "hoặc cú pháp truy vấn; `mo_ho` = câu hỏi có hơn một cách hiểu; `gold_sai` = Cypher gold sai; "
+             "`cham_qua_chat` = đúng ý nhưng bị chấm sai vì cách trình bày. Câu có nhiều lỗi lấy một nhãn theo "
+             "thứ tự `gold_sai` > `mo_ho` > `cham_qua_chat` > `be_mat` > `model_sai`.", ""]
     if not labelled:
         return lines + ["Chưa gán nhãn.", ""]
     configs = [c for c in E4_CONFIGS if any(r["cau_hinh"] == c for r in rows)]

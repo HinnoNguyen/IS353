@@ -25,6 +25,32 @@
   "questions_sha256": "46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1",
   "file_sha256_lf": "7a065e2cca5167b6a16b47b619dba327c0d02c1966becb02eaab3c00fe9e8769"
  },
+ "b1_zeroshot__openai-gpt-oss-120b__run2.json": {
+  "file_sha256": "586cb44f80c4de6ca834f6f6f53bf210e167f13ab6ccb7a52d2a679a1caabe8d",
+  "file_sha256_lf": "0e7739dcc13a05e28d6e29f772c3fb343db496e2c2dc19dbd2504a743aaa3bc0",
+  "recorded_at": "2026-12-12T20:56:52+07:00",
+  "checkout_commit": "8ae6383a9c7b74896772d4bec0f33850230c489b",
+  "freeze_tag_commit": "253b7efb23ad61f2100ba415c074d23e7d1703a4",
+  "tag_is_ancestor_of_checkout": true,
+  "pipeline_same_as_tag": true,
+  "eval_clean": true,
+  "started_at": "2026-12-12T20:36:55+07:00",
+  "finished_at": "2026-12-12T20:55:18+07:00",
+  "questions_sha256": "46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1"
+ },
+ "b1_zeroshot__openai-gpt-oss-120b__run3.json": {
+  "file_sha256": "fc7c9ce342308c6dccf1ea4cc46276d9686172e4089756265fa6f37246a00028",
+  "file_sha256_lf": "85de01c97b1ed7e48b0b3506ca4e57bf26da7b1d2be9545347d025c5fe6e8933",
+  "recorded_at": "2026-12-12T21:15:31+07:00",
+  "checkout_commit": "8ae6383a9c7b74896772d4bec0f33850230c489b",
+  "freeze_tag_commit": "253b7efb23ad61f2100ba415c074d23e7d1703a4",
+  "tag_is_ancestor_of_checkout": true,
+  "pipeline_same_as_tag": true,
+  "eval_clean": true,
+  "started_at": "2026-12-12T21:04:34+07:00",
+  "finished_at": "2026-12-12T21:15:14+07:00",
+  "questions_sha256": "46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1"
+ },
  "b1_zeroshot__openai-gpt-oss-20b__run1.json": {
   "file_sha256": "4cddf8fcfe9695f4329b8cda563a58babfd7751fe4e7fe49ffb6fe95a679295f",
   "recorded_at": "2026-12-12T20:05:01+07:00",
@@ -76,5 +102,18 @@
   "finished_at": "2026-12-12T20:34:36+07:00",
   "questions_sha256": "46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1",
   "file_sha256_lf": "627b3e79099f797486da60b5506fdcf58daffd51d7f46caac027a70b8eec5655"
+ },
+ "proposed_a__openai-gpt-oss-20b__run1.json": {
+  "file_sha256": "442393348f0a15733c24cd90afe0ad2cfac0cdb67b8562aaa006d3ff20bdeff2",
+  "file_sha256_lf": "7e24754e2c53e1434a077fc8c72d27b5db6c970f726f269e4138ca71f7c70c21",
+  "recorded_at": "2026-12-12T20:56:52+07:00",
+  "checkout_commit": "8ae6383a9c7b74896772d4bec0f33850230c489b",
+  "freeze_tag_commit": "253b7efb23ad61f2100ba415c074d23e7d1703a4",
+  "tag_is_ancestor_of_checkout": true,
+  "pipeline_same_as_tag": true,
+  "eval_clean": true,
+  "started_at": "2026-12-12T20:33:20+07:00",
+  "finished_at": "2026-12-12T20:52:05+07:00",
+  "questions_sha256": "46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1"
  }
 }
