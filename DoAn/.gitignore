@@ -13,6 +13,11 @@ results/cache/
 # File khóa của Office
 ~$*
 
+# Thư mục nộp bài và báo cáo riêng trên máy từng người
+nop_giua_ky/
+nop_giua_ky2/
+bao_cao_thay/
+
 # Tài liệu nội bộ của nhóm (chia sẻ riêng, không đưa lên GitHub)
 docs/Phan_cong_Nhom13_GraphQA.xlsx
 docs/HUONG_DAN_CAI_DAT.md

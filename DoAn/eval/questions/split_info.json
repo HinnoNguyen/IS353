@@ -76,5 +76,25 @@
     "TM-04-05"
   ],
   "test_sha256": "d3377f4e1afd0dea4a6fc094abbe8f3836854efb4de8d868a0aa2d04416dd058",
-  "hash_note": "sha256 của json.dumps(test, ensure_ascii=False, sort_keys=True, separators=(',', ':'))"
+  "hash_note": "sha256 của json.dumps(test, ensure_ascii=False, sort_keys=True, separators=(',', ':'))",
+  "test2": {
+    "sha256": "46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1",
+    "n_questions": 175,
+    "count": {
+      "lookup": 35,
+      "aggregation": 35,
+      "multi_hop": 35,
+      "path": 35,
+      "temporal": 35,
+      "zero": 25,
+      "total": 175
+    },
+    "n_templates": 25,
+    "frozen_at": "2026-12-12",
+    "built_by": "Hương",
+    "freeze_tag": "freeze-cuoi-ky",
+    "freeze_commit": "253b7efb23ad61f2100ba415c074d23e7d1703a4",
+    "blind_reading": false,
+    "note": "Bản của Hương trong private/test2_BaoOnly.zip (commit b4f5fe9, 24/11), công bố sau tag freeze-cuoi-ky; xem results/audit/su_co_test2.md"
+  }
 }

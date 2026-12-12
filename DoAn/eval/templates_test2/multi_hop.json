@@ -1,0 +1,79 @@
+[
+  {
+    "template_id": "MH-11",
+    "type": "multi_hop",
+    "author": "Hương",
+    "note": "4 bước: bạn -> trường -> thành phố -> quốc gia.",
+    "questions": [
+      "In which countries are the universities attended by {firstName} {lastName}'s friends located?",
+      "Which countries are home to the universities where friends of {firstName} {lastName} studied?"
+    ],
+    "gold": "MATCH (:Person {firstName: $firstName, lastName: $lastName})-[:KNOWS]-(:Person)-[:STUDY_AT]->(:University)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k:Country) RETURN DISTINCT k.name",
+    "candidates": "MATCH (p:Person) WHERE EXISTS { (p)-[:KNOWS]-(:Person)-[:STUDY_AT]->() } RETURN p.firstName AS firstName, p.lastName AS lastName ORDER BY p.id"
+  },
+  {
+    "template_id": "MH-12",
+    "type": "multi_hop",
+    "author": "Hương",
+    "note": "Bạn -> công ty -> quốc gia của công ty, với quốc gia là tham số.",
+    "questions": [
+      "Which friends of {firstName} {lastName} work for a company based in {country}?",
+      "Who among {firstName} {lastName}'s friends works at a company located in {country}?"
+    ],
+    "gold": "MATCH (:Person {firstName: $firstName, lastName: $lastName})-[:KNOWS]-(f:Person)-[:WORK_AT]->(:Company)-[:IS_LOCATED_IN]->(:Country {name: $country}) RETURN DISTINCT f.firstName, f.lastName",
+    "candidates": "MATCH (p:Person)-[:KNOWS]-(:Person)-[:WORK_AT]->(:Company)-[:IS_LOCATED_IN]->(k:Country) RETURN DISTINCT p.firstName AS firstName, p.lastName AS lastName, k.name AS country ORDER BY lastName, firstName, country",
+    "zero": {
+      "count": 2,
+      "note": "Người có bạn đang đi làm, nhưng không người bạn nào làm ở công ty thuộc quốc gia nơi người đó sống: đáp án rỗng.",
+      "candidates": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k:Country) WHERE EXISTS { (p)-[:KNOWS]-(:Person)-[:WORK_AT]->(:Company) } AND NOT EXISTS { (p)-[:KNOWS]-(:Person)-[:WORK_AT]->(:Company)-[:IS_LOCATED_IN]->(k) } RETURN p.firstName AS firstName, p.lastName AS lastName, k.name AS country ORDER BY p.id"
+    }
+  },
+  {
+    "template_id": "MH-13",
+    "type": "multi_hop",
+    "author": "Hương",
+    "note": "Comment -REPLY_OF-> Post -HAS_CREATOR-> tác giả. check: người đó chưa từng trả lời trực tiếp post của chính mình (để không phải hỏi có tính bản thân hay không).",
+    "questions": [
+      "Who wrote the posts that {firstName} {lastName} has replied to directly with a comment?",
+      "Whose posts has {firstName} {lastName} commented on directly?"
+    ],
+    "gold": "MATCH (:Person {firstName: $firstName, lastName: $lastName})<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(a:Person) RETURN DISTINCT a.firstName, a.lastName",
+    "candidates": "MATCH (p:Person) WHERE EXISTS { (p)<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post) } RETURN p.firstName AS firstName, p.lastName AS lastName ORDER BY p.id",
+    "check": "MATCH (p:Person {firstName: $firstName, lastName: $lastName}) RETURN NOT EXISTS { (p)<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(p) }",
+    "zero": {
+      "count": 1,
+      "note": "Người có viết comment nhưng mọi comment đều trả lời comment khác, không trả lời trực tiếp post nào: đáp án rỗng.",
+      "candidates": "MATCH (p:Person) WHERE EXISTS { (p)<-[:HAS_CREATOR]-(:Comment) } AND NOT EXISTS { (p)<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post) } RETURN p.firstName AS firstName, p.lastName AS lastName ORDER BY p.id"
+    }
+  },
+  {
+    "template_id": "MH-14",
+    "type": "multi_hop",
+    "author": "Hương",
+    "note": "Câu khó: phủ định trên đường 3 bước (bạn chưa từng like Message nào của người đó).",
+    "questions": [
+      "Which friends of {firstName} {lastName} have never liked any post or comment written by {firstName} {lastName}?",
+      "Who among {firstName} {lastName}'s friends has never liked a single post or comment by {firstName} {lastName}?"
+    ],
+    "gold": "MATCH (p:Person {firstName: $firstName, lastName: $lastName})-[:KNOWS]-(f:Person) WHERE NOT EXISTS { (f)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(p) } RETURN DISTINCT f.firstName, f.lastName",
+    "candidates": "MATCH (p:Person) WHERE EXISTS { (p)-[:KNOWS]-() } RETURN p.firstName AS firstName, p.lastName AS lastName ORDER BY p.id",
+    "zero": {
+      "count": 2,
+      "note": "Người có bạn và mọi người bạn đều đã like ít nhất một post/comment của người đó: đáp án rỗng.",
+      "candidates": "MATCH (p:Person) WHERE EXISTS { (p)-[:KNOWS]-() } AND NOT EXISTS { MATCH (p)-[:KNOWS]-(f:Person) WHERE NOT EXISTS { (f)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(p) } } RETURN p.firstName AS firstName, p.lastName AS lastName ORDER BY p.id"
+    }
+  },
+  {
+    "template_id": "MH-15",
+    "type": "multi_hop",
+    "author": "Hương",
+    "note": "Câu khó: lớn nhất trên đường 3 bước (bạn -> post -> tag). check: không đồng hạng, top >= 2.",
+    "questions": [
+      "Which tag is attached to the largest number of posts (not counting comments) written by {firstName} {lastName}'s friends?",
+      "Across all posts by friends of {firstName} {lastName}, comments excluded, which tag appears on the most posts?"
+    ],
+    "gold": "MATCH (:Person {firstName: $firstName, lastName: $lastName})-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(m:Post)-[:HAS_TAG]->(t:Tag) RETURN t.name, count(DISTINCT m) AS n ORDER BY n DESC LIMIT 1",
+    "candidates": "MATCH (p:Person) WHERE COUNT { (p)-[:KNOWS]-() } <= 40 AND EXISTS { (p)-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(:Post)-[:HAS_TAG]->() } RETURN p.firstName AS firstName, p.lastName AS lastName ORDER BY p.id",
+    "check": "MATCH (:Person {firstName: $firstName, lastName: $lastName})-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(m:Post)-[:HAS_TAG]->(t:Tag) WITH t, count(DISTINCT m) AS n ORDER BY n DESC LIMIT 2 WITH collect(n) AS top RETURN top[0] >= 2 AND (size(top) = 1 OR top[0] > top[1])"
+  }
+]

@@ -1,0 +1,165 @@
+{
+  "segments": [
+    "b1_zeroshot__openai-gpt-oss-120b__run1:prompt | b1_zeroshot__openai-gpt-oss-20b__run1:prompt | proposed__openai-gpt-oss-120b__run1:prompt | proposed_ab__openai-gpt-oss-20b__run1:prompt | proposed_ad__openai-gpt-oss-20b__run1:prompt | code:pilot_text2cypher.PROMPT",
+    "b1_zeroshot__openai-gpt-oss-120b__run1:schema | b1_zeroshot__openai-gpt-oss-20b__run1:schema | proposed_v0__openai-gpt-oss-20b__run1:schema | b1:build_schema(live)",
+    "b2_langchain__openai-gpt-oss-20b__run1:prompt",
+    "b2_langchain__openai-gpt-oss-20b__run1:schema",
+    "proposed__openai-gpt-oss-120b__run1:fix_prompt_tail | proposed_ad__openai-gpt-oss-20b__run1:fix_prompt_tail | code:repair_d.FIX_TAIL",
+    "proposed__openai-gpt-oss-120b__run1:fix_instructions.fix | proposed_ad__openai-gpt-oss-20b__run1:fix_instructions.fix | code:repair_d.INSTRUCTIONS.fix",
+    "proposed__openai-gpt-oss-120b__run1:fix_instructions.review | proposed_ad__openai-gpt-oss-20b__run1:fix_instructions.review | code:repair_d.INSTRUCTIONS.review",
+    "proposed__openai-gpt-oss-120b__run1:schema | proposed_ab__openai-gpt-oss-20b__run1:schema | proposed_ad__openai-gpt-oss-20b__run1:schema | proposed.schema_a:detailed_schema",
+    "proposed_v0__openai-gpt-oss-20b__run1:prompt",
+    "proposed_v0__openai-gpt-oss-20b__run1:fix_prompt",
+    "proposed_v0__openai-gpt-oss-20b__run1:conventions",
+    "code:schema_a.CONVENTION_SOURCES",
+    "code:repair_d.ANSWER_PROMPT"
+  ],
+  "splits": {
+    "test2": {
+      "n_questions": 175,
+      "n_hits": 31,
+      "n_questions_affected": 12,
+      "matches": [
+        {
+          "source": "answer",
+          "value": "2011",
+          "segment": "proposed_v0__openai-gpt-oss-20b__run1:conventions",
+          "n_questions": 2,
+          "by_template": {
+            "TM-13": 2
+          }
+        },
+        {
+          "source": "answer",
+          "value": "the",
+          "segment": "b1_zeroshot__openai-gpt-oss-120b__run1:prompt | b1_zeroshot__openai-gpt-oss-20b__run1:prompt | proposed__openai-gpt-oss-120b__run1:prompt | proposed_ab__openai-gpt-oss-20b__run1:prompt | proposed_ad__openai-gpt-oss-20b__run1:prompt | code:pilot_text2cypher.PROMPT",
+          "n_questions": 1,
+          "by_template": {
+            "LK-12": 1
+          }
+        },
+        {
+          "source": "answer",
+          "value": "the",
+          "segment": "b2_langchain__openai-gpt-oss-20b__run1:prompt",
+          "n_questions": 1,
+          "by_template": {
+            "LK-12": 1
+          }
+        },
+        {
+          "source": "answer",
+          "value": "the",
+          "segment": "b2_langchain__openai-gpt-oss-20b__run1:schema",
+          "n_questions": 1,
+          "by_template": {
+            "LK-12": 1
+          }
+        },
+        {
+          "source": "answer",
+          "value": "the",
+          "segment": "code:repair_d.ANSWER_PROMPT",
+          "n_questions": 1,
+          "by_template": {
+            "LK-12": 1
+          }
+        },
+        {
+          "source": "answer",
+          "value": "the",
+          "segment": "code:schema_a.CONVENTION_SOURCES",
+          "n_questions": 1,
+          "by_template": {
+            "LK-12": 1
+          }
+        },
+        {
+          "source": "answer",
+          "value": "the",
+          "segment": "proposed__openai-gpt-oss-120b__run1:fix_instructions.review | proposed_ad__openai-gpt-oss-20b__run1:fix_instructions.review | code:repair_d.INSTRUCTIONS.review",
+          "n_questions": 1,
+          "by_template": {
+            "LK-12": 1
+          }
+        },
+        {
+          "source": "answer",
+          "value": "the",
+          "segment": "proposed__openai-gpt-oss-120b__run1:fix_prompt_tail | proposed_ad__openai-gpt-oss-20b__run1:fix_prompt_tail | code:repair_d.FIX_TAIL",
+          "n_questions": 1,
+          "by_template": {
+            "LK-12": 1
+          }
+        },
+        {
+          "source": "answer",
+          "value": "the",
+          "segment": "proposed__openai-gpt-oss-120b__run1:schema | proposed_ab__openai-gpt-oss-20b__run1:schema | proposed_ad__openai-gpt-oss-20b__run1:schema | proposed.schema_a:detailed_schema",
+          "n_questions": 1,
+          "by_template": {
+            "LK-12": 1
+          }
+        },
+        {
+          "source": "answer",
+          "value": "the",
+          "segment": "proposed_v0__openai-gpt-oss-20b__run1:conventions",
+          "n_questions": 1,
+          "by_template": {
+            "LK-12": 1
+          }
+        },
+        {
+          "source": "answer",
+          "value": "the",
+          "segment": "proposed_v0__openai-gpt-oss-20b__run1:fix_prompt",
+          "n_questions": 1,
+          "by_template": {
+            "LK-12": 1
+          }
+        },
+        {
+          "source": "answer",
+          "value": "the",
+          "segment": "proposed_v0__openai-gpt-oss-20b__run1:prompt",
+          "n_questions": 1,
+          "by_template": {
+            "LK-12": 1
+          }
+        },
+        {
+          "source": "gold_literal",
+          "value": "2011",
+          "segment": "proposed_v0__openai-gpt-oss-20b__run1:conventions",
+          "n_questions": 9,
+          "by_template": {
+            "TM-11": 2,
+            "TM-12": 3,
+            "TM-15": 4
+          }
+        },
+        {
+          "source": "params",
+          "value": "2011",
+          "segment": "proposed_v0__openai-gpt-oss-20b__run1:conventions",
+          "n_questions": 9,
+          "by_template": {
+            "TM-11": 2,
+            "TM-12": 3,
+            "TM-15": 4
+          }
+        }
+      ],
+      "years_in_prompt": {
+        "2011": {
+          "TM-11": 2,
+          "TM-12": 3,
+          "TM-13": 2,
+          "TM-15": 4
+        }
+      },
+      "entity_param_overlaps": []
+    }
+  }
+}

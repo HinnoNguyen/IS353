@@ -1,0 +1,77 @@
+[
+  {
+    "template_id": "LK-11",
+    "type": "lookup",
+    "author": "Hương",
+    "note": "Quan hệ HAS_MODERATOR (chưa dùng ở template cũ). Mỗi forum một dòng; check loại người có hai forum trùng tiêu đề.",
+    "questions": [
+      "Which forums does {firstName} {lastName} moderate?",
+      "What are the titles of the forums moderated by {firstName} {lastName}?",
+      "Which forums have {firstName} {lastName} as their moderator?"
+    ],
+    "gold": "MATCH (f:Forum)-[:HAS_MODERATOR]->(:Person {firstName: $firstName, lastName: $lastName}) RETURN f.title",
+    "candidates": "MATCH (p:Person) RETURN p.firstName AS firstName, p.lastName AS lastName ORDER BY p.id",
+    "check": "MATCH (f:Forum)-[:HAS_MODERATOR]->(:Person {firstName: $firstName, lastName: $lastName}) RETURN count(f) = count(DISTINCT f.title)"
+  },
+  {
+    "template_id": "LK-12",
+    "type": "lookup",
+    "author": "Hương",
+    "note": "Hướng ngược Forum -> thành viên (HAS_MEMBER). Chỉ dùng forum có tiêu đề duy nhất và không chứa dấu '_'.",
+    "questions": [
+      "Who are the members of the forum \"{forum}\"?",
+      "Which people belong to the forum \"{forum}\"?",
+      "Who has joined the forum \"{forum}\"?"
+    ],
+    "gold": "MATCH (:Forum {title: $forum})-[:HAS_MEMBER]->(p:Person) RETURN p.firstName, p.lastName",
+    "candidates": "MATCH (f:Forum) WHERE NOT f.title CONTAINS '_' WITH f.title AS forum, count(f) AS c WHERE c = 1 RETURN forum ORDER BY forum",
+    "zero": {
+      "count": 2,
+      "note": "Forum có thật (tiêu đề duy nhất) nhưng chưa có thành viên nào: đáp án rỗng.",
+      "candidates": "MATCH (f:Forum) WHERE NOT f.title CONTAINS '_' AND NOT EXISTS { (f)-[:HAS_MEMBER]->() } WITH f.title AS forum, count(f) AS c WHERE c = 1 RETURN forum ORDER BY forum"
+    }
+  },
+  {
+    "template_id": "LK-13",
+    "type": "lookup",
+    "author": "Hương",
+    "note": "Thuộc tính trên cạnh WORK_AT.workFrom (template cũ chỉ đọc thuộc tính node).",
+    "questions": [
+      "In which year did {firstName} {lastName} start working at {company}?",
+      "Since what year has {firstName} {lastName} been employed by {company}?"
+    ],
+    "gold": "MATCH (:Person {firstName: $firstName, lastName: $lastName})-[w:WORK_AT]->(:Company {name: $company}) RETURN w.workFrom",
+    "candidates": "MATCH (p:Person)-[:WORK_AT]->(c:Company) RETURN p.firstName AS firstName, p.lastName AS lastName, c.name AS company ORDER BY p.id, company",
+    "check": "MATCH (c:Company {name: $company}) RETURN count(c) = 1"
+  },
+  {
+    "template_id": "LK-14",
+    "type": "lookup",
+    "author": "Hương",
+    "note": "Hướng ngược City <- University (IS_LOCATED_IN). Chỉ dùng tên thành phố duy nhất. Bỏ tên thành phố chứa '/' hoặc ','; bỏ câu có hai trường trùng tên (dòng đáp án trùng).",
+    "questions": [
+      "Which universities are located in the city of {city}?",
+      "What universities are there in the city of {city}?"
+    ],
+    "gold": "MATCH (u:University)-[:IS_LOCATED_IN]->(:City {name: $city}) RETURN u.name",
+    "candidates": "MATCH (c:City) WHERE NOT c.name CONTAINS '/' AND NOT c.name CONTAINS ',' WITH c.name AS city, count(c) AS k WHERE k = 1 RETURN city ORDER BY city",
+    "zero": {
+      "count": 3,
+      "note": "Thành phố có thật (tên duy nhất) nhưng không có trường đại học nào: đáp án rỗng.",
+      "candidates": "MATCH (c:City) WHERE NOT c.name CONTAINS '/' AND NOT c.name CONTAINS ',' AND NOT EXISTS { (:University)-[:IS_LOCATED_IN]->(c) } WITH c.name AS city, count(c) AS k WHERE k = 1 RETURN city ORDER BY city"
+    }
+  },
+  {
+    "template_id": "LK-15",
+    "type": "lookup",
+    "author": "Hương",
+    "note": "Câu khó: so sánh thuộc tính của hai thực thể. check: hai người khác ngày sinh.",
+    "questions": [
+      "Who is older, {firstName1} {lastName1} or {firstName2} {lastName2}?",
+      "Which of {firstName1} {lastName1} and {firstName2} {lastName2} was born earlier?"
+    ],
+    "gold": "MATCH (p:Person) WHERE (p.firstName = $firstName1 AND p.lastName = $lastName1) OR (p.firstName = $firstName2 AND p.lastName = $lastName2) RETURN p.firstName, p.lastName ORDER BY p.birthday LIMIT 1",
+    "candidates": "MATCH (p:Person) WITH p ORDER BY p.id WITH collect(p) AS ps UNWIND range(0, size(ps) - 1) AS i WITH ps[i] AS a, ps[(i * 37 + 101) % size(ps)] AS b WHERE a <> b RETURN a.firstName AS firstName1, a.lastName AS lastName1, b.firstName AS firstName2, b.lastName AS lastName2",
+    "check": "MATCH (a:Person {firstName: $firstName1, lastName: $lastName1}), (b:Person {firstName: $firstName2, lastName: $lastName2}) RETURN a.birthday <> b.birthday"
+  }
+]

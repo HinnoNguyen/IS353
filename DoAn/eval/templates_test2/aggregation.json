@@ -1,0 +1,80 @@
+[
+  {
+    "template_id": "AG-11",
+    "type": "aggregation",
+    "author": "Hương",
+    "note": "Đếm Forum theo tag (quan hệ Forum-HAS_TAG chưa dùng ở template cũ).",
+    "questions": [
+      "How many forums are tagged with \"{tag}\"?",
+      "What is the number of forums that carry the tag \"{tag}\"?"
+    ],
+    "gold": "MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: $tag}) RETURN count(DISTINCT f)",
+    "candidates": "MATCH (t:Tag) WHERE EXISTS { (:Forum)-[:HAS_TAG]->(t) } RETURN t.name AS tag ORDER BY tag",
+    "check": "MATCH (t:Tag {name: $tag}) RETURN count(t) = 1",
+    "zero": {
+      "count": 2,
+      "note": "Tag có thật, có gắn vào bài viết nhưng không gắn vào forum nào: đáp án 0.",
+      "candidates": "MATCH (t:Tag) WHERE NOT EXISTS { (:Forum)-[:HAS_TAG]->(t) } AND EXISTS { (:Post)-[:HAS_TAG]->(t) } RETURN t.name AS tag ORDER BY tag"
+    }
+  },
+  {
+    "template_id": "AG-12",
+    "type": "aggregation",
+    "author": "Hương",
+    "note": "Gộp theo TagClass -> Tag -> Post (hình dạng mới). check: không đồng hạng ở vị trí đầu. Chỉ dùng category lá (không có category con) để không phải hỏi có tính tag của category con hay không.",
+    "questions": [
+      "Among the tags in the \"{tagclass}\" category, which one is attached to the largest number of posts (not counting comments)?",
+      "Which tag of the \"{tagclass}\" category appears on the most posts, comments excluded?"
+    ],
+    "gold": "MATCH (:TagClass {name: $tagclass})<-[:HAS_TYPE]-(t:Tag)<-[:HAS_TAG]-(p:Post) RETURN t.name, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1",
+    "candidates": "MATCH (tc:TagClass) WHERE NOT EXISTS { (:TagClass)-[:IS_SUBCLASS_OF]->(tc) } RETURN tc.name AS tagclass ORDER BY tagclass",
+    "check": "MATCH (:TagClass {name: $tagclass})<-[:HAS_TYPE]-(t:Tag)<-[:HAS_TAG]-(p:Post) WITH t, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 2 WITH collect(n) AS top RETURN top[0] >= 2 AND (size(top) = 1 OR top[0] > top[1])"
+  },
+  {
+    "template_id": "AG-13",
+    "type": "aggregation",
+    "author": "Hương",
+    "note": "Đếm cạnh LIKES trên Post của một người (mỗi người chỉ like một bài một lần nên số like = số cặp người like–bài).",
+    "questions": [
+      "How many likes in total have the posts written by {firstName} {lastName} received (not counting likes on comments)?",
+      "In total, how many likes did {firstName} {lastName}'s posts get, excluding likes on their comments?"
+    ],
+    "gold": "MATCH (:Person {firstName: $firstName, lastName: $lastName})<-[:HAS_CREATOR]-(m:Post)<-[l:LIKES]-(:Person) RETURN count(l)",
+    "candidates": "MATCH (p:Person) WHERE EXISTS { (p)<-[:HAS_CREATOR]-(:Post) } RETURN p.firstName AS firstName, p.lastName AS lastName ORDER BY p.id",
+    "zero": {
+      "count": 2,
+      "note": "Người có viết post nhưng chưa post nào được like: đáp án 0.",
+      "candidates": "MATCH (p:Person) WHERE EXISTS { (p)<-[:HAS_CREATOR]-(:Post) } AND NOT EXISTS { (p)<-[:HAS_CREATOR]-(:Post)<-[:LIKES]-() } RETURN p.firstName AS firstName, p.lastName AS lastName ORDER BY p.id"
+    }
+  },
+  {
+    "template_id": "AG-14",
+    "type": "aggregation",
+    "author": "Hương",
+    "note": "Câu khó: gộp trên kết quả gộp (max của số bạn từng người). Thành phố có ít nhất 3 cư dân, tên duy nhất.",
+    "questions": [
+      "Among the people who live in {city}, what is the largest number of friends that any one of them has?",
+      "What is the highest friend count of a single person living in {city}?"
+    ],
+    "gold": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: $city}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)",
+    "candidates": "MATCH (p:Person)-[:IS_LOCATED_IN]->(c:City) WITH c, count(p) AS residents WHERE residents >= 3 WITH c.name AS city, count(c) AS k WHERE k = 1 RETURN city ORDER BY city",
+    "check": "MATCH (c:City {name: $city}) RETURN count(c) = 1"
+  },
+  {
+    "template_id": "AG-15",
+    "type": "aggregation",
+    "author": "Hương",
+    "note": "Câu khó: phủ định (chưa từng viết Post hay Comment nào).",
+    "questions": [
+      "How many people living in {country} have never written a single post or comment?",
+      "What is the number of people who live in {country} and have never created any post or comment?"
+    ],
+    "gold": "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: $country}) WHERE NOT EXISTS { (p)<-[:HAS_CREATOR]-(:Message) } RETURN count(DISTINCT p)",
+    "candidates": "MATCH (k:Country) RETURN k.name AS country ORDER BY country",
+    "zero": {
+      "count": 1,
+      "note": "Quốc gia có người sống và mọi người đều đã viết ít nhất một post/comment: đáp án 0.",
+      "candidates": "MATCH (k:Country) WHERE EXISTS { (:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k) } AND NOT EXISTS { MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k) WHERE NOT EXISTS { (p)<-[:HAS_CREATOR]-(:Message) } } RETURN k.name AS country ORDER BY country"
+    }
+  }
+]

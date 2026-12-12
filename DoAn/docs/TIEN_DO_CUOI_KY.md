@@ -5,8 +5,21 @@ Bảng theo dõi các việc trong `GIAO_VIEC_CUOI_KY.md` (file giao việc củ
 **Cách cập nhật:** làm xong việc nào thì sửa dòng của mình **trong cùng PR với việc đó**: đổi trạng thái, ghi bằng chứng
 (số PR, commit, file, số liệu). Không ghi số liệu nào không có file trong `results/`.
 
-Cập nhật lần cuối: **19/11/2026** (Bằng). Trạng thái dưới đây được kiểm trực tiếp trên `main` (`e20382e`) và PR #16:
-đọc file, chạy lại script và test, đối chiếu số liệu, không dựa vào tiêu đề PR.
+Cập nhật lần cuối: **12/12/2026** (Bằng).
+
+## Cập nhật 12/12
+
+Từ 12/12, Bằng làm các việc còn lại theo kế hoạch cuối kỳ của Bảo (`VIEC_CON_LAI_CUOI_KY.md`, 09/12):
+
+- Đã chạy thử 3 câu dev cho cả 10 cấu hình: không có lỗi.
+- Đã tạo tag `freeze-cuoi-ky` trên `253b7ef`. Code pipeline ở tag giống hệt `83ba59b` (23/11).
+- Đã đóng PR #21 và xóa nhánh `huong/test2-nhap`. Sự cố được ghi ở `results/audit/su_co_test2.md`.
+- Đã công bố test2 kèm mã băm `46780d6a…`. Bộ này chính là bản Hương xây ngày 24/11, oracle 175/175.
+- Không đọc mù: xem `results/audit/doc_mu_test2.md`.
+- Việc chạy test2 dùng `scripts/run_test2.py`. Script chạy cả 25 lượt của mục 5.1 và tự đổi key Groq khi một key hết
+  hạn mức ngày.
+
+Các dòng dưới đây được kiểm trên `main` (`e20382e`) và PR #16 ngày 19/11, trừ những chỗ ghi "12/12".
 
 Ký hiệu: ✅ xong · ⚠️ xong nhưng còn vấn đề · 🔄 đang làm · ⏳ chưa đến hạn · ❌ quá hạn, chưa làm · ❓ không kiểm được qua repo
 
@@ -66,8 +79,8 @@ Cài lại cả `requirements.txt` sẽ đổi phiên bản `groq` (đang ghim 0
 |---|---|---|---|
 | Merge kết quả giữa kỳ và 3 nhánh audit | tuần 9/11 | ✅ | PR #6–#9 merge ngày 9/11 |
 | Điều phối, review PR | – | ⚠️ | PR #10 do Bảo mở và merge; #11 vào `main` kèm PR #12 (Ân merge); #12, #13 do tác giả tự merge; #15 do HinnoNguyen mở và merge; không PR nào có review |
-| Tag `freeze-cuoi-ky` | 22/11 | ⏳ | chưa có tag nào trên GitHub |
-| Commit `test2.json`, template, mã băm trong `split_info.json` | 25/11 | ⏳ | |
+| Tag `freeze-cuoi-ky` | 22/11 | ✅ | 12/12: Bằng tạo trên `253b7ef`; code pipeline giống `83ba59b` (23/11) |
+| Commit `test2.json`, template, mã băm trong `split_info.json` | 25/11 | ✅ | 12/12: Bằng công bố, mã băm `46780d6a…`, oracle 175/175 |
 | Gửi `GIAO_VIEC_CHUNG.md` cho Bằng; key Groq cho mượn khi thiếu | – | ❓ | |
 | Báo cáo, slide | 14–27/12 | ⏳ | |
 
@@ -80,7 +93,7 @@ Cài lại cả `requirements.txt` sẽ đổi phiên bản `groq` (đang ghim 0
 | T60 gold rỗng và split mới | 15/11 | ✅ | PR #10; oracle `dev_zero` 20/20 |
 | Chạy `proposed_ab` (`gpt-oss-20b`) trên dev | 25/11 | ✅ | `results/runs/dev/proposed_ab__openai-gpt-oss-20b__run1.json` (90/92 = 97,8%; lookup 17/17, aggr 20/20, multi 20/20, path 15/16, temp 18/19; 0 llm_error) |
 | T61 bảng kết quả cuối (`summarize.py --split test2`) | 13/12 | ⏳ | |
-| Kiểm tra rò rỉ test2 | 27–28/11 | 🔄 | Đã chuẩn bị sẵn `eval/audit/leak_values.py --splits test2` (quét đủ 13 đoạn prompt đã khóa + kiểm tra trùng thực thể với `dev`/`dev_para`/`dev_zero`/`test` cũ, tự lưu báo cáo riêng vào `DoAn/private/leak_test2.{json,md}`); chờ nhận `test2` |
+| Kiểm tra rò rỉ test2 | 27–28/11 | ✅ | 12/12: Bằng chạy script này, 0 tham số thực thể trùng (`results/audit/leak_values_test2.json`). Trước đó Khôi đã chuẩn bị sẵn `eval/audit/leak_values.py --splits test2` (quét đủ 13 đoạn prompt đã khóa + kiểm tra trùng thực thể với `dev`/`dev_para`/`dev_zero`/`test` cũ, tự lưu báo cáo riêng vào `DoAn/private/leak_test2.{json,md}`); chờ nhận `test2` |
 
 ### Ân
 
@@ -88,7 +101,7 @@ Cài lại cả `requirements.txt` sẽ đổi phiên bản `groq` (đang ghim 0
 |---|---|---|---|
 | T32 (B) liên kết thực thể | 15/11 (sửa 23/11) | ✅ | Đã sửa lỗi Country → Tag triệt để: liệt kê đủ các ứng viên (Country, City, Tag, Person) cho mọi thực thể đa hình. Kiểm thử 20/20 test đạt (87/87 toàn repo). Dev: P = 90,74%, R = 100,0%, F1 = 95,15%, phủ 92/92 câu (100%). Dev_zero: P = 90,0%, R = 100,0%, F1 = 94,74%, phủ 20/20 câu (100%). Người không có trong DB → 0 gợi ý (đúng). Đã lưu số liệu vào `results/entity_link_dev.json`, `results/entity_link_metrics.json`, `results/entity_link_dev.md` |
 | T62a sửa báo cáo T57 | 15/11 | ✅ | `results/audit/chat_luong.md`: tách nhóm (i)/(ii), bỏ bảng "EX khi bỏ câu mơ hồ", ghi rõ "loại khỏi mẫu số", 0 câu/id test. Gửi Hương danh sách template: ✅ (đã lập `docs/DANH_SACH_LOI_NGON_NGU_TEMPLATES_GUI_HUONG.md` chi tiết 25 template cũ và 4 khuyến nghị Test2) |
-| T63 đọc mù test2 | 23–25/11 | ⏳ | |
+| T63 đọc mù test2 | 23–25/11 | – | bỏ, quyết định 12/12 (`results/audit/doc_mu_test2.md`) |
 | E2 + E4 | 7–13/12 | ⏳ | |
 | (thêm) module mỏng `proposed_ab`, `proposed_abc`, `proposed_abd` | – | ✅ | PR #12 |
 
@@ -100,7 +113,7 @@ Cài lại cả `requirements.txt` sẽ đổi phiên bản `groq` (đang ghim 0
 | T24 sửa B2 | 15/11 | ✅ | dev: không ra Cypher 12/92 → 0/92, đúng 48 → 51; giữ cấu hình mặc định của chain; ghim phiên bản thư viện |
 | T62b sửa báo cáo T55 | 15/11 | ✅ | `results/audit/do_kho.md`: bỏ "40–54%", "68–72%", Spider, "chứng minh"; Google-BLEU/Exact Match; CypherBench GPT-4o 60,18%, Claude 3.5 Sonnet 61,58% |
 | Chạy B3 và `proposed` (`gpt-oss-120b`) trên dev | 25/11 | ✅ | `b1_zeroshot__openai-gpt-oss-120b__run1.json` (75/92); `proposed__openai-gpt-oss-120b__run1.json` (92/92, trước sửa 89/92, cứu 3, sửa nhầm 0/89 = 0,0%, 1,03 LLM/câu; commit `ad93bc6`) |
-| T63 đọc mù test2 | 23–25/11 (27–28/11) | ⏳ | |
+| T63 đọc mù test2 | 23–25/11 (27–28/11) | – | bỏ, quyết định 12/12 (`results/audit/doc_mu_test2.md`) |
 | E3 (`proposed` trên 120b) | 26/11–6/12 | ⏳ | |
 
 ### Bằng
@@ -111,16 +124,16 @@ Cài lại cả `requirements.txt` sẽ đổi phiên bản `groq` (đang ghim 0
 | T59 `dev_zero` | 15/11 | ✅ | `eval/questions/dev_zero.json`: 20 câu, 2 câu × 10 template dev, không trùng tham số test cũ; oracle 20/20 |
 | T35 tích hợp, cấu hình bậc thang | 19/11 | 🔄 | PR #16: ghép (C), thêm `proposed_a`, `proposed_no_a`; 4 cấu hình chạy thử trên dev đều chạy được. Còn: kết quả dev các cấu hình (mục trên) |
 | Review PR (A), (B), (C) | – | ❌ | chưa có review trên GitHub; kiểm code 19/11 tìm ra lỗi Country → Tag của (B) |
-| Báo Bảo khóa pipeline | 22/11 | ⏳ | |
-| T64 chạy test2: `proposed` (20b), `proposed_no_a` | 26/11–6/12 | ⏳ | |
+| Báo Bảo khóa pipeline | 22/11 | ✅ | 12/12: Bằng tự tạo tag |
+| T64 chạy test2: `proposed` (20b), `proposed_no_a` | 26/11–6/12 | 🔄 | 12/12: bắt đầu chạy cả 25 lượt của kế hoạch bằng `scripts/run_test2.py` |
 | Phần báo cáo (D) và tích hợp | 13/12 | ⏳ | |
 
 ### Hương
 
 | Việc | Hạn | Trạng thái | Bằng chứng / ghi chú |
 |---|---|---|---|
-| T58 xây test2, giữ kín | bản nháp 22/11 | ❓ | làm trong `DoAn/private/`, không đưa lên repo (đúng quy tắc) |
-| Tổ chức đọc mù, `results/audit/doc_mu_test2.md` | 23–25/11 | ⏳ | |
+| T58 xây test2, giữ kín | bản nháp 22/11 | ⚠️ | xong 24/11, nhưng bản nháp nằm công khai trên nhánh `huong/test2-nhap` (PR #21) đến 12/12, xem `results/audit/su_co_test2.md`; công bố 12/12 |
+| Tổ chức đọc mù, `results/audit/doc_mu_test2.md` | 23–25/11 | – | bỏ, quyết định 12/12 |
 | Phần báo cáo về cách xây test2 | 13/12 | ⏳ | |
 
 ## Kết quả đã có (gpt-oss-20b, lượt 1; test cũ chỉ để chẩn đoán)
