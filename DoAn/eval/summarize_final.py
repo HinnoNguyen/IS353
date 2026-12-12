@@ -170,6 +170,13 @@ def mcnemar_p(b, c):
 
 # ---------- các bảng ----------
 
+def same_file(raw, rec):
+    """File khớp bản ghi nguồn gốc: khớp mã băm thô, hoặc khớp mã băm sau khi đổi CRLF thành LF (Git trên Windows đổi
+    kiểu xuống dòng khi commit và checkout, nên bản clone trên Linux/macOS có byte khác máy đã chạy)."""
+    return (hashlib.sha256(raw).hexdigest() == rec.get("file_sha256")
+            or hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest() == rec.get("file_sha256_lf"))
+
+
 def provenance_line(split, runs):
     """Đối chiếu từng file kết quả với results/audit/<split>_provenance.json (do scripts/run_test2.py ghi)."""
     path = ROOT / "results" / "audit" / f"{split}_provenance.json"
@@ -183,7 +190,7 @@ def provenance_line(split, runs):
         rec = prov.get(f.name)
         if rec is None:
             missing.append(f.name)
-        elif rec["file_sha256"] != hashlib.sha256(f.read_bytes()).hexdigest():
+        elif not same_file(f.read_bytes(), rec):
             changed.append(f.name)
         else:
             checkouts[rec["checkout_commit"][:7]] += 1
