@@ -18,8 +18,11 @@ Từ 12/12, Bằng làm các việc còn lại theo kế hoạch cuối kỳ c�
 - Không đọc mù: xem `results/audit/doc_mu_test2.md`.
 - Việc chạy test2 dùng `scripts/run_test2.py`. Script chạy cả 25 lượt của mục 5.1 và tự đổi key Groq khi một key hết
   hạn mức ngày.
-- Kết quả test2 đã có (lượt 1, file trong `results/runs/test2/`): B0 0/175, B1 (20b) 73/175, B3 (120b) 111/175,
-  B2 (20b) 71/175, pipeline đầy đủ (120b) 169/175. Nguồn gốc từng file ghi ở `results/audit/test2_provenance.json`.
+- Kết quả test2 đã có (file trong `results/runs/test2/`): B0 0/175; B1 (20b) 73/175; B2 (20b) 71/175; B3 (120b) đủ
+  3 lượt: 111/175, 112/175, 108/175; chỉ (A) trên 20b (`proposed_a`) 123/175; pipeline đầy đủ (120b) lượt 1: 169/175.
+  Nguồn gốc từng file ghi ở `results/audit/test2_provenance.json`.
+- Hạn mức Groq: 4 tài khoản (Bằng và 3 key mượn), chỉ dùng gói miễn phí. Khi mọi key hết hạn mức ngày, script chờ hạn
+  mức hồi lại rồi chạy tiếp; câu đã chấm nằm trong cache nên không mất.
 - Demo Streamlit (PR #24) đã chạy thử theo mục 8.3 của kế hoạch: 8/8 câu đúng, 2 ca lỗi báo rõ
   (`results/audit/kiem_tra_demo.md`).
 - `README.md` viết lại theo mục 9 của kế hoạch; thêm `requirements-lock.txt` (phiên bản đã cài trong `.venv`).
@@ -87,7 +90,7 @@ Cài lại cả `requirements.txt` sẽ đổi phiên bản `groq` (đang ghim 0
 | Tag `freeze-cuoi-ky` | 22/11 | ✅ | 12/12: Bằng tạo trên `253b7ef`; code pipeline giống `83ba59b` (23/11) |
 | Commit `test2.json`, template, mã băm trong `split_info.json` | 25/11 | ✅ | 12/12: Bằng công bố, mã băm `46780d6a…`, oracle 175/175 |
 | Gửi `GIAO_VIEC_CHUNG.md` cho Bằng; key Groq cho mượn khi thiếu | – | ❓ | |
-| Báo cáo, slide | 14–27/12 | 🔄 | 12/12: Bằng viết theo kế hoạch 09/12, bản nháp chưa đưa vào repo |
+| Báo cáo, slide | 14–27/12 | 🔄 | 12/12: Bằng viết theo kế hoạch 09/12; slide dựng bằng script từ `results/final/RESULTS.md`; bản nháp chưa đưa vào repo |
 
 ### Khôi
 
@@ -107,7 +110,7 @@ Cài lại cả `requirements.txt` sẽ đổi phiên bản `groq` (đang ghim 0
 | T32 (B) liên kết thực thể | 15/11 (sửa 23/11) | ✅ | Đã sửa lỗi Country → Tag triệt để: liệt kê đủ các ứng viên (Country, City, Tag, Person) cho mọi thực thể đa hình. Kiểm thử 20/20 test đạt (87/87 toàn repo). Dev: P = 90,74%, R = 100,0%, F1 = 95,15%, phủ 92/92 câu (100%). Dev_zero: P = 90,0%, R = 100,0%, F1 = 94,74%, phủ 20/20 câu (100%). Người không có trong DB → 0 gợi ý (đúng). Đã lưu số liệu vào `results/entity_link_dev.json`, `results/entity_link_metrics.json`, `results/entity_link_dev.md` |
 | T62a sửa báo cáo T57 | 15/11 | ✅ | `results/audit/chat_luong.md`: tách nhóm (i)/(ii), bỏ bảng "EX khi bỏ câu mơ hồ", ghi rõ "loại khỏi mẫu số", 0 câu/id test. Gửi Hương danh sách template: ✅ (đã lập `docs/DANH_SACH_LOI_NGON_NGU_TEMPLATES_GUI_HUONG.md` chi tiết 25 template cũ và 4 khuyến nghị Test2) |
 | T63 đọc mù test2 | 23–25/11 | – | bỏ, quyết định 12/12 (`results/audit/doc_mu_test2.md`) |
-| E2 + E4 | 7–13/12 | ⏳ | 12/12: Bằng làm khi có đủ lượt test2. Nhãn E4 do LLM (Claude) gán, không có người duyệt; báo cáo ghi rõ |
+| E2 + E4 | 7–13/12 | 🔄 | 12/12: Bằng làm. E2 lấy từ bảng T4, T5 của `eval/summarize_final.py`. E4: đã gán nhãn câu sai của B3 (đủ 3 lượt), sẽ vào `results/final/e4_cau_sai.csv` khi chốt bảng kết quả; B1 (20b) và pipeline đầy đủ (20b) chờ đủ lượt. Nhãn E4 do LLM (Claude) gán, không có người duyệt; mục E4 của `RESULTS.md` và báo cáo ghi rõ |
 | (thêm) module mỏng `proposed_ab`, `proposed_abc`, `proposed_abd` | – | ✅ | PR #12 |
 
 ### Vũ
@@ -130,7 +133,7 @@ Cài lại cả `requirements.txt` sẽ đổi phiên bản `groq` (đang ghim 0
 | T35 tích hợp, cấu hình bậc thang | 19/11 | 🔄 | PR #16: ghép (C), thêm `proposed_a`, `proposed_no_a`; 4 cấu hình chạy thử trên dev đều chạy được. Còn: kết quả dev các cấu hình (mục trên) |
 | Review PR (A), (B), (C) | – | ❌ | chưa có review trên GitHub; kiểm code 19/11 tìm ra lỗi Country → Tag của (B) |
 | Báo Bảo khóa pipeline | 22/11 | ✅ | 12/12: Bằng tự tạo tag |
-| T64 chạy test2: `proposed` (20b), `proposed_no_a` | 26/11–6/12 | 🔄 | 12/12: bắt đầu chạy cả 25 lượt của kế hoạch bằng `scripts/run_test2.py` |
+| T64 chạy test2: `proposed` (20b), `proposed_no_a` | 26/11–6/12 | 🔄 | 12/12: chạy cả 25 lượt có gọi LLM của kế hoạch bằng `scripts/run_test2.py`; xong 7/25 (xem "Cập nhật 12/12"), `proposed` (20b) lượt 1 đang chạy |
 | Phần báo cáo (D) và tích hợp | 13/12 | 🔄 | 12/12: viết cùng cả báo cáo |
 | Demo Streamlit (kế hoạch 09/12, mục 8) | 15–18/12 | ✅ | PR #24; chạy thử 12/12: `results/audit/kiem_tra_demo.md`, script `scripts/check_demo.py` |
 | README "chạy lại" (kế hoạch 09/12, mục 9) | 22/12 | ✅ | 12/12: `README.md`, `requirements-lock.txt` |
