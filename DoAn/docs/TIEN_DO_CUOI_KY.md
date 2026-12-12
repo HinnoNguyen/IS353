@@ -19,9 +19,12 @@ Từ 12/12, Bằng làm các việc còn lại theo kế hoạch cuối kỳ c�
 - Việc chạy test2 dùng `scripts/run_test2.py`. Script chạy cả 25 lượt của mục 5.1 và tự đổi key Groq khi một key hết
   hạn mức ngày.
 - Kết quả test2 đã có (file trong `results/runs/test2/`): B0 0/175; B1 (20b) 73/175; B2 (20b) 71/175; B3 (120b) đủ
-  3 lượt: 111/175, 112/175, 108/175; chỉ (A) trên 20b (`proposed_a`) 123/175; pipeline đầy đủ (120b) lượt 1: 169/175.
+  3 lượt: 111/175, 112/175, 108/175; (A) trên 20b (`proposed_a`) 123/175; (A)+(B) trên 20b (`proposed_ab`) 131/175;
+  pipeline đầy đủ (20b) lượt 1: 149/175; pipeline đầy đủ (120b) đủ 3 lượt: 169/175, 169/175, 170/175.
   Nguồn gốc từng file ghi ở `results/audit/test2_provenance.json`.
-- Hạn mức Groq: 4 tài khoản (Bằng và 3 key mượn), chỉ dùng gói miễn phí. Khi mọi key hết hạn mức ngày, script chờ hạn
+- Kiểm tra gợi ý (B): code (B) đã khóa bỏ qua lỗi Neo4j, nên `eval/audit/check_hints.py` tính lại gợi ý của mọi câu và
+  so với từng lượt có (B); chưa lượt nào khác (`results/audit/goi_y_b_test2.md`).
+- Hạn mức Groq: 7 tài khoản (Bằng và 6 key mượn), chỉ dùng gói miễn phí. Khi mọi key hết hạn mức ngày, script chờ hạn
   mức hồi lại rồi chạy tiếp; câu đã chấm nằm trong cache nên không mất.
 - Demo Streamlit (PR #24) đã chạy thử theo mục 8.3 của kế hoạch: 8/8 câu đúng, 2 ca lỗi báo rõ
   (`results/audit/kiem_tra_demo.md`).
@@ -122,7 +125,7 @@ Cài lại cả `requirements.txt` sẽ đổi phiên bản `groq` (đang ghim 0
 | T62b sửa báo cáo T55 | 15/11 | ✅ | `results/audit/do_kho.md`: bỏ "40–54%", "68–72%", Spider, "chứng minh"; Google-BLEU/Exact Match; CypherBench GPT-4o 60,18%, Claude 3.5 Sonnet 61,58% |
 | Chạy B3 và `proposed` (`gpt-oss-120b`) trên dev | 25/11 | ✅ | `b1_zeroshot__openai-gpt-oss-120b__run1.json` (75/92); `proposed__openai-gpt-oss-120b__run1.json` (92/92, trước sửa 89/92, cứu 3, sửa nhầm 0/89 = 0,0%, 1,03 LLM/câu; commit `ad93bc6`) |
 | T63 đọc mù test2 | 23–25/11 (27–28/11) | – | bỏ, quyết định 12/12 (`results/audit/doc_mu_test2.md`) |
-| E3 (`proposed` trên 120b) | 26/11–6/12 | 🔄 | 12/12: lượt 1 xong, 169/175 (`proposed__openai-gpt-oss-120b__run1.json`); còn lượt 2, 3 |
+| E3 (`proposed` trên 120b) | 26/11–6/12 | ✅ | 12/12: Bằng chạy đủ 3 lượt: 169/175, 169/175, 170/175 (`proposed__openai-gpt-oss-120b__run{1,2,3}.json`) |
 
 ### Bằng
 
@@ -133,7 +136,7 @@ Cài lại cả `requirements.txt` sẽ đổi phiên bản `groq` (đang ghim 0
 | T35 tích hợp, cấu hình bậc thang | 19/11 | 🔄 | PR #16: ghép (C), thêm `proposed_a`, `proposed_no_a`; 4 cấu hình chạy thử trên dev đều chạy được. Còn: kết quả dev các cấu hình (mục trên) |
 | Review PR (A), (B), (C) | – | ❌ | chưa có review trên GitHub; kiểm code 19/11 tìm ra lỗi Country → Tag của (B) |
 | Báo Bảo khóa pipeline | 22/11 | ✅ | 12/12: Bằng tự tạo tag |
-| T64 chạy test2: `proposed` (20b), `proposed_no_a` | 26/11–6/12 | 🔄 | 12/12: chạy cả 25 lượt có gọi LLM của kế hoạch bằng `scripts/run_test2.py`; xong 7/25 (xem "Cập nhật 12/12"), `proposed` (20b) lượt 1 đang chạy |
+| T64 chạy test2: `proposed` (20b), `proposed_no_a` | 26/11–6/12 | 🔄 | 12/12: chạy cả 25 lượt có gọi LLM của kế hoạch bằng `scripts/run_test2.py`; xong 11/25 (xem "Cập nhật 12/12"), trong đó cả 6 lượt trên 120b |
 | Phần báo cáo (D) và tích hợp | 13/12 | 🔄 | 12/12: viết cùng cả báo cáo |
 | Demo Streamlit (kế hoạch 09/12, mục 8) | 15–18/12 | ✅ | PR #24; chạy thử 12/12: `results/audit/kiem_tra_demo.md`, script `scripts/check_demo.py` |
 | README "chạy lại" (kế hoạch 09/12, mục 9) | 22/12 | ✅ | 12/12: `README.md`, `requirements-lock.txt` |
