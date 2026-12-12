@@ -171,7 +171,7 @@ def run_once(baseline, model, run, key, queue):
     """Chạy một lệnh run_eval. Trả về (mã thoát, 60 dòng cuối)."""
     cmd = ([sys.executable, "eval/run_eval.py", "--baseline", baseline] + (["--model", model] if model else [])
            + ["--split", "test2", "--run", str(run), "--interleave"])
-    env = os.environ | {"PYTHONIOENCODING": "utf-8"}
+    env = os.environ | {"PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"}   # in từng dòng ngay, không đệm
     if key:
         env["GROQ_API_KEY"] = key
     LOG_DIR.mkdir(parents=True, exist_ok=True)
@@ -183,7 +183,7 @@ def run_once(baseline, model, run, key, queue):
         for line in p.stdout:
             log.write(line)
             tail = (tail + [line.rstrip()])[-60:]
-            if re.match(r"^[A-Z]{2}-\d{2}-\d{2}\s", line):
+            if re.match(r"^[A-Z]{2}-\d{2}-Z?\d+\s", line):   # id câu: LK-11-01, câu zero: LK-12-Z01
                 done += 1
                 if done % 25 == 0:
                     say(f"{baseline} {model or ''} run{run}: {done} câu đã chấm", queue)
@@ -245,6 +245,27 @@ def run_job(keys, baseline, model, run, queue, retried=False):
         time.sleep(CRASH_WAIT_S)
 
 
+def usage():
+    """In số token tính hạn mức (tổng trừ phần cache) theo ngày và model, từ results/cache/groq_log.jsonl."""
+    log = ROOT / "results" / "cache" / "groq_log.jsonl"
+    if not log.exists():
+        return
+    total = {}
+    for line in log.open(encoding="utf-8"):
+        try:
+            r = json.loads(line)
+        except ValueError:   # hai tiến trình ghi cùng lúc có thể làm hỏng một dòng
+            continue
+        u = r.get("usage") or {}
+        cached = (u.get("prompt_tokens_details") or {}).get("cached_tokens") or 0
+        key = (r["at"][:10], r["model"])
+        calls, tokens = total.get(key, (0, 0))
+        total[key] = (calls + 1, tokens + (u.get("total_tokens") or 0) - cached)
+    print("\nToken tính hạn mức (B2 gọi qua LangChain nên không có trong log):")
+    for (day, model), (calls, tokens) in sorted(total.items()):
+        print(f"  {day}  {model:<22} {calls:>5} lần gọi  {tokens:>9,} token")
+
+
 def worker(keys, jobs, queue):
     for baseline, model, run in jobs:
         if check_result(baseline, model, run) is None:
@@ -268,6 +289,7 @@ def main():
                   + ("xong: " + summary(b, m, k) if st is None else st if st != "missing" else "chưa chạy"))
         names = [n for n, _ in Keys(args.keys).load()]
         print(f"\nKey ({len(names)}): {', '.join(names) or 'không có'}")
+        usage()
         return
 
     problem = pipeline_clean()
