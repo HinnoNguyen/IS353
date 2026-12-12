@@ -170,7 +170,7 @@ if st.button("Hỏi", type="primary") and question.strip():
     if rows:
         st.dataframe([{k: json.dumps(repair_d.plain(v), ensure_ascii=False) if isinstance(v, (dict, list))
                        or hasattr(v, "items") else repair_d.plain(v) for k, v in r.items()} for r in rows[:SHOW_ROWS]],
-                     use_container_width=True)
+                     width="stretch")
 
     # 4. Câu trả lời tiếng Anh
     st.subheader("4. Câu trả lời")

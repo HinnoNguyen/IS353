@@ -1,0 +1,585 @@
+{
+ "note": "12/12/2026: 9 câu chạy lúc 20:30–20:32 bằng một key Groq mượn (key trong .env đã hết hạn mức ngày), trước khi đổi use_container_width thành width='stretch'; 2 ca lỗi chạy bằng scripts/check_demo.py --errors-only.",
+ "cases": [
+  {
+   "kind": "mau",
+   "config": "Pipeline đầy đủ A+B+C+D (gpt-oss-20b)",
+   "question": "What university does John Ahmad attend?",
+   "wall_s": 9.7,
+   "exceptions": [],
+   "errors": [],
+   "warnings": [],
+   "subheaders": [
+    "1. Thông tin thêm vào prompt",
+    "2. Truy vấn Cypher",
+    "3. Kết quả từ Neo4j",
+    "4. Câu trả lời",
+    "5. Chi phí"
+   ],
+   "code": [
+    "Relevant entities in the graph:\n- Person: firstName='John', lastName='Ahmad'",
+    "Examples:\n\nQuestion: Which country does Wilson Agudelo live in?\nCypher: MATCH (:Person {firstName: 'Wilson', lastName: 'Agudelo'})-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k:Country) RETURN k.name\n\nQuestion: What is Antonio Fuema's birthday?\nCypher: MATCH (p:Person {firstName: 'Antonio', lastName: 'Fuema'}) RETURN p.birthday\n\nQuestion: What is the number of people living in France?\nCypher: MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'France'}) RETURN count(DISTINCT p) AS total",
+    "MATCH (p:Person {firstName: 'John', lastName: 'Ahmad'})-[:STUDY_AT]->(u:Organisation:University) RETURN u.name"
+   ],
+   "markdown": [
+    "**(B) Gợi ý thực thể**",
+    "**(C) 3 ví dụ few-shot** (MH-01-01, LK-04-03, AG-01-02)",
+    "**Cypher cuối**"
+   ],
+   "captions": [
+    "Text-to-Cypher trên Neo4j (LDBC SF0.1: 327.588 node, 1.477.965 cạnh) – IS353, Nhóm 13. Demo chỉ đọc dữ liệu.",
+    "(D) chạy thử truy vấn: không thấy vấn đề nên không cần sửa.",
+    "1 dòng"
+   ],
+   "success": [
+    "John Ahmad attends Rawalpindi Medical College."
+   ],
+   "metrics": [
+    [
+     "Sinh Cypher (gồm (D))",
+     "3.3 s"
+    ],
+    [
+     "Chạy truy vấn",
+     "0.00 s"
+    ],
+    [
+     "Sinh câu trả lời",
+     "0.7 s"
+    ],
+    [
+     "Số lần gọi LLM",
+     "2"
+    ]
+   ],
+   "rows": [
+    [
+     {
+      "u.name": "Rawalpindi_Medical_College"
+     }
+    ]
+   ]
+  },
+  {
+   "kind": "mau",
+   "config": "Pipeline đầy đủ A+B+C+D (gpt-oss-20b)",
+   "question": "How many people live in Hong Kong?",
+   "wall_s": 4.8,
+   "exceptions": [],
+   "errors": [],
+   "warnings": [],
+   "subheaders": [
+    "1. Thông tin thêm vào prompt",
+    "2. Truy vấn Cypher",
+    "3. Kết quả từ Neo4j",
+    "4. Câu trả lời",
+    "5. Chi phí"
+   ],
+   "code": [
+    "Relevant entities in the graph:\n- Country: name='Hong_Kong'\n- Tag: name='Hong_Kong'",
+    "Examples:\n\nQuestion: How many people joined the network in March 2011?\nCypher: MATCH (p:Person) WHERE p.creationDate.year = 2011 AND p.creationDate.month = 3 RETURN count(p)\n\nQuestion: Which country does Wilson Agudelo live in?\nCypher: MATCH (:Person {firstName: 'Wilson', lastName: 'Agudelo'})-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k:Country) RETURN k.name\n\nQuestion: How many comments did Paul Breton write in the fourth quarter of 2011?\nCypher: MATCH (:Person {firstName: 'Paul', lastName: 'Breton'})<-[:HAS_CREATOR]-(c:Comment) WHERE c.creationDate.year = 2011 AND c.creationDate.quarter = 4 RETURN count(DISTINCT c)",
+    "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(c:Country {name: 'Hong_Kong'})\nRETURN count(DISTINCT p)"
+   ],
+   "markdown": [
+    "**(B) Gợi ý thực thể**",
+    "**(C) 3 ví dụ few-shot** (TM-02-01, MH-01-01, TM-04-01)",
+    "**Cypher cuối**"
+   ],
+   "captions": [
+    "Text-to-Cypher trên Neo4j (LDBC SF0.1: 327.588 node, 1.477.965 cạnh) – IS353, Nhóm 13. Demo chỉ đọc dữ liệu.",
+    "(D) chạy thử truy vấn: không thấy vấn đề nên không cần sửa.",
+    "1 dòng"
+   ],
+   "success": [
+    "There are two people who live in Hong Kong."
+   ],
+   "metrics": [
+    [
+     "Sinh Cypher (gồm (D))",
+     "3.9 s"
+    ],
+    [
+     "Chạy truy vấn",
+     "0.01 s"
+    ],
+    [
+     "Sinh câu trả lời",
+     "0.4 s"
+    ],
+    [
+     "Số lần gọi LLM",
+     "2"
+    ]
+   ],
+   "rows": [
+    [
+     {
+      "count(DISTINCT p)": 2
+     }
+    ]
+   ]
+  },
+  {
+   "kind": "mau",
+   "config": "Pipeline đầy đủ A+B+C+D (gpt-oss-20b)",
+   "question": "Which country does Wilson Agudelo live in?",
+   "wall_s": 7.5,
+   "exceptions": [],
+   "errors": [],
+   "warnings": [],
+   "subheaders": [
+    "1. Thông tin thêm vào prompt",
+    "2. Truy vấn Cypher",
+    "3. Kết quả từ Neo4j",
+    "4. Câu trả lời",
+    "5. Chi phí"
+   ],
+   "code": [
+    "Relevant entities in the graph:\n- Person: firstName='Wilson', lastName='Agudelo'",
+    "Examples:\n\nQuestion: Which friends of Marco Agreda live in the same city as Marco Agreda?\nCypher: MATCH (p:Person {firstName: 'Marco', lastName: 'Agreda'})-[:IS_LOCATED_IN]->(c:City)<-[:IS_LOCATED_IN]-(f:Person)-[:KNOWS]-(p) RETURN DISTINCT f.firstName, f.lastName\n\nQuestion: How many people live in Cuba?\nCypher: MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Cuba'}) RETURN count(DISTINCT p) AS total\n\nQuestion: What university does John Ahmad attend?\nCypher: MATCH (:Person {firstName: 'John', lastName: 'Ahmad'})-[:STUDY_AT]->(u:University) RETURN u.name",
+    "MATCH (p:Person {firstName: 'Wilson', lastName: 'Agudelo'})-[:IS_LOCATED_IN]->(c:City)-[:IS_PART_OF]->(co:Country) RETURN co.name AS country"
+   ],
+   "markdown": [
+    "**(B) Gợi ý thực thể**",
+    "**(C) 3 ví dụ few-shot** (MH-03-10, AG-01-04, LK-03-02)",
+    "**Cypher cuối**"
+   ],
+   "captions": [
+    "Text-to-Cypher trên Neo4j (LDBC SF0.1: 327.588 node, 1.477.965 cạnh) – IS353, Nhóm 13. Demo chỉ đọc dữ liệu.",
+    "(D) chạy thử truy vấn: không thấy vấn đề nên không cần sửa.",
+    "1 dòng"
+   ],
+   "success": [
+    "Wilson Agudelo lives in Colombia."
+   ],
+   "metrics": [
+    [
+     "Sinh Cypher (gồm (D))",
+     "6.3 s"
+    ],
+    [
+     "Chạy truy vấn",
+     "0.00 s"
+    ],
+    [
+     "Sinh câu trả lời",
+     "0.8 s"
+    ],
+    [
+     "Số lần gọi LLM",
+     "2"
+    ]
+   ],
+   "rows": [
+    [
+     {
+      "country": "Colombia"
+     }
+    ]
+   ]
+  },
+  {
+   "kind": "mau",
+   "config": "Pipeline đầy đủ A+B+C+D (gpt-oss-20b)",
+   "question": "What is the length of the shortest friendship path between Ayesha Butt and Hồ Chí Loan?",
+   "wall_s": 2.1,
+   "exceptions": [],
+   "errors": [],
+   "warnings": [],
+   "subheaders": [
+    "1. Thông tin thêm vào prompt",
+    "2. Truy vấn Cypher",
+    "3. Kết quả từ Neo4j",
+    "4. Câu trả lời",
+    "5. Chi phí"
+   ],
+   "code": [
+    "Relevant entities in the graph:\n- Person: firstName='Ayesha', lastName='Butt'\n- Person: firstName='Hồ Chí', lastName='Loan'",
+    "Examples:\n\nQuestion: What is the date of birth of Augusto Rodriguez?\nCypher: MATCH (p:Person {firstName: 'Augusto', lastName: 'Rodriguez'}) RETURN p.birthday\n\nQuestion: What is the number of people living in France?\nCypher: MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'France'}) RETURN count(DISTINCT p) AS total\n\nQuestion: What is the number of posts that have the tag \"William IV of the United Kingdom\"?\nCypher: MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: 'William_IV_of_the_United_Kingdom'}) RETURN count(DISTINCT p) AS total",
+    "MATCH (a:Person {firstName:'Ayesha', lastName:'Butt'}), (b:Person {firstName:'Hồ Chí', lastName:'Loan'})\nMATCH p=shortestPath((a)-[:KNOWS*]-(b))\nRETURN length(p) AS shortestFriendshipLength"
+   ],
+   "markdown": [
+    "**(B) Gợi ý thực thể**",
+    "**(C) 3 ví dụ few-shot** (LK-04-02, AG-01-02, AG-03-08)",
+    "**Cypher cuối**"
+   ],
+   "captions": [
+    "Text-to-Cypher trên Neo4j (LDBC SF0.1: 327.588 node, 1.477.965 cạnh) – IS353, Nhóm 13. Demo chỉ đọc dữ liệu.",
+    "(D) chạy thử truy vấn: không thấy vấn đề nên không cần sửa.",
+    "1 dòng"
+   ],
+   "success": [
+    "The shortest friendship path between Ayesha Butt and Hồ Chí Loan has a length of 3."
+   ],
+   "metrics": [
+    [
+     "Sinh Cypher (gồm (D))",
+     "1.3 s"
+    ],
+    [
+     "Chạy truy vấn",
+     "0.00 s"
+    ],
+    [
+     "Sinh câu trả lời",
+     "0.5 s"
+    ],
+    [
+     "Số lần gọi LLM",
+     "2"
+    ]
+   ],
+   "rows": [
+    [
+     {
+      "shortestFriendshipLength": 3
+     }
+    ]
+   ]
+  },
+  {
+   "kind": "mau",
+   "config": "Pipeline đầy đủ A+B+C+D (gpt-oss-20b)",
+   "question": "How many people joined the network in March 2011?",
+   "wall_s": 3.2,
+   "exceptions": [],
+   "errors": [],
+   "warnings": [],
+   "subheaders": [
+    "1. Thông tin thêm vào prompt",
+    "2. Truy vấn Cypher",
+    "3. Kết quả từ Neo4j",
+    "4. Câu trả lời",
+    "5. Chi phí"
+   ],
+   "code": [
+    "(không tìm thấy thực thể nào trong câu hỏi)",
+    "Examples:\n\nQuestion: How many residents of Bolivia are there in the network?\nCypher: MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Bolivia'}) RETURN count(DISTINCT p) AS total\n\nQuestion: How many comments did Paul Breton write in the fourth quarter of 2011?\nCypher: MATCH (:Person {firstName: 'Paul', lastName: 'Breton'})<-[:HAS_CREATOR]-(c:Comment) WHERE c.creationDate.year = 2011 AND c.creationDate.quarter = 4 RETURN count(DISTINCT c)\n\nQuestion: How many posts carry the tag \"Samoa\"?\nCypher: MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: 'Samoa'}) RETURN count(DISTINCT p) AS total",
+    "MATCH (p:Person) \nWHERE p.creationDate.year = 2011 AND p.creationDate.month = 3 \nRETURN count(DISTINCT p) AS total"
+   ],
+   "markdown": [
+    "**(B) Gợi ý thực thể**",
+    "**(C) 3 ví dụ few-shot** (AG-01-03, TM-04-01, AG-03-09)",
+    "**Cypher cuối**"
+   ],
+   "captions": [
+    "Text-to-Cypher trên Neo4j (LDBC SF0.1: 327.588 node, 1.477.965 cạnh) – IS353, Nhóm 13. Demo chỉ đọc dữ liệu.",
+    "(D) chạy thử truy vấn: không thấy vấn đề nên không cần sửa.",
+    "1 dòng"
+   ],
+   "success": [
+    "There were 51 people who joined the network in March 2011."
+   ],
+   "metrics": [
+    [
+     "Sinh Cypher (gồm (D))",
+     "2.3 s"
+    ],
+    [
+     "Chạy truy vấn",
+     "0.01 s"
+    ],
+    [
+     "Sinh câu trả lời",
+     "0.6 s"
+    ],
+    [
+     "Số lần gọi LLM",
+     "2"
+    ]
+   ],
+   "rows": [
+    [
+     {
+      "total": 51
+     }
+    ]
+   ]
+  },
+  {
+   "kind": "tu_dat",
+   "config": "Pipeline đầy đủ A+B+C+D (gpt-oss-20b)",
+   "question": "Which city does Bang Pham Ba live in?",
+   "wall_s": 31.2,
+   "exceptions": [],
+   "errors": [],
+   "warnings": [
+    "Truy vấn được chọn vẫn còn: kết quả rỗng (đáng ngờ)"
+   ],
+   "subheaders": [
+    "1. Thông tin thêm vào prompt",
+    "2. Truy vấn Cypher",
+    "3. Kết quả từ Neo4j",
+    "4. Câu trả lời",
+    "5. Chi phí"
+   ],
+   "code": [
+    "(không tìm thấy thực thể nào trong câu hỏi)",
+    "Examples:\n\nQuestion: Which country does Wilson Agudelo live in?\nCypher: MATCH (:Person {firstName: 'Wilson', lastName: 'Agudelo'})-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k:Country) RETURN k.name\n\nQuestion: Which friends of Marco Agreda live in the same city as Marco Agreda?\nCypher: MATCH (p:Person {firstName: 'Marco', lastName: 'Agreda'})-[:IS_LOCATED_IN]->(c:City)<-[:IS_LOCATED_IN]-(f:Person)-[:KNOWS]-(p) RETURN DISTINCT f.firstName, f.lastName\n\nQuestion: How many people live in Cuba?\nCypher: MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Cuba'}) RETURN count(DISTINCT p) AS total",
+    "MATCH (p:Person {firstName: 'Bang', lastName: 'Pham Ba'})-[:IS_LOCATED_IN]->(c:City) RETURN c.name",
+    "MATCH (p:Person {firstName: 'Bang', lastName: 'Pham Ba'})-[:IS_LOCATED_IN]->(c:City) RETURN c.name"
+   ],
+   "markdown": [
+    "**(B) Gợi ý thực thể**",
+    "**(C) 3 ví dụ few-shot** (MH-01-01, MH-03-10, AG-01-04)",
+    "**Cypher ban đầu** (trước khi (D) sửa)",
+    "**(D) tự sửa lỗi:** lần 1: kết quả rỗng (đáng ngờ) → bản viết lại vẫn ra cùng loại kết quả rỗng/0 nên giữ truy vấn cũ",
+    "**Cypher cuối**"
+   ],
+   "captions": [
+    "Text-to-Cypher trên Neo4j (LDBC SF0.1: 327.588 node, 1.477.965 cạnh) – IS353, Nhóm 13. Demo chỉ đọc dữ liệu.",
+    "0 dòng"
+   ],
+   "success": [
+    "No matching result was found in the graph for this question."
+   ],
+   "metrics": [
+    [
+     "Sinh Cypher (gồm (D))",
+     "30.8 s"
+    ],
+    [
+     "Chạy truy vấn",
+     "0.00 s"
+    ],
+    [
+     "Sinh câu trả lời",
+     "0.0 s"
+    ],
+    [
+     "Số lần gọi LLM",
+     "2"
+    ]
+   ],
+   "rows": []
+  },
+  {
+   "kind": "tu_dat",
+   "config": "Pipeline đầy đủ A+B+C+D (gpt-oss-20b)",
+   "question": "How many people live in Vietnam?",
+   "wall_s": 9.5,
+   "exceptions": [],
+   "errors": [],
+   "warnings": [],
+   "subheaders": [
+    "1. Thông tin thêm vào prompt",
+    "2. Truy vấn Cypher",
+    "3. Kết quả từ Neo4j",
+    "4. Câu trả lời",
+    "5. Chi phí"
+   ],
+   "code": [
+    "Relevant entities in the graph:\n- Country: name='Vietnam'\n- Tag: name='Vietnam'",
+    "Examples:\n\nQuestion: How many people live in Cuba?\nCypher: MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Cuba'}) RETURN count(DISTINCT p) AS total\n\nQuestion: How many people joined the network in March 2011?\nCypher: MATCH (p:Person) WHERE p.creationDate.year = 2011 AND p.creationDate.month = 3 RETURN count(p)\n\nQuestion: Which country does Wilson Agudelo live in?\nCypher: MATCH (:Person {firstName: 'Wilson', lastName: 'Agudelo'})-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k:Country) RETURN k.name",
+    "MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Vietnam'}) RETURN count(DISTINCT p) AS total"
+   ],
+   "markdown": [
+    "**(B) Gợi ý thực thể**",
+    "**(C) 3 ví dụ few-shot** (AG-01-04, TM-02-01, MH-01-01)",
+    "**Cypher cuối**"
+   ],
+   "captions": [
+    "Text-to-Cypher trên Neo4j (LDBC SF0.1: 327.588 node, 1.477.965 cạnh) – IS353, Nhóm 13. Demo chỉ đọc dữ liệu.",
+    "(D) chạy thử truy vấn: không thấy vấn đề nên không cần sửa.",
+    "1 dòng"
+   ],
+   "success": [
+    "There are 45 people who live in Vietnam."
+   ],
+   "metrics": [
+    [
+     "Sinh Cypher (gồm (D))",
+     "7.4 s"
+    ],
+    [
+     "Chạy truy vấn",
+     "0.00 s"
+    ],
+    [
+     "Sinh câu trả lời",
+     "1.8 s"
+    ],
+    [
+     "Số lần gọi LLM",
+     "2"
+    ]
+   ],
+   "rows": [
+    [
+     {
+      "total": 45
+     }
+    ]
+   ]
+  },
+  {
+   "kind": "tu_dat",
+   "config": "Pipeline đầy đủ A+B+C+D (gpt-oss-20b)",
+   "question": "Who are the friends of Hồ Chí Loan?",
+   "wall_s": 13.5,
+   "exceptions": [],
+   "errors": [],
+   "warnings": [],
+   "subheaders": [
+    "1. Thông tin thêm vào prompt",
+    "2. Truy vấn Cypher",
+    "3. Kết quả từ Neo4j",
+    "4. Câu trả lời",
+    "5. Chi phí"
+   ],
+   "code": [
+    "Relevant entities in the graph:\n- Person: firstName='Hồ Chí', lastName='Loan'",
+    "Examples:\n\nQuestion: What is the length of the shortest friendship path between Ayesha Butt and Hồ Chí Loan?\nCypher: MATCH (a:Person {firstName: 'Ayesha', lastName: 'Butt'}), (b:Person {firstName: 'Hồ Chí', lastName: 'Loan'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) RETURN length(p)\n\nQuestion: Who are the mutual friends of A. Budjana and Max Bauer?\nCypher: MATCH (:Person {firstName: 'A.', lastName: 'Budjana'})-[:KNOWS]-(m:Person)-[:KNOWS]-(:Person {firstName: 'Max', lastName: 'Bauer'}) RETURN DISTINCT m.firstName, m.lastName\n\nQuestion: List the friends of Alec Cheng who share their city of residence.\nCypher: MATCH (p:Person {firstName: 'Alec', lastName: 'Cheng'})-[:IS_LOCATED_IN]->(c:City)<-[:IS_LOCATED_IN]-(f:Person)-[:KNOWS]-(p) RETURN DISTINCT f.firstName, f.lastName",
+    "MATCH (p:Person {firstName: 'Hồ Chí', lastName: 'Loan'})-[:KNOWS]-(f:Person)\nRETURN DISTINCT f.firstName, f.lastName"
+   ],
+   "markdown": [
+    "**(B) Gợi ý thực thể**",
+    "**(C) 3 ví dụ few-shot** (PA-01-01, PA-03-01, MH-03-03)",
+    "**Cypher cuối**"
+   ],
+   "captions": [
+    "Text-to-Cypher trên Neo4j (LDBC SF0.1: 327.588 node, 1.477.965 cạnh) – IS353, Nhóm 13. Demo chỉ đọc dữ liệu.",
+    "(D) chạy thử truy vấn: không thấy vấn đề nên không cần sửa.",
+    "5 dòng"
+   ],
+   "success": [
+    "The friends of Hồ Chí Loan are Jie Zhang, Hao Li, K. Bose, Bing Zheng, and Zheng Li."
+   ],
+   "metrics": [
+    [
+     "Sinh Cypher (gồm (D))",
+     "12.7 s"
+    ],
+    [
+     "Chạy truy vấn",
+     "0.00 s"
+    ],
+    [
+     "Sinh câu trả lời",
+     "0.5 s"
+    ],
+    [
+     "Số lần gọi LLM",
+     "2"
+    ]
+   ],
+   "rows": [
+    [
+     {
+      "f.firstName": "Jie",
+      "f.lastName": "Zhang"
+     },
+     {
+      "f.firstName": "Hao",
+      "f.lastName": "Li"
+     },
+     {
+      "f.firstName": "K.",
+      "f.lastName": "Bose"
+     },
+     {
+      "f.firstName": "Bing",
+      "f.lastName": "Zheng"
+     },
+     {
+      "f.firstName": "Zheng",
+      "f.lastName": "Li"
+     }
+    ]
+   ]
+  },
+  {
+   "kind": "so_sanh",
+   "config": "B1 zero-shot (gpt-oss-20b)",
+   "question": "How many people live in Hong Kong?",
+   "wall_s": 10.7,
+   "exceptions": [],
+   "errors": [],
+   "warnings": [],
+   "subheaders": [
+    "2. Truy vấn Cypher",
+    "3. Kết quả từ Neo4j",
+    "4. Câu trả lời",
+    "5. Chi phí"
+   ],
+   "code": [
+    "MATCH (p:Person)-[:IS_LOCATED_IN]->(c:City {name: 'Hong Kong'})\nRETURN count(DISTINCT p) AS peopleCount"
+   ],
+   "markdown": [
+    "**Cypher cuối**"
+   ],
+   "captions": [
+    "Text-to-Cypher trên Neo4j (LDBC SF0.1: 327.588 node, 1.477.965 cạnh) – IS353, Nhóm 13. Demo chỉ đọc dữ liệu.",
+    "1 dòng"
+   ],
+   "success": [
+    "There are none."
+   ],
+   "metrics": [
+    [
+     "Sinh Cypher (gồm (D))",
+     "8.6 s"
+    ],
+    [
+     "Chạy truy vấn",
+     "0.01 s"
+    ],
+    [
+     "Sinh câu trả lời",
+     "0.5 s"
+    ],
+    [
+     "Số lần gọi LLM",
+     "2"
+    ]
+   ],
+   "rows": [
+    [
+     {
+      "peopleCount": 0
+     }
+    ]
+   ]
+  }
+ ],
+ "errors": {
+  "nokey": {
+   "config": "Pipeline đầy đủ A+B+C+D (gpt-oss-20b)",
+   "question": "What university does John Ahmad attend?",
+   "wall_s": 1.6,
+   "exceptions": [],
+   "errors": [
+    "Thiếu GROQ_API_KEY: điền key vào DoAn/.env (xem .env.example) rồi chạy lại demo."
+   ],
+   "warnings": [],
+   "subheaders": [],
+   "code": [],
+   "markdown": [],
+   "captions": [
+    "Text-to-Cypher trên Neo4j (LDBC SF0.1: 327.588 node, 1.477.965 cạnh) – IS353, Nhóm 13. Demo chỉ đọc dữ liệu."
+   ],
+   "success": [],
+   "metrics": [],
+   "rows": []
+  },
+  "noneo4j": {
+   "config": "Pipeline đầy đủ A+B+C+D (gpt-oss-20b)",
+   "question": "What university does John Ahmad attend?",
+   "wall_s": 5.5,
+   "exceptions": [],
+   "errors": [
+    "Không kết nối được Neo4j ở bolt://localhost:7699: chạy `docker start graphqa-neo4j` rồi bấm Hỏi lại."
+   ],
+   "warnings": [],
+   "subheaders": [],
+   "code": [],
+   "markdown": [],
+   "captions": [
+    "Text-to-Cypher trên Neo4j (LDBC SF0.1: 327.588 node, 1.477.965 cạnh) – IS353, Nhóm 13. Demo chỉ đọc dữ liệu."
+   ],
+   "success": [],
+   "metrics": [],
+   "rows": []
+  }
+ }
+}

@@ -112,6 +112,12 @@ def git(*args):
 _prov_lock = threading.Lock()
 
 
+def lf_sha256(raw):
+    """SHA-256 sau khi đổi CRLF thành LF. Git trên Windows (core.autocrlf) lưu file với LF và lấy ra với CRLF, nên bản
+    clone trên Linux/macOS có byte khác máy đã chạy; mã băm này giống nhau trên mọi máy."""
+    return hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+
+
 def provenance():
     """Ghi nguồn gốc mọi file kết quả test2 chưa có bản ghi (hoặc đã đổi nội dung) vào results/audit/."""
     out = ROOT / "results" / "audit" / "test2_provenance.json"
@@ -129,8 +135,12 @@ def provenance():
             if path.name.endswith(".partial.json"):
                 continue
             raw = path.read_bytes()
-            sha = hashlib.sha256(raw).hexdigest()
-            if (data.get(path.name) or {}).get("file_sha256") == sha:
+            sha, sha_lf = hashlib.sha256(raw).hexdigest(), lf_sha256(raw)
+            old = data.get(path.name) or {}
+            if old.get("file_sha256") == sha:   # file không đổi kể từ lúc ghi
+                if old.get("file_sha256_lf") != sha_lf:   # bản ghi cũ (trước 12/12 21:00) chưa có mã băm LF
+                    old["file_sha256_lf"] = sha_lf
+                    added += 1
                 continue
             try:
                 meta = json.loads(raw)["meta"]
@@ -138,6 +148,7 @@ def provenance():
                 continue
             data[path.name] = {
                 "file_sha256": sha,
+                "file_sha256_lf": sha_lf,
                 "recorded_at": datetime.now().astimezone().isoformat(timespec="seconds"),
                 "checkout_commit": head,
                 "freeze_tag_commit": tag,
@@ -337,7 +348,7 @@ def main():
     args = ap.parse_args()
 
     if args.provenance:
-        print(f"Đã ghi {provenance()} bản ghi mới vào results/audit/test2_provenance.json")
+        print(f"Đã ghi {provenance()} bản ghi mới hoặc bổ sung vào results/audit/test2_provenance.json")
         return
 
     jobs = [("b0_rulebased", None, 1)] + PLAN
