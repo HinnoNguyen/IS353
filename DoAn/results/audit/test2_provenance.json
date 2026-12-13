@@ -167,5 +167,31 @@
   "started_at": "2026-12-12T22:00:42+07:00",
   "finished_at": "2026-12-12T22:14:29+07:00",
   "questions_sha256": "46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1"
+ },
+ "proposed_abc__openai-gpt-oss-20b__run1.json": {
+  "file_sha256": "664e083ec3902b39abc172f4ce65fc3dec79af9d7bee9702428dc2a1cfa41673",
+  "file_sha256_lf": "2391d32997e479c152d69e0b672d556b153fe732e655b8b7698751dd42fd22ac",
+  "recorded_at": "2026-12-12T22:42:49+07:00",
+  "checkout_commit": "8ae6383a9c7b74896772d4bec0f33850230c489b",
+  "freeze_tag_commit": "253b7efb23ad61f2100ba415c074d23e7d1703a4",
+  "tag_is_ancestor_of_checkout": true,
+  "pipeline_same_as_tag": true,
+  "eval_clean": true,
+  "started_at": "2026-12-12T22:30:36+07:00",
+  "finished_at": "2026-12-12T22:42:39+07:00",
+  "questions_sha256": "46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1"
+ },
+ "proposed_no_a__openai-gpt-oss-20b__run1.json": {
+  "file_sha256": "483a519f36fde81e687b8e8844266b5ea386061bdfbd21c00a5a534d25885efd",
+  "file_sha256_lf": "b7091261ae8bccdfb4821aee414f89931a07dffc1fcfbca4ddd04f10b5056735",
+  "recorded_at": "2026-12-13T11:57:22+07:00",
+  "checkout_commit": "8ae6383a9c7b74896772d4bec0f33850230c489b",
+  "freeze_tag_commit": "253b7efb23ad61f2100ba415c074d23e7d1703a4",
+  "tag_is_ancestor_of_checkout": true,
+  "pipeline_same_as_tag": true,
+  "eval_clean": true,
+  "started_at": "2026-12-13T11:56:37+07:00",
+  "finished_at": "2026-12-13T11:57:21+07:00",
+  "questions_sha256": "46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1"
  }
 }

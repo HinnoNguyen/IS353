@@ -1,0 +1,157 @@
+# Kết quả cuối kỳ – tập `test2`
+
+Sinh tự động bởi `eval/summarize_final.py` từ các file trong `results/runs/test2/`; không sửa tay. Số liệu chỉ lấy từ các file đó.
+
+## Thông tin chung
+
+- Mã băm câu hỏi trong các lượt: `46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1` (14 lượt); `split_info.json`: `46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1` → khớp
+- Tag `freeze-cuoi-ky`: commit `253b7efb23ad61f2100ba415c074d23e7d1703a4`
+- Nguồn gốc lượt chạy (`run_eval.py` ở tag không ghi commit vào `meta`; xem `results/audit/test2_provenance.json`): 14/14 file khớp mã băm với bản ghi, chạy từ commit `8ae6383` (14); code pipeline giống tag và `eval/` sạch ở mọi file này
+- Model: `none`, `openai/gpt-oss-120b`, `openai/gpt-oss-20b`
+- Temperature 0, timeout 30 s, Neo4j chỉ đọc (xem `meta` của từng file).
+
+Phiên bản thư viện ghi trong các lượt:
+
+- 14 lượt: groq 0.37.1, langchain-groq 1.1.3, langchain-neo4j 0.11.0, neo4j 6.4.1, python 3.12.3, python-dotenv 1.2.4
+
+<details><summary>Ngày chạy của từng lượt</summary>
+
+| Cấu hình | Lượt | File | Gọi LLM từ | đến | Số câu |
+|---|---|---|---|---|---|
+| B0 rule-based | 1 | `b0_rulebased__none__run1.json` | 2026-12-12T19:47 | 2026-12-12T19:47 | 175 |
+| B1 zero-shot (20b) | 1 | `b1_zeroshot__openai-gpt-oss-20b__run1.json` | 2026-12-12T19:47 | 2026-12-12T20:02 | 175 |
+| B2 LangChain (20b) | 1 | `b2_langchain__openai-gpt-oss-20b__run1.json` | 2026-12-12T20:02 | 2026-12-12T20:22 | 175 |
+| B3 zero-shot (120b) | 1 | `b1_zeroshot__openai-gpt-oss-120b__run1.json` | 2026-12-12T19:47 | 2026-12-12T20:03 | 175 |
+| B3 zero-shot (120b) | 2 | `b1_zeroshot__openai-gpt-oss-120b__run2.json` | 2026-12-12T20:34 | 2026-12-12T20:55 | 175 |
+| B3 zero-shot (120b) | 3 | `b1_zeroshot__openai-gpt-oss-120b__run3.json` | 2026-12-12T20:56 | 2026-12-12T21:15 | 175 |
+| B1 + (A) (20b) | 1 | `proposed_a__openai-gpt-oss-20b__run1.json` | 2026-12-12T20:22 | 2026-12-12T20:52 | 175 |
+| A + B (20b) | 1 | `proposed_ab__openai-gpt-oss-20b__run1.json` | 2026-12-12T21:45 | 2026-12-12T22:14 | 175 |
+| A + B + C (20b) | 1 | `proposed_abc__openai-gpt-oss-20b__run1.json` | 2026-12-12T22:14 | 2026-12-12T22:42 | 175 |
+| Đầy đủ A+B+C+D (20b) | 1 | `proposed__openai-gpt-oss-20b__run1.json` | 2026-12-12T20:52 | 2026-12-12T21:45 | 175 |
+| B + C + D, không A (20b) | 1 | `proposed_no_a__openai-gpt-oss-20b__run1.json` | 2026-12-12T22:42 | 2026-12-13T11:57 | 175 |
+| Đầy đủ A+B+C+D (120b) | 1 | `proposed__openai-gpt-oss-120b__run1.json` | 2026-12-12T20:03 | 2026-12-12T20:34 | 175 |
+| Đầy đủ A+B+C+D (120b) | 2 | `proposed__openai-gpt-oss-120b__run2.json` | 2026-12-12T21:15 | 2026-12-12T21:53 | 175 |
+| Đầy đủ A+B+C+D (120b) | 3 | `proposed__openai-gpt-oss-120b__run3.json` | 2026-12-12T21:53 | 2026-12-12T22:21 | 175 |
+
+</details>
+
+## T1 – EX trên câu thường (%)
+
+Câu thường = mọi câu trừ subset `zero` (150 câu). Ô = trung bình ± độ lệch chuẩn qua các lượt.
+
+| Cấu hình | lookup (30) | aggregation (30) | multi_hop (30) | path (30) | temporal (30) | **Tổng (150)** | Lượt |
+|---|---|---|---|---|---|---|---|
+| B0 rule-based | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | **0,0** | 1 |
+| B1 zero-shot (20b) | 40,0 | 40,0 | 30,0 | 20,0 | 36,7 | **33,3** | 1 |
+| B2 LangChain (20b) | 56,7 | 20,0 | 16,7 | 26,7 | 40,0 | **32,0** | 1 |
+| B3 zero-shot (120b) | 64,4 ± 1,9 | 48,9 ± 1,9 | 70,0 ± 0,0 | 50,0 ± 5,8 | 55,6 ± 1,9 | **57,8 ± 1,0** | 3 |
+| B1 + (A) (20b) | 73,3 | 46,7 | 66,7 | 60,0 | 86,7 | **66,7** | 1 |
+| A + B (20b) | 73,3 | 73,3 | 73,3 | 60,0 | 90,0 | **74,0** | 1 |
+| A + B + C (20b) | 76,7 | 60,0 | 73,3 | 83,3 | 90,0 | **76,7** | 1 |
+| Đầy đủ A+B+C+D (20b) | 93,3 | 66,7 | 73,3 | 93,3 | 90,0 | **83,3** | 1 |
+| B + C + D, không A (20b) | 96,7 | 73,3 | 70,0 | 76,7 | 96,7 | **82,7** | 1 |
+| Đầy đủ A+B+C+D (120b) | 100,0 ± 0,0 | 98,9 ± 1,9 | 94,4 ± 1,9 | 91,1 ± 3,8 | 100,0 ± 0,0 | **96,9 ± 0,8** | 3 |
+
+## T2 – Câu có đáp án rỗng/0 và tỉ lệ sửa nhầm của (D)
+
+EX trên 25 câu subset `zero` (%). Tỉ lệ sửa nhầm = số câu (D) làm hỏng / số câu có Cypher ban đầu đúng (eval/audit/misrepair.py); "được cứu" = sai thành đúng. Cột sửa nhầm và được cứu cộng qua các lượt.
+
+| Cấu hình | EX câu zero | Lượt | Sửa nhầm (zero) | Sửa nhầm (mọi câu) | Được cứu (mọi câu) |
+|---|---|---|---|---|---|
+| B0 rule-based | 0,0 | 1 | – (không có D) | – (không có D) | – (không có D) |
+| B1 zero-shot (20b) | 92,0 | 1 | – (không có D) | – (không có D) | – (không có D) |
+| B2 LangChain (20b) | 92,0 | 1 | – (không có D) | – (không có D) | – (không có D) |
+| B3 zero-shot (120b) | 94,7 ± 2,3 | 3 | – (không có D) | – (không có D) | – (không có D) |
+| B1 + (A) (20b) | 92,0 | 1 | – (không có D) | – (không có D) | – (không có D) |
+| A + B (20b) | 80,0 | 1 | – (không có D) | – (không có D) | – (không có D) |
+| A + B + C (20b) | 92,0 | 1 | – (không có D) | – (không có D) | – (không có D) |
+| Đầy đủ A+B+C+D (20b) | 96,0 | 1 | chưa chạy misrepair.py | chưa chạy misrepair.py | chưa chạy misrepair.py |
+| B + C + D, không A (20b) | 96,0 | 1 | chưa chạy misrepair.py | chưa chạy misrepair.py | chưa chạy misrepair.py |
+| Đầy đủ A+B+C+D (120b) | 96,0 ± 4,0 | 3 | chưa chạy misrepair.py | chưa chạy misrepair.py | chưa chạy misrepair.py |
+
+## T3 – Chi phí
+
+Độ trễ = thời gian sinh Cypher mỗi câu (`seconds`, gồm cả vòng sửa của (D) và thời gian chờ giới hạn theo phút của Groq khi bị 429), trên mọi câu và mọi lượt. Số lần gọi LLM lấy từ `info.llm_calls`; B1, B3 và B2 gọi đúng 1 lần mỗi câu (B2 chỉ gọi chuỗi sinh Cypher của GraphCypherQAChain), B0 không gọi.
+
+| Cấu hình | Độ trễ TB (s) | Trung vị (s) | Gọi LLM TB/câu | Số câu × lượt |
+|---|---|---|---|---|
+| B0 rule-based | 0,0 | 0,0 | 0 | 175 |
+| B1 zero-shot (20b) | 5,1 | 4,4 | 1 | 175 |
+| B2 LangChain (20b) | 6,6 | 4,4 | 1 | 175 |
+| B3 zero-shot (120b) | 6,2 | 4,6 | 1 | 525 |
+| B1 + (A) (20b) | 9,3 | 6,8 | 1,00 | 175 |
+| A + B (20b) | 9,6 | 5,7 | 1,00 | 175 |
+| A + B + C (20b) | 9,4 | 8,0 | 1,00 | 175 |
+| Đầy đủ A+B+C+D (20b) | 14,8 | 10,3 | 1,36 | 175 |
+| B + C + D, không A (20b) | 9,6 | 5,9 | 1,31 | 175 |
+| Đầy đủ A+B+C+D (120b) | 10,0 | 7,2 | 1,22 | 525 |
+
+## T4 – Bậc thang (E2): thêm từng thành phần trên gpt-oss-20b (%)
+
+EX trên câu thường, trung bình trên các lượt có ở mọi bậc (lượt 1). Trong ngoặc: mức tăng so với bậc trước (điểm %).
+
+| Bậc | lookup | aggregation | multi_hop | path | temporal | **Tổng** |
+|---|---|---|---|---|---|---|
+| B1 (B1 zero-shot (20b)) | 40,0 | 40,0 | 30,0 | 20,0 | 36,7 | **33,3** |
+| + (A) (B1 + (A) (20b)) | 73,3 (+33,3) | 46,7 (+6,7) | 66,7 (+36,7) | 60,0 (+40,0) | 86,7 (+50,0) | **66,7 (+33,3)** |
+| + (B) (A + B (20b)) | 73,3 (+0,0) | 73,3 (+26,7) | 73,3 (+6,7) | 60,0 (+0,0) | 90,0 (+3,3) | **74,0 (+7,3)** |
+| + (C) (A + B + C (20b)) | 76,7 (+3,3) | 60,0 (-13,3) | 73,3 (+0,0) | 83,3 (+23,3) | 90,0 (+0,0) | **76,7 (+2,7)** |
+| + (D) (Đầy đủ A+B+C+D (20b)) | 93,3 (+16,7) | 66,7 (+6,7) | 73,3 (+0,0) | 93,3 (+10,0) | 90,0 (+0,0) | **83,3 (+6,7)** |
+
+## T5 – Kiểm định McNemar (câu thường)
+
+Mỗi câu tính là đúng nếu đúng ở đa số lượt của cấu hình đó. b = câu chỉ cấu hình thứ nhất đúng, c = câu chỉ cấu hình thứ hai đúng. "Có ý nghĩa" khi p < 0,05; còn lại ghi "chưa đủ bằng chứng".
+
+| So sánh | Số câu | Cả hai đúng | b | c | Cả hai sai | Chênh EX (điểm %) | p | Kết luận |
+|---|---|---|---|---|---|---|---|---|
+| Đầy đủ A+B+C+D (20b) vs B1 zero-shot (20b) | 150 | 41 | 84 | 9 | 16 | +50,0 | < 0,0001 | có ý nghĩa |
+| Đầy đủ A+B+C+D (20b) vs B1 + (A) (20b) | 150 | 89 | 36 | 11 | 14 | +16,7 | 0,0003 | có ý nghĩa |
+| Đầy đủ A+B+C+D (20b) vs B3 zero-shot (120b) | 150 | 75 | 50 | 15 | 10 | +23,3 | < 0,0001 | có ý nghĩa |
+| B1 + (A) (20b) vs B1 zero-shot (20b) | 150 | 35 | 65 | 15 | 35 | +33,3 | < 0,0001 | có ý nghĩa |
+| A + B (20b) vs B1 + (A) (20b) | 150 | 82 | 29 | 18 | 21 | +7,3 | 0,1439 | chưa đủ bằng chứng |
+| A + B + C (20b) vs A + B (20b) | 150 | 90 | 25 | 21 | 14 | +2,7 | 0,6587 | chưa đủ bằng chứng |
+| Đầy đủ A+B+C+D (20b) vs A + B + C (20b) | 150 | 109 | 16 | 6 | 19 | +6,7 | 0,0525 | chưa đủ bằng chứng |
+| Đầy đủ A+B+C+D (20b) vs B + C + D, không A (20b) | 150 | 108 | 17 | 16 | 9 | +0,7 | 1,0000 | chưa đủ bằng chứng |
+| Đầy đủ A+B+C+D (120b) vs B3 zero-shot (120b) | 150 | 88 | 58 | 2 | 2 | +37,3 | < 0,0001 | có ý nghĩa |
+
+## T6 – E3: pipeline trên model mạnh (gpt-oss-120b), câu thường (%)
+
+| Cấu hình | lookup | aggregation | multi_hop | path | temporal | **Tổng (150)** | Lượt |
+|---|---|---|---|---|---|---|---|
+| B3 zero-shot (120b) | 64,4 ± 1,9 | 48,9 ± 1,9 | 70,0 ± 0,0 | 50,0 ± 5,8 | 55,6 ± 1,9 | **57,8 ± 1,0** | 3 |
+| Đầy đủ A+B+C+D (120b) | 100,0 ± 0,0 | 98,9 ± 1,9 | 94,4 ± 1,9 | 91,1 ± 3,8 | 100,0 ± 0,0 | **96,9 ± 0,8** | 3 |
+| B1 zero-shot (20b) | 40,0 | 40,0 | 30,0 | 20,0 | 36,7 | **33,3** | 1 |
+| Đầy đủ A+B+C+D (20b) | 93,3 | 66,7 | 73,3 | 93,3 | 90,0 | **83,3** | 1 |
+| Chênh (đầy đủ 120b − B3) | 35,6 | 50,0 | 24,4 | 41,1 | 44,4 | **39,1** | |
+
+## T7 – Phân bố nhãn (lượt 1, mọi câu)
+
+| Cấu hình | correct | wrong_result | empty_result | execution_error | timeout | no_cypher | llm_error | Số câu |
+|---|---|---|---|---|---|---|---|---|
+| B0 rule-based | 0 | 0 | 0 | 0 | 0 | 175 | 0 | 175 |
+| B1 zero-shot (20b) | 73 | 42 | 38 | 20 | 0 | 2 | 0 | 175 |
+| B2 LangChain (20b) | 71 | 45 | 47 | 12 | 0 | 0 | 0 | 175 |
+| B3 zero-shot (120b) | 111 | 23 | 23 | 17 | 1 | 0 | 0 | 175 |
+| B1 + (A) (20b) | 123 | 18 | 13 | 15 | 0 | 6 | 0 | 175 |
+| A + B (20b) | 131 | 14 | 10 | 15 | 1 | 4 | 0 | 175 |
+| A + B + C (20b) | 138 | 11 | 12 | 14 | 0 | 0 | 0 | 175 |
+| Đầy đủ A+B+C+D (20b) | 149 | 9 | 13 | 4 | 0 | 0 | 0 | 175 |
+| B + C + D, không A (20b) | 148 | 17 | 8 | 2 | 0 | 0 | 0 | 175 |
+| Đầy đủ A+B+C+D (120b) | 169 | 4 | 2 | 0 | 0 | 0 | 0 | 175 |
+
+## T8 – Chẩn đoán: test cũ (giữa kỳ) so với test2 (%)
+
+Test cũ không còn độc lập nên chỉ dùng để chẩn đoán độ khó, không dùng để kết luận. EX trên toàn bộ 150 câu test cũ và 150 câu thường của test2.
+
+| Cấu hình | Test cũ | Lượt | test2 | Lượt |
+|---|---|---|---|---|
+| B1 zero-shot (20b) | 48,3 ± 0,5 | 2 | 33,3 | 1 |
+| B3 zero-shot (120b) | 78,9 ± 1,7 | 3 | 57,8 ± 1,0 | 3 |
+| B2 LangChain (20b) | 26,7 | 1 | 32,0 | 1 |
+| B0 rule-based | 0,0 | 1 | 0,0 | 1 |
+
+## Hình
+
+![ex_total.png](ex_total.png)
+![ladder.png](ladder.png)
+![latency_vs_ex.png](latency_vs_ex.png)
