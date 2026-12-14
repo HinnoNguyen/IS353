@@ -5,7 +5,7 @@ Bảng theo dõi các việc trong `GIAO_VIEC_CUOI_KY.md` (file giao việc củ
 **Cách cập nhật:** làm xong việc nào thì sửa dòng của mình **trong cùng PR với việc đó**: đổi trạng thái, ghi bằng chứng
 (số PR, commit, file, số liệu). Không ghi số liệu nào không có file trong `results/`.
 
-Cập nhật lần cuối: **13/12/2026** (Bằng).
+Cập nhật lần cuối: **14/12/2026** (Bằng).
 
 ## Cập nhật 12/12
 
@@ -18,10 +18,10 @@ Từ 12/12, Bằng làm các việc còn lại theo kế hoạch cuối kỳ c�
 - Không đọc mù: xem `results/audit/doc_mu_test2.md`.
 - Việc chạy test2 dùng `scripts/run_test2.py`. Script chạy cả 25 lượt của mục 5.1 và tự đổi key Groq khi một key hết
   hạn mức ngày.
-- Kết quả test2 đã có (file trong `results/runs/test2/`): B0 0/175; B1 (20b) 73/175, 67/175; B2 (20b) 71/175, 62/175; B3 (120b) đủ
+- Kết quả test2 đã có (file trong `results/runs/test2/`): B0 0/175; B1 (20b) đủ 3 lượt: 73/175, 67/175, 70/175; B2 (20b) đủ 3 lượt: 71/175, 62/175, 71/175; B3 (120b) đủ
   3 lượt: 111/175, 112/175, 108/175; (A) trên 20b (`proposed_a`) 123/175, 125/175; (A)+(B) trên 20b (`proposed_ab`) 131/175;
   (A)+(B)+(C) trên 20b (`proposed_abc`) 138/175;
-  pipeline đầy đủ (20b) lượt 1: 149/175; bỏ (A) trên 20b (`proposed_no_a`) 148/175; pipeline đầy đủ (120b) đủ 3 lượt:
+  pipeline đầy đủ (20b) lượt 1–2: 149/175, 149/175; bỏ (A) trên 20b (`proposed_no_a`) 148/175; pipeline đầy đủ (120b) đủ 3 lượt:
   169/175, 169/175, 170/175. 13/12: lượt 1 đã đủ cả 10 cấu hình, `results/final/` sinh từ 14 lượt này.
   Nguồn gốc từng file ghi ở `results/audit/test2_provenance.json`.
 - Kiểm tra gợi ý (B): code (B) đã khóa bỏ qua lỗi Neo4j, nên `eval/audit/check_hints.py` tính lại gợi ý của mọi câu và
@@ -138,7 +138,7 @@ Cài lại cả `requirements.txt` sẽ đổi phiên bản `groq` (đang ghim 0
 | T35 tích hợp, cấu hình bậc thang | 19/11 | 🔄 | PR #16: ghép (C), thêm `proposed_a`, `proposed_no_a`; 4 cấu hình chạy thử trên dev đều chạy được. Còn: kết quả dev các cấu hình (mục trên) |
 | Review PR (A), (B), (C) | – | ❌ | chưa có review trên GitHub; kiểm code 19/11 tìm ra lỗi Country → Tag của (B) |
 | Báo Bảo khóa pipeline | 22/11 | ✅ | 12/12: Bằng tự tạo tag |
-| T64 chạy test2: `proposed` (20b), `proposed_no_a` | 26/11–6/12 | 🔄 | 12/12: chạy cả 25 lượt có gọi LLM của kế hoạch bằng `scripts/run_test2.py`; 13/12: xong 16/25 (xem "Cập nhật 12/12"), gồm cả 6 lượt trên 120b, lượt 1 của mọi cấu hình và lượt 2 của B1, B2, `proposed_a` (20b) |
+| T64 chạy test2: `proposed` (20b), `proposed_no_a` | 26/11–6/12 | 🔄 | 12/12: chạy cả 25 lượt có gọi LLM của kế hoạch bằng `scripts/run_test2.py`; 14/12: xong 19/25 (xem "Cập nhật 12/12"), gồm cả 6 lượt trên 120b, lượt 1 của mọi cấu hình, đủ 3 lượt của B1 và B2 (20b), lượt 2 của `proposed_a` và `proposed` (20b) |
 | Phần báo cáo (D) và tích hợp | 13/12 | 🔄 | 12/12: viết cùng cả báo cáo |
 | Demo Streamlit (kế hoạch 09/12, mục 8) | 15–18/12 | ✅ | PR #24; chạy thử 12/12: `results/audit/kiem_tra_demo.md`, script `scripts/check_demo.py` |
 | README "chạy lại" (kế hoạch 09/12, mục 9) | 22/12 | ✅ | 12/12: `README.md`, `requirements-lock.txt` |
