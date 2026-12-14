@@ -19,7 +19,7 @@ Từ 12/12, Bằng làm các việc còn lại theo kế hoạch cuối kỳ c�
 - Việc chạy test2 dùng `scripts/run_test2.py`. Script chạy cả 25 lượt của mục 5.1 và tự đổi key Groq khi một key hết
   hạn mức ngày.
 - Kết quả test2 đã có (file trong `results/runs/test2/`): B0 0/175; B1 (20b) đủ 3 lượt: 73/175, 67/175, 70/175; B2 (20b) đủ 3 lượt: 71/175, 62/175, 71/175; B3 (120b) đủ
-  3 lượt: 111/175, 112/175, 108/175; (A) trên 20b (`proposed_a`) đủ 3 lượt: 123/175, 125/175, 125/175; (A)+(B) trên 20b (`proposed_ab`) 131/175;
+  3 lượt: 111/175, 112/175, 108/175; (A) trên 20b (`proposed_a`) đủ 3 lượt: 123/175, 125/175, 125/175; (A)+(B) trên 20b (`proposed_ab`) 131/175, 135/175;
   (A)+(B)+(C) trên 20b (`proposed_abc`) 138/175;
   pipeline đầy đủ (20b) đủ 3 lượt: 149/175, 149/175, 147/175; bỏ (A) trên 20b (`proposed_no_a`) 148/175; pipeline đầy đủ (120b) đủ 3 lượt:
   169/175, 169/175, 170/175. 13/12: lượt 1 đã đủ cả 10 cấu hình, `results/final/` sinh từ 14 lượt này.
@@ -138,7 +138,7 @@ Cài lại cả `requirements.txt` sẽ đổi phiên bản `groq` (đang ghim 0
 | T35 tích hợp, cấu hình bậc thang | 19/11 | 🔄 | PR #16: ghép (C), thêm `proposed_a`, `proposed_no_a`; 4 cấu hình chạy thử trên dev đều chạy được. Còn: kết quả dev các cấu hình (mục trên) |
 | Review PR (A), (B), (C) | – | ❌ | chưa có review trên GitHub; kiểm code 19/11 tìm ra lỗi Country → Tag của (B) |
 | Báo Bảo khóa pipeline | 22/11 | ✅ | 12/12: Bằng tự tạo tag |
-| T64 chạy test2: `proposed` (20b), `proposed_no_a` | 26/11–6/12 | 🔄 | 12/12: chạy cả 25 lượt có gọi LLM của kế hoạch bằng `scripts/run_test2.py`; 14/12: xong 21/25 (xem "Cập nhật 12/12"), gồm cả 6 lượt trên 120b, lượt 1 của mọi cấu hình, đủ 3 lượt của B1, B2, `proposed_a`, `proposed` (20b); còn lượt 2–3 của `proposed_ab`, `proposed_abc` |
+| T64 chạy test2: `proposed` (20b), `proposed_no_a` | 26/11–6/12 | 🔄 | 12/12: chạy cả 25 lượt có gọi LLM của kế hoạch bằng `scripts/run_test2.py`; 14/12: xong 22/25 (xem "Cập nhật 12/12"), gồm cả 6 lượt trên 120b, lượt 1 của mọi cấu hình, đủ 3 lượt của B1, B2, `proposed_a`, `proposed` (20b); lượt 2 của `proposed_ab`; còn lượt 3 của `proposed_ab`, lượt 2–3 của `proposed_abc` |
 | Phần báo cáo (D) và tích hợp | 13/12 | 🔄 | 12/12: viết cùng cả báo cáo |
 | Demo Streamlit (kế hoạch 09/12, mục 8) | 15–18/12 | ✅ | PR #24; chạy thử 12/12: `results/audit/kiem_tra_demo.md`, script `scripts/check_demo.py` |
 | README "chạy lại" (kế hoạch 09/12, mục 9) | 22/12 | ✅ | 12/12: `README.md`, `requirements-lock.txt` |
