@@ -464,7 +464,8 @@ def e4_table(out_dir):
              "hướng: `be_mat` = logic đúng nhưng viết sai giá trị (dấu `_`, tách họ tên); `model_sai` = sai logic "
              "hoặc cú pháp truy vấn; `mo_ho` = câu hỏi có hơn một cách hiểu; `gold_sai` = Cypher gold sai; "
              "`cham_qua_chat` = đúng ý nhưng bị chấm sai vì cách trình bày. Câu có nhiều lỗi lấy một nhãn theo "
-             "thứ tự `gold_sai` > `mo_ho` > `cham_qua_chat` > `be_mat` > `model_sai`.", ""]
+             "thứ tự `gold_sai` > `mo_ho` > `cham_qua_chat` > `be_mat` > `model_sai`; khi các lượt sai theo kiểu "
+             "khác nhau, nhãn theo lỗi có ở đa số lượt (cột `ghi_chu` ghi rõ, ví dụ \"2/3 lượt\").", ""]
     if not labelled:
         return lines + ["Chưa gán nhãn.", ""]
     configs = [c for c in E4_CONFIGS if any(r["cau_hinh"] == c for r in rows)]

@@ -1,0 +1,774 @@
+﻿cau_hinh,id,type,subset,question,gold,cypher_luot_dau,nhan_tu_dong,nhan_tay,ghi_chu
+B1 zero-shot (20b),LK-11-01,lookup,,Which forums does Eun-Hye Lee moderate?,"MATCH (f:Forum)-[:HAS_MODERATOR]->(:Person {firstName: 'Eun-Hye', lastName: 'Lee'}) RETURN f.title","MATCH (p:Person {firstName:""Eun-Hye"", lastName:""Lee""})<-[:HAS_MODERATOR]-(f:Forum)
+RETURN f.title AS forumTitle",correct,cham_qua_chat,"lượt 2 trả nguyên node Forum (đúng forum), lượt 3 đảo chiều HAS_MODERATOR"
+B1 zero-shot (20b),AG-11-01,aggregation,,"How many forums are tagged with ""Odyssey Number Five""?",MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'Odyssey_Number_Five'}) RETURN count(DISTINCT f),"MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name: ""Odyssey Number Five""})
+RETURN count(DISTINCT f) AS forumCount",wrong_result,be_mat,tên tag thiếu dấu _
+B1 zero-shot (20b),PA-11-01,path,,"On the shortest chain of friendships linking Tom Mertens and Arnold Laur, who are the people in between?","MATCH (a:Person {firstName: 'Tom', lastName: 'Mertens'}), (b:Person {firstName: 'Arnold', lastName: 'Laur'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) UNWIND nodes(p)[1..-1] AS m RETURN m.firstName, m.lastName","MATCH p = shortestPath(
+  (p1:Person {firstName: 'Tom', lastName: 'Mertens'})
+  -[:KNOWS*]->(p2:Person {firstName: 'Arnold', lastName: 'Laur'})
+)
+RETURN [x IN nodes(p)[1..-1] | {firstName: x.firstName, lastName: x.lastName}] AS intermediates",empty_result,cham_qua_chat,trả danh sách người trong một dòng thay vì mỗi người một dòng (2/3 lượt); lượt 1 KNOWS có chiều
+B1 zero-shot (20b),TM-11-01,temporal,,How many posts (not counting comments) did Jharana Bajracharya Rashid Shrestha like in 2010?,"MATCH (:Person {firstName: 'Jharana Bajracharya Rashid', lastName: 'Shrestha'})-[l:LIKES]->(m:Post) WHERE l.creationDate.year = 2010 RETURN count(DISTINCT m)","MATCH (p:Person)-[l:LIKES]->(post:Post:Message)
+WHERE p.firstName = 'Jharana' AND p.lastName = 'Bajracharya Rashid Shrestha'
+  AND l.creationDate.year = 2010
+RETURN count(DISTINCT post) AS likedPosts2010",wrong_result,be_mat,tách sai họ tên nhiều chữ
+B1 zero-shot (20b),LK-11-02,lookup,,What are the titles of the forums moderated by Abdoulaye Khouma Dia?,"MATCH (f:Forum)-[:HAS_MODERATOR]->(:Person {firstName: 'Abdoulaye Khouma', lastName: 'Dia'}) RETURN f.title","MATCH (p:Person {firstName:'Abdoulaye', lastName:'Khouma Dia'})-[:HAS_MODERATOR]->(f:Forum)
+RETURN f.title",empty_result,be_mat,tách sai họ tên nhiều chữ; kèm đảo chiều HAS_MODERATOR (2/3 lượt)
+B1 zero-shot (20b),AG-11-02,aggregation,,"What is the number of forums that carry the tag ""Alicia Keys""?",MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'Alicia_Keys'}) RETURN count(DISTINCT f),"MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name: ""Alicia Keys""})
+RETURN count(f) AS forumCount",wrong_result,be_mat,tên tag thiếu dấu _
+B1 zero-shot (20b),MH-11-02,multi_hop,,Which countries are home to the universities where friends of Juan Cejas studied?,"MATCH (:Person {firstName: 'Juan', lastName: 'Cejas'})-[:KNOWS]-(:Person)-[:STUDY_AT]->(:University)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k:Country) RETURN DISTINCT k.name","MATCH (juan:Person {firstName:""Juan"", lastName:""Cejas""})-[:KNOWS]->(friend:Person)-[:STUDY_AT]->(uni:Organisation:University)-[:IS_LOCATED_IN]->(city:Place:City)-[:IS_PART_OF]->(country:Place:Country)
+RETURN DISTINCT country.name AS country",wrong_result,model_sai,KNOWS có chiều nên thiếu bạn
+B1 zero-shot (20b),PA-11-02,path,,Which people lie between Heinrich Herrmann and Abdul Rahman Anwar on the shortest friendship path connecting them?,"MATCH (a:Person {firstName: 'Heinrich', lastName: 'Herrmann'}), (b:Person {firstName: 'Abdul Rahman', lastName: 'Anwar'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) UNWIND nodes(p)[1..-1] AS m RETURN m.firstName, m.lastName","MATCH (p1:Person {firstName:""Heinrich"", lastName:""Herrmann""}), (p2:Person {firstName:""Abdul"", lastName:""Anwar""})
+MATCH p = shortestPath((p1)-[:KNOWS*]->(p2))
+WITH nodes(p) AS n
+UNWIND range(1, size(n)-2) AS i
+RETURN n[i] AS person",empty_result,be_mat,thiếu tên đệm trong firstName; kèm KNOWS có chiều
+B1 zero-shot (20b),AG-11-03,aggregation,,"How many forums are tagged with ""Fear of a Black Planet""?",MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'Fear_of_a_Black_Planet'}) RETURN count(DISTINCT f),"MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name: ""Fear of a Black Planet""})
+RETURN count(f) AS forumCount",wrong_result,be_mat,tên tag thiếu dấu _
+B1 zero-shot (20b),PA-11-03,path,,"On the shortest chain of friendships linking Joseph Anderson and Ruby Thapa, who are the people in between?","MATCH (a:Person {firstName: 'Joseph', lastName: 'Anderson'}), (b:Person {firstName: 'Ruby', lastName: 'Thapa'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) UNWIND nodes(p)[1..-1] AS m RETURN m.firstName, m.lastName","MATCH (start:Person {firstName:""Joseph"", lastName:""Anderson""}), (end:Person {firstName:""Ruby"", lastName:""Thapa""})
+MATCH p = shortestPath((start)-[:KNOWS*]->(end))
+RETURN [node IN nodes(p) WHERE node <> start AND node <> end | node.firstName + "" "" + node.lastName] AS intermediates",empty_result,model_sai,KNOWS có chiều trong shortestPath
+B1 zero-shot (20b),LK-11-04,lookup,,Which forums does Guy Akongo moderate?,"MATCH (f:Forum)-[:HAS_MODERATOR]->(:Person {firstName: 'Guy', lastName: 'Akongo'}) RETURN f.title","MATCH (p:Person {firstName:""Guy"", lastName:""Akongo""})-[:HAS_MODERATOR]->(f:Forum)
+RETURN f",empty_result,model_sai,đảo chiều HAS_MODERATOR
+B1 zero-shot (20b),AG-11-04,aggregation,,"What is the number of forums that carry the tag ""Roman Polanski""?",MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'Roman_Polanski'}) RETURN count(DISTINCT f),"MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name: ""Roman Polanski""})
+RETURN count(f) AS forumCount",wrong_result,be_mat,tên tag thiếu dấu _
+B1 zero-shot (20b),MH-11-04,multi_hop,,Which countries are home to the universities where friends of Louisa Adhia studied?,"MATCH (:Person {firstName: 'Louisa', lastName: 'Adhia'})-[:KNOWS]-(:Person)-[:STUDY_AT]->(:University)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k:Country) RETURN DISTINCT k.name","MATCH (p:Person {firstName:""Louisa"", lastName:""Adhia""})-[:KNOWS]->(friend:Person)-[:STUDY_AT]->(uni:Organisation:University)-[:IS_LOCATED_IN]->(city:Place:City)-[:IS_PART_OF]->(country:Place:Country)
+RETURN DISTINCT country.name AS country",empty_result,model_sai,KNOWS có chiều nên thiếu bạn
+B1 zero-shot (20b),PA-11-04,path,,Which people lie between George Ibrahim and Chutima At-Savanon on the shortest friendship path connecting them?,"MATCH (a:Person {firstName: 'George', lastName: 'Ibrahim'}), (b:Person {firstName: 'Chutima', lastName: 'At-Savanon'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) UNWIND nodes(p)[1..-1] AS m RETURN m.firstName, m.lastName","MATCH (p1:Person {firstName:""George"", lastName:""Ibrahim""}), (p2:Person {firstName:""Chutima"", lastName:""At-Savanon""})
+MATCH path = shortestPath((p1)-[:KNOWS*]->(p2))
+WITH nodes(path) AS n
+WHERE size(n) > 2
+UNWIND range(1, size(n)-2) AS i
+RETURN n[i] AS person",empty_result,model_sai,KNOWS có chiều trong shortestPath
+B1 zero-shot (20b),LK-11-05,lookup,,What are the titles of the forums moderated by Angelica Wong?,"MATCH (f:Forum)-[:HAS_MODERATOR]->(:Person {firstName: 'Angelica', lastName: 'Wong'}) RETURN f.title","MATCH (p:Person {firstName:""Angelica"", lastName:""Wong""})-[:HAS_MODERATOR]->(f:Forum)
+RETURN f.title",empty_result,model_sai,đảo chiều HAS_MODERATOR
+B1 zero-shot (20b),AG-11-05,aggregation,,"How many forums are tagged with ""Ingrid Bergman""?",MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'Ingrid_Bergman'}) RETURN count(DISTINCT f),"MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name:""Ingrid Bergman""})
+RETURN count(f) AS forumCount",wrong_result,be_mat,tên tag thiếu dấu _
+B1 zero-shot (20b),MH-11-05,multi_hop,,In which countries are the universities attended by Anatoly Shevchenko's friends located?,"MATCH (:Person {firstName: 'Anatoly', lastName: 'Shevchenko'})-[:KNOWS]-(:Person)-[:STUDY_AT]->(:University)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k:Country) RETURN DISTINCT k.name","MATCH (a:Person {firstName:""Anatoly"", lastName:""Shevchenko""})-[:KNOWS]->(friend:Person)-[:STUDY_AT]->(uni:Organisation:University)-[:IS_LOCATED_IN]->(city:Place:City)-[:IS_PART_OF]->(country:Place:Country)
+RETURN DISTINCT country.name AS country, country.id AS countryId",empty_result,model_sai,KNOWS có chiều nên thiếu bạn
+B1 zero-shot (20b),PA-11-05,path,,"On the shortest chain of friendships linking Marko Brajkovič and Kiyoshi Nakamura, who are the people in between?","MATCH (a:Person {firstName: 'Marko', lastName: 'Brajkovič'}), (b:Person {firstName: 'Kiyoshi', lastName: 'Nakamura'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) UNWIND nodes(p)[1..-1] AS m RETURN m.firstName, m.lastName","MATCH p = shortestPath(
+  (p1:Person {firstName: ""Marko"", lastName: ""Brajkovič""})-[:KNOWS*]->(p2:Person {firstName: ""Kiyoshi"", lastName: ""Nakamura""})
+)
+WITH nodes(p) AS ns, p1, p2
+UNWIND ns AS n
+WHERE n <> p1 AND n <> p2
+RETURN n",execution_error,model_sai,lỗi cú pháp: WHERE sau UNWIND; KNOWS có chiều
+B1 zero-shot (20b),LK-11-06,lookup,,Which forums have Abdul Wahid Jahani as their moderator?,"MATCH (f:Forum)-[:HAS_MODERATOR]->(:Person {firstName: 'Abdul Wahid', lastName: 'Jahani'}) RETURN f.title","MATCH (p:Person {firstName:'Abdul Wahid', lastName:'Jahani'})<-[:HAS_MODERATOR]-(f:Forum)
+RETURN f",wrong_result,cham_qua_chat,trả nguyên node Forum thay vì title; đúng forum (2/3 lượt)
+B1 zero-shot (20b),AG-11-06,aggregation,,"What is the number of forums that carry the tag ""The Age of the Understatement""?",MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'The_Age_of_the_Understatement'}) RETURN count(DISTINCT f),"MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name: ""The Age of the Understatement""})
+RETURN count(f) AS forumCount",wrong_result,be_mat,tên tag thiếu dấu _
+B1 zero-shot (20b),MH-11-06,multi_hop,,Which countries are home to the universities where friends of Andres Araujo Castro studied?,"MATCH (:Person {firstName: 'Andres', lastName: 'Araujo Castro'})-[:KNOWS]-(:Person)-[:STUDY_AT]->(:University)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(k:Country) RETURN DISTINCT k.name","MATCH (andres:Person {firstName:""Andres"", lastName:""Araujo Castro""})-[:KNOWS]->(friend:Person)-[:STUDY_AT]->(uni:Organisation:University)-[:IS_LOCATED_IN]->(city:Place:City)-[:IS_PART_OF]->(country:Place:Country)
+RETURN DISTINCT country.name AS country",empty_result,model_sai,KNOWS có chiều nên thiếu bạn
+B1 zero-shot (20b),PA-11-06,path,,Which people lie between Kamel Belaid and Elijah Otieno Ouma on the shortest friendship path connecting them?,"MATCH (a:Person {firstName: 'Kamel', lastName: 'Belaid'}), (b:Person {firstName: 'Elijah Otieno', lastName: 'Ouma'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) UNWIND nodes(p)[1..-1] AS m RETURN m.firstName, m.lastName","MATCH (p1:Person {firstName:""Kamel"", lastName:""Belaid""}), (p2:Person {firstName:""Elijah"", lastName:""Otieno Ouma""})
+MATCH path = shortestPath((p1)-[:KNOWS*]->(p2))
+UNWIND nodes(path) AS n
+WHERE n <> p1 AND n <> p2
+RETURN n",execution_error,be_mat,tách sai họ tên nhiều chữ; kèm lỗi cú pháp
+B1 zero-shot (20b),LK-12-01,lookup,,"Who are the members of the forum ""Album 6 of Yuki Yamada""?","MATCH (:Forum {title: 'Album 6 of Yuki Yamada'})-[:HAS_MEMBER]->(p:Person) RETURN p.firstName, p.lastName","MATCH (f:Forum {title: ""Album 6 of Yuki Yamada""})-[:HAS_MEMBER]->(p:Person)
+RETURN p",wrong_result,cham_qua_chat,trả nguyên node Person thay vì họ tên; đúng người
+B1 zero-shot (20b),MH-12-01,multi_hop,,Which friends of Joseph Bose work for a company based in Japan?,"MATCH (:Person {firstName: 'Joseph', lastName: 'Bose'})-[:KNOWS]-(f:Person)-[:WORK_AT]->(:Company)-[:IS_LOCATED_IN]->(:Country {name: 'Japan'}) RETURN DISTINCT f.firstName, f.lastName","MATCH (j:Person {firstName:""Joseph"", lastName:""Bose""})-[:KNOWS]->(f:Person)-[:WORK_AT]->(c:Company)-[:IS_LOCATED_IN]->(country:Country {name:""Japan""})
+RETURN f.firstName AS firstName, f.lastName AS lastName",wrong_result,model_sai,KNOWS có chiều nên thiếu bạn; thiếu DISTINCT
+B1 zero-shot (20b),PA-12-01,path,,"How many people are exactly three friendship links away from Ernst Lederer, meaning their shortest friendship path to Ernst Lederer has exactly 3 links?","MATCH (p:Person {firstName: 'Ernst', lastName: 'Lederer'}) OPTIONAL MATCH (p)-[:KNOWS*1..2]-(x:Person) WITH p, collect(DISTINCT x) + [p] AS near MATCH (p)-[:KNOWS*3]-(f:Person) WHERE NOT f IN near RETURN count(DISTINCT f)","MATCH (p:Person {firstName:""Ernst"", lastName:""Lederer""})-[:KNOWS*3]->(q:Person)
+WHERE NOT EXISTS((p)-[:KNOWS*1..2]->(q))
+RETURN count(DISTINCT q) AS numPeople",wrong_result,model_sai,"lượt 1 KNOWS có chiều, lượt 3 lỗi cú pháp size() trên path"
+B1 zero-shot (20b),TM-12-01,temporal,,Which forums did Tom Cauvin join in January 2012?,"MATCH (f:Forum)-[m:HAS_MEMBER]->(:Person {firstName: 'Tom', lastName: 'Cauvin'}) WHERE m.joinDate.year = 2012 AND m.joinDate.month = 1 RETURN f.title","MATCH (f:Forum)-[h:HAS_MEMBER]->(p:Person)
+WHERE p.firstName = 'Tom' AND p.lastName = 'Cauvin'
+  AND h.joinDate >= datetime('2012-01-01T00:00:00')
+  AND h.joinDate <= datetime('2012-01-31T23:59:59')
+RETURN f",wrong_result,model_sai,đảo chiều HAS_MEMBER (2/3 lượt); lượt 1 trả nguyên node Forum
+B1 zero-shot (20b),LK-12-02,lookup,,"Which people belong to the forum ""Album 4 of Baby Yang""?","MATCH (:Forum {title: 'Album 4 of Baby Yang'})-[:HAS_MEMBER]->(p:Person) RETURN p.firstName, p.lastName","MATCH (f:Forum {title: ""Album 4 of Baby Yang""})-[:HAS_MEMBER]->(p:Person)
+RETURN p",wrong_result,cham_qua_chat,trả nguyên node Person thay vì họ tên; đúng người
+B1 zero-shot (20b),AG-12-02,aggregation,,"Which tag of the ""Writer"" category appears on the most posts, comments excluded?","MATCH (:TagClass {name: 'Writer'})<-[:HAS_TYPE]-(t:Tag)<-[:HAS_TAG]-(p:Post) RETURN t.name, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1","MATCH (t:Tag)-[:HAS_TYPE]->(tc:TagClass {name:'Writer'})<-[:HAS_TAG]-(p:Post:Message)
+RETURN t.name AS tagName, count(DISTINCT p) AS postCount
+ORDER BY postCount DESC
+LIMIT 1",empty_result,model_sai,nối HAS_TAG vào TagClass thay vì Tag (2/3 lượt)
+B1 zero-shot (20b),PA-12-02,path,,"Counting only people whose shortest friendship path to Eddie Aquino is exactly 3 links long, how many such people are there?","MATCH (p:Person {firstName: 'Eddie', lastName: 'Aquino'}) OPTIONAL MATCH (p)-[:KNOWS*1..2]-(x:Person) WITH p, collect(DISTINCT x) + [p] AS near MATCH (p)-[:KNOWS*3]-(f:Person) WHERE NOT f IN near RETURN count(DISTINCT f)","MATCH (e:Person {firstName:'Eddie', lastName:'Aquino'})
+MATCH p=shortestPath((p:Person)-[:KNOWS*1..3]-(e))
+WHERE length(p)=3
+RETURN count(DISTINCT p) AS numPeople",execution_error,model_sai,lọc length(p) = 3 ngay trong shortestPath nên không còn là khoảng cách ngắn nhất (2/3 lượt); lượt 1 lỗi cú pháp
+B1 zero-shot (20b),TM-12-02,temporal,,"In March 2012, which forums did Abay Ibrahim Kanapyanov become a member of?","MATCH (f:Forum)-[m:HAS_MEMBER]->(:Person {firstName: 'Abay Ibrahim', lastName: 'Kanapyanov'}) WHERE m.joinDate.year = 2012 AND m.joinDate.month = 3 RETURN f.title","MATCH (p:Person)-[r:HAS_MEMBER]->(f:Forum)
+WHERE p.firstName = ""Abay""
+  AND p.lastName = ""Ibrahim Kanapyanov""
+  AND r.joinDate >= datetime(""2012-03-01T00:00:00"")
+  AND r.joinDate < datetime(""2012-04-01T00:00:00"")
+RETURN f",empty_result,be_mat,tách sai họ tên nhiều chữ; kèm đảo chiều HAS_MEMBER
+B1 zero-shot (20b),LK-12-03,lookup,,"Who has joined the forum ""Album 6 of Lev Kuzmina""?","MATCH (:Forum {title: 'Album 6 of Lev Kuzmina'})-[:HAS_MEMBER]->(p:Person) RETURN p.firstName, p.lastName","MATCH (f:Forum {title: ""Album 6 of Lev Kuzmina""})<-[:HAS_MEMBER]-(p:Person)
+RETURN p",empty_result,model_sai,đảo chiều HAS_MEMBER
+B1 zero-shot (20b),MH-12-03,multi_hop,,Which friends of Deepa Irani work for a company based in Yemen?,"MATCH (:Person {firstName: 'Deepa', lastName: 'Irani'})-[:KNOWS]-(f:Person)-[:WORK_AT]->(:Company)-[:IS_LOCATED_IN]->(:Country {name: 'Yemen'}) RETURN DISTINCT f.firstName, f.lastName","MATCH (d:Person {firstName:'Deepa', lastName:'Irani'})-[:KNOWS]->(f:Person)-[:WORK_AT]->(c:Company)-[:IS_LOCATED_IN]->(co:Country {name:'Yemen'})
+RETURN f.firstName AS firstName, f.lastName AS lastName",empty_result,model_sai,KNOWS có chiều
+B1 zero-shot (20b),PA-12-03,path,,"How many people are exactly three friendship links away from Lena Nilsson, meaning their shortest friendship path to Lena Nilsson has exactly 3 links?","MATCH (p:Person {firstName: 'Lena', lastName: 'Nilsson'}) OPTIONAL MATCH (p)-[:KNOWS*1..2]-(x:Person) WITH p, collect(DISTINCT x) + [p] AS near MATCH (p)-[:KNOWS*3]-(f:Person) WHERE NOT f IN near RETURN count(DISTINCT f)","MATCH (l:Person {firstName:""Lena"", lastName:""Nilsson""})
+MATCH (p:Person)
+WHERE l <> p AND size(shortestPath((l)-[:KNOWS*1..3]->(p))) = 3
+RETURN count(DISTINCT p) AS count",execution_error,model_sai,lỗi cú pháp: size() trên path (2/3 lượt)
+B1 zero-shot (20b),TM-12-03,temporal,,Which forums did Marcel Haddou join in August 2011?,"MATCH (f:Forum)-[m:HAS_MEMBER]->(:Person {firstName: 'Marcel', lastName: 'Haddou'}) WHERE m.joinDate.year = 2011 AND m.joinDate.month = 8 RETURN f.title","MATCH (p:Person {firstName:'Marcel', lastName:'Haddou'})-[r:HAS_MEMBER]->(f:Forum)
+WHERE r.joinDate.year = 2011 AND r.joinDate.month = 8
+RETURN f",empty_result,model_sai,đảo chiều HAS_MEMBER
+B1 zero-shot (20b),LK-12-04,lookup,,"Who are the members of the forum ""Album 4 of Mee Vongvichit""?","MATCH (:Forum {title: 'Album 4 of Mee Vongvichit'})-[:HAS_MEMBER]->(p:Person) RETURN p.firstName, p.lastName","MATCH (f:Forum {title: ""Album 4 of Mee Vongvichit""})-[:HAS_MEMBER]->(p:Person)
+RETURN p",wrong_result,cham_qua_chat,trả nguyên node Person thay vì họ tên; đúng người
+B1 zero-shot (20b),MH-12-04,multi_hop,,Who among Alvaro Araujo Castro's friends works at a company located in Papua New Guinea?,"MATCH (:Person {firstName: 'Alvaro', lastName: 'Araujo Castro'})-[:KNOWS]-(f:Person)-[:WORK_AT]->(:Company)-[:IS_LOCATED_IN]->(:Country {name: 'Papua_New_Guinea'}) RETURN DISTINCT f.firstName, f.lastName","MATCH (a:Person {firstName:'Alvaro', lastName:'Araujo Castro'})-[:KNOWS]->(f:Person)-[:WORK_AT]->(c:Company)-[:IS_LOCATED_IN]->(country:Country {name:'Papua New Guinea'})
+RETURN f.firstName, f.lastName, c.name",empty_result,be_mat,tên quốc gia thiếu dấu _; kèm KNOWS có chiều
+B1 zero-shot (20b),TM-12-04,temporal,,"In April 2011, which forums did Peter Taylor become a member of?","MATCH (f:Forum)-[m:HAS_MEMBER]->(:Person {firstName: 'Peter', lastName: 'Taylor'}) WHERE m.joinDate.year = 2011 AND m.joinDate.month = 4 RETURN f.title","MATCH (p:Person {firstName:'Peter', lastName:'Taylor'})<-[:HAS_MEMBER r]-(f:Forum)
+WHERE r.joinDate >= datetime('2011-04-01T00:00:00') AND r.joinDate < datetime('2011-05-01T00:00:00')
+RETURN f.title, f.id",execution_error,model_sai,lỗi cú pháp: tên biến đặt sau kiểu quan hệ
+B1 zero-shot (20b),LK-12-05,lookup,,"Which people belong to the forum ""Album 5 of Zhong Yang""?","MATCH (:Forum {title: 'Album 5 of Zhong Yang'})-[:HAS_MEMBER]->(p:Person) RETURN p.firstName, p.lastName","MATCH (f:Forum {title: ""Album 5 of Zhong Yang""})<-[:HAS_MEMBER]-(p:Person)
+RETURN p",empty_result,model_sai,đảo chiều HAS_MEMBER
+B1 zero-shot (20b),MH-12-05,multi_hop,,Which friends of André Abdelli work for a company based in Wales?,"MATCH (:Person {firstName: 'André', lastName: 'Abdelli'})-[:KNOWS]-(f:Person)-[:WORK_AT]->(:Company)-[:IS_LOCATED_IN]->(:Country {name: 'Wales'}) RETURN DISTINCT f.firstName, f.lastName","MATCH (andre:Person {firstName:""André"", lastName:""Abdelli""})-[:KNOWS]->(friend:Person)-[:WORK_AT]->(company:Company)-[:IS_LOCATED_IN]->(country:Country {name:""Wales""})
+RETURN friend.firstName, friend.lastName",empty_result,model_sai,KNOWS có chiều
+B1 zero-shot (20b),PA-12-05,path,,"How many people are exactly three friendship links away from Peter Cooper, meaning their shortest friendship path to Peter Cooper has exactly 3 links?","MATCH (p:Person {firstName: 'Peter', lastName: 'Cooper'}) OPTIONAL MATCH (p)-[:KNOWS*1..2]-(x:Person) WITH p, collect(DISTINCT x) + [p] AS near MATCH (p)-[:KNOWS*3]-(f:Person) WHERE NOT f IN near RETURN count(DISTINCT f)","MATCH (p:Person {firstName:'Peter', lastName:'Cooper'})
+MATCH (other:Person)
+WHERE p <> other AND
+      length(shortestPath((p)-[:KNOWS*]->(other))) = 3
+RETURN count(DISTINCT other) AS numPeople",wrong_result,model_sai,KNOWS có chiều trong shortestPath
+B1 zero-shot (20b),TM-12-05,temporal,,Which forums did James Williams join in March 2012?,"MATCH (f:Forum)-[m:HAS_MEMBER]->(:Person {firstName: 'James', lastName: 'Williams'}) WHERE m.joinDate.year = 2012 AND m.joinDate.month = 3 RETURN f.title","MATCH (p:Person {firstName:'James', lastName:'Williams'})-[r:HAS_MEMBER]->(f:Forum)
+WHERE r.joinDate >= datetime('2012-03-01T00:00:00') AND r.joinDate < datetime('2012-04-01T00:00:00')
+RETURN f.title",empty_result,model_sai,đảo chiều HAS_MEMBER
+B1 zero-shot (20b),LK-12-06,lookup,,"Who has joined the forum ""Album 24 of Roger Jones""?","MATCH (:Forum {title: 'Album 24 of Roger Jones'})-[:HAS_MEMBER]->(p:Person) RETURN p.firstName, p.lastName","MATCH (f:Forum {title: ""Album 24 of Roger Jones""})<-[:HAS_MEMBER]-(p:Person)
+RETURN p",empty_result,model_sai,đảo chiều HAS_MEMBER
+B1 zero-shot (20b),PA-12-06,path,,"Counting only people whose shortest friendship path to Charlie Huang is exactly 3 links long, how many such people are there?","MATCH (p:Person {firstName: 'Charlie', lastName: 'Huang'}) OPTIONAL MATCH (p)-[:KNOWS*1..2]-(x:Person) WITH p, collect(DISTINCT x) + [p] AS near MATCH (p)-[:KNOWS*3]-(f:Person) WHERE NOT f IN near RETURN count(DISTINCT f)","MATCH p = allShortestPaths((person:Person)-[:KNOWS*1..3]-(charlie:Person {firstName:""Charlie"", lastName:""Huang""}))
+WHERE length(p)=3 AND person <> charlie
+RETURN count(DISTINCT person) AS count",wrong_result,model_sai,lọc length(p) = 3 trong allShortestPaths nên không còn là khoảng cách ngắn nhất
+B1 zero-shot (20b),TM-12-06,temporal,,"In July 2010, which forums did Kamal Aziz become a member of?","MATCH (f:Forum)-[m:HAS_MEMBER]->(:Person {firstName: 'Kamal', lastName: 'Aziz'}) WHERE m.joinDate.year = 2010 AND m.joinDate.month = 7 RETURN f.title","MATCH (p:Person {firstName:""Kamal"", lastName:""Aziz""})-[r:HAS_MEMBER]->(f:Forum)
+WHERE r.joinDate >= dateTime('2010-07-01T00:00:00')
+  AND r.joinDate <  dateTime('2010-08-01T00:00:00')
+RETURN f.title AS forumTitle",empty_result,model_sai,đảo chiều HAS_MEMBER
+B1 zero-shot (20b),LK-13-01,lookup,,In which year did Emilio Fernandez start working at Aero Caribbean?,"MATCH (:Person {firstName: 'Emilio', lastName: 'Fernandez'})-[w:WORK_AT]->(:Company {name: 'Aero_Caribbean'}) RETURN w.workFrom","MATCH (p:Person {firstName:""Emilio"", lastName:""Fernandez""})-[:WORK_AT]->(c:Company {name:""Aero Caribbean""})
+RETURN year(c.workFrom) AS startYear",execution_error,be_mat,tên công ty thiếu dấu _; kèm hàm year() không có trong Cypher
+B1 zero-shot (20b),AG-13-01,aggregation,,How many likes in total have the posts written by Mee Vongvichit received (not counting likes on comments)?,"MATCH (:Person {firstName: 'Mee', lastName: 'Vongvichit'})<-[:HAS_CREATOR]-(m:Post)<-[l:LIKES]-(:Person) RETURN count(l)","MATCH (p:Person {firstName:""Mee"", lastName:""Vongvichit""})<-[:HAS_CREATOR]-(post:Post)<-[:LIKES]-(liker:Person)
+RETURN count(liker) AS totalLikes",correct,model_sai,đảo chiều HAS_CREATOR (2/3 lượt)
+B1 zero-shot (20b),MH-13-01,multi_hop,,Who wrote the posts that Jacques Van Mau Ha has replied to directly with a comment?,"MATCH (:Person {firstName: 'Jacques Van Mau', lastName: 'Ha'})<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(a:Person) RETURN DISTINCT a.firstName, a.lastName","MATCH (c:Comment)-[:HAS_CREATOR]->(jacques:Person {firstName:""Jacques"", lastName:""Van Mau Ha""})
+  -[:REPLY_OF]->(post:Post)-[:HAS_CREATOR]->(author:Person)
+RETURN DISTINCT author",empty_result,be_mat,tách sai họ tên nhiều chữ; lượt 1 còn nối REPLY_OF vào người thay vì comment
+B1 zero-shot (20b),PA-13-01,path,,"What is the length, in friendship links, of the shortest friendship path from Babar Malik to anyone else who studied at National University of Rosario?","MATCH (a:Person {firstName: 'Babar', lastName: 'Malik'}), (b:Person)-[:STUDY_AT]->(:University {name: 'National_University_of_Rosario'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d","MATCH (b:Person {firstName:""Babar"", lastName:""Malik""})-[:KNOWS*]->(p:Person)
+WHERE (p)-[:STUDY_AT]->(:Organisation:University {name:""National University of Rosario""}) AND p <> b
+RETURN min(length((b)-[:KNOWS*]->(p))) AS shortestFriendshipLength",execution_error,be_mat,tên trường thiếu dấu _; kèm lỗi cú pháp
+B1 zero-shot (20b),TM-13-01,temporal,,In which year did Yitzhak Peretz write the most posts (not counting comments)?,"MATCH (:Person {firstName: 'Yitzhak', lastName: 'Peretz'})<-[:HAS_CREATOR]-(p:Post) RETURN p.creationDate.year AS year, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1","MATCH (post:Message:Post)-[:HAS_CREATOR]->(p:Person {firstName: ""Yitzhak"", lastName: ""Peretz""})
+WITH year(post.creationDate) AS yr, count(*) AS cnt
+RETURN yr AS year
+ORDER BY cnt DESC
+LIMIT 1",execution_error,model_sai,dùng hàm year() không có trong Cypher
+B1 zero-shot (20b),LK-13-02,lookup,,Since what year has Linas Mamontovas been employed by Aviavilsa?,"MATCH (:Person {firstName: 'Linas', lastName: 'Mamontovas'})-[w:WORK_AT]->(:Company {name: 'Aviavilsa'}) RETURN w.workFrom","MATCH (p:Person {firstName:""Linas"", lastName:""Mamontovas""})-[w:WORK_AT]->(c:Company {name:""Aviavilsa""})
+RETURN year(w.workFrom) AS year",execution_error,model_sai,dùng hàm year() không có trong Cypher (workFrom đã là số năm)
+B1 zero-shot (20b),MH-13-02,multi_hop,,Whose posts has Albaye Papa Diouf commented on directly?,"MATCH (:Person {firstName: 'Albaye Papa', lastName: 'Diouf'})<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(a:Person) RETURN DISTINCT a.firstName, a.lastName","MATCH (c:Comment:Message)-[:HAS_CREATOR]->(albaye:Person {firstName:""Albaye"", lastName:""Papa Diouf""})
+MATCH (c)-[:REPLY_OF]->(post:Post:Message)-[:HAS_CREATOR]->(creator:Person)
+RETURN DISTINCT creator.firstName AS firstName, creator.lastName AS lastName",empty_result,be_mat,tách sai họ tên nhiều chữ; 1 lượt không sinh được Cypher
+B1 zero-shot (20b),PA-13-02,path,,How many friendship links separate Abdoulaye Khouma Faye from the closest other person who attended University of Stuttgart?,"MATCH (a:Person {firstName: 'Abdoulaye Khouma', lastName: 'Faye'}), (b:Person)-[:STUDY_AT]->(:University {name: 'University_of_Stuttgart'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d","MATCH (a:Person {firstName:""Abdoulaye"", lastName:""Khouma Faye""})
+MATCH (p:Person)-[:STUDY_AT]->(u:Organisation:University {name:""University of Stuttgart""})
+WHERE a <> p
+WITH a, p, shortestPath((a)-[:KNOWS*]->(p)) AS sp
+RETURN length(sp) AS minFriendshipLinks",empty_result,be_mat,tách sai họ tên nhiều chữ; tên trường cũng thiếu dấu _
+B1 zero-shot (20b),TM-13-02,temporal,,"Which year saw Choi Choi publish the largest number of posts, comments excluded?","MATCH (:Person {firstName: 'Choi', lastName: 'Choi'})<-[:HAS_CREATOR]-(p:Post) RETURN p.creationDate.year AS year, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1","MATCH (post:Message:Post)-[:HAS_CREATOR]->(p:Person)
+WHERE p.firstName = ""Choi"" AND p.lastName = ""Choi""
+WITH year(post.creationDate) AS yr, count(*) AS cnt
+RETURN yr AS year, cnt
+ORDER BY cnt DESC
+LIMIT 1",execution_error,model_sai,dùng hàm year() không có trong Cypher
+B1 zero-shot (20b),LK-13-03,lookup,,In which year did Andrew Chung start working at Coastal Aviation?,"MATCH (:Person {firstName: 'Andrew', lastName: 'Chung'})-[w:WORK_AT]->(:Company {name: 'Coastal_Aviation'}) RETURN w.workFrom","MATCH (p:Person {firstName:""Andrew"", lastName:""Chung""})-[w:WORK_AT]->(c:Company {name:""Coastal Aviation""})
+RETURN year(w.workFrom) AS startYear",execution_error,be_mat,tên công ty thiếu dấu _; kèm hàm year() không có trong Cypher
+B1 zero-shot (20b),MH-13-03,multi_hop,,Who wrote the posts that Luigi Donati has replied to directly with a comment?,"MATCH (:Person {firstName: 'Luigi', lastName: 'Donati'})<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(a:Person) RETURN DISTINCT a.firstName, a.lastName","MATCH (luigi:Person {firstName:""Luigi"", lastName:""Donati""})<-[:HAS_CREATOR]-(c:Comment)-[:REPLY_OF]->(p:Post)-[:HAS_CREATOR]->(author:Person)
+RETURN DISTINCT author.firstName AS firstName, author.lastName AS lastName",correct,cham_qua_chat,trả nguyên node Person thay vì họ tên; đúng người (2/3 lượt)
+B1 zero-shot (20b),PA-13-03,path,,"What is the length, in friendship links, of the shortest friendship path from Leonid Makarova to anyone else who studied at AFDA, The South African School of Motion Picture Medium and Live Performance?","MATCH (a:Person {firstName: 'Leonid', lastName: 'Makarova'}), (b:Person)-[:STUDY_AT]->(:University {name: 'AFDA,_The_South_African_School_of_Motion_Picture_Medium_and_Live_Performance'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d","MATCH (p1:Person {firstName:""Leonid"", lastName:""Makarova""}), 
+      (u:Organisation:University {name:""AFDA, The South African School of Motion Picture Medium and Live Performance""}), 
+      (p2:Person)-[:STUDY_AT]->(u)
+WHERE p1 <> p2
+MATCH path = shortestPath((p1)-[:KNOWS*]->(p2))
+RETURN min(length(path)) AS shortestFriendshipLength",wrong_result,be_mat,tên trường thiếu dấu _
+B1 zero-shot (20b),TM-13-03,temporal,,In which year did Jan Cauvin write the most posts (not counting comments)?,"MATCH (:Person {firstName: 'Jan', lastName: 'Cauvin'})<-[:HAS_CREATOR]-(p:Post) RETURN p.creationDate.year AS year, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1","MATCH (p:Person {firstName:""Jan"", lastName:""Cauvin""})<-[:HAS_CREATOR]-(post:Message:Post)
+WITH year(post.creationDate) AS yr, count(*) AS cnt
+RETURN yr AS year
+ORDER BY cnt DESC
+LIMIT 1",execution_error,model_sai,dùng hàm year() không có trong Cypher
+B1 zero-shot (20b),LK-13-04,lookup,,Since what year has Luigi Colombo been employed by Air One?,"MATCH (:Person {firstName: 'Luigi', lastName: 'Colombo'})-[w:WORK_AT]->(:Company {name: 'Air_One'}) RETURN w.workFrom","MATCH (p:Person {firstName:""Luigi"", lastName:""Colombo""})-[r:WORK_AT]->(c:Company {name:""Air One""})
+RETURN year(r.workFrom) AS yearEmployed",execution_error,be_mat,tên công ty thiếu dấu _; kèm hàm year() không có trong Cypher
+B1 zero-shot (20b),MH-13-04,multi_hop,,Whose posts has Wilhelm Engel commented on directly?,"MATCH (:Person {firstName: 'Wilhelm', lastName: 'Engel'})<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(a:Person) RETURN DISTINCT a.firstName, a.lastName","MATCH (wil:Person {firstName:""Wilhelm"", lastName:""Engel""})<-[:HAS_CREATOR]-(c:Comment)-[:REPLY_OF]->(post:Post)-[:HAS_CREATOR]->(author:Person)
+RETURN DISTINCT author.id, author.firstName, author.lastName",wrong_result,cham_qua_chat,thêm cột id nên hai người trùng tên thành hai dòng (20 dòng so với 19)
+B1 zero-shot (20b),PA-13-04,path,,How many friendship links separate Ken Kobayashi from the closest other person who attended Fluminense Federal University?,"MATCH (a:Person {firstName: 'Ken', lastName: 'Kobayashi'}), (b:Person)-[:STUDY_AT]->(:University {name: 'Fluminense_Federal_University'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d","MATCH (ken:Person {firstName:""Ken"", lastName:""Kobayashi""})
+MATCH (uni:Organisation:University {name:""Fluminense Federal University""})
+MATCH (other:Person)-[:STUDY_AT]->(uni)
+WHERE other <> ken
+WITH ken, other
+MATCH p = shortestPath((ken)-[:KNOWS*]->(other))
+RETURN min(length(p)) AS minFriendshipLinks",wrong_result,be_mat,tên trường thiếu dấu _
+B1 zero-shot (20b),TM-13-04,temporal,,"Which year saw Ludwig Fuchs publish the largest number of posts, comments excluded?","MATCH (:Person {firstName: 'Ludwig', lastName: 'Fuchs'})<-[:HAS_CREATOR]-(p:Post) RETURN p.creationDate.year AS year, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1","MATCH (p:Person {firstName:""Ludwig"", lastName:""Fuchs""})<-[:HAS_CREATOR]-(post:Message:Post)
+WITH year(post.creationDate) AS yr, count(*) AS cnt
+RETURN yr, cnt
+ORDER BY cnt DESC
+LIMIT 1",execution_error,model_sai,dùng hàm year() không có trong Cypher
+B1 zero-shot (20b),LK-13-05,lookup,,In which year did Gabriel Gonzalez start working at Líneas Aéreas Suramericanas?,"MATCH (:Person {firstName: 'Gabriel', lastName: 'Gonzalez'})-[w:WORK_AT]->(:Company {name: 'Líneas_Aéreas_Suramericanas'}) RETURN w.workFrom","MATCH (p:Person {firstName:'Gabriel', lastName:'Gonzalez'})-[w:WORK_AT]->(c:Company {name:'Líneas Aéreas Suramericanas'})
+RETURN year(w.workFrom) AS year",execution_error,be_mat,tên công ty thiếu dấu _; kèm hàm year() không có trong Cypher
+B1 zero-shot (20b),AG-13-05,aggregation,,How many likes in total have the posts written by Abdul-Malik Binalshibh received (not counting likes on comments)?,"MATCH (:Person {firstName: 'Abdul-Malik', lastName: 'Binalshibh'})<-[:HAS_CREATOR]-(m:Post)<-[l:LIKES]-(:Person) RETURN count(l)","MATCH (post:Post:Message)-[:HAS_CREATOR]->(author:Person {firstName:""Abdul-Malik"", lastName:""Binalshibh""})<-[:LIKES]-(liker:Person)
+RETURN count(liker) AS totalLikes",wrong_result,model_sai,nối LIKES vào người viết thay vì bài viết (2/3 lượt)
+B1 zero-shot (20b),MH-13-05,multi_hop,,Who wrote the posts that Chan Han has replied to directly with a comment?,"MATCH (:Person {firstName: 'Chan', lastName: 'Han'})<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(a:Person) RETURN DISTINCT a.firstName, a.lastName","MATCH (chan:Person {firstName:""Chan"", lastName:""Han""})<-[:HAS_CREATOR]-(c:Comment:Message)-[:REPLY_OF]->(p:Post:Message)-[:HAS_CREATOR]->(author:Person)
+RETURN DISTINCT author.firstName AS firstName, author.lastName AS lastName",correct,cham_qua_chat,trả nguyên node Person thay vì họ tên; đúng người (2/3 lượt)
+B1 zero-shot (20b),PA-13-05,path,,"What is the length, in friendship links, of the shortest friendship path from Paolo Colombo to anyone else who studied at Strathmore University?","MATCH (a:Person {firstName: 'Paolo', lastName: 'Colombo'}), (b:Person)-[:STUDY_AT]->(:University {name: 'Strathmore_University'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d","MATCH (p:Person {firstName:""Paolo"", lastName:""Colombo""})
+MATCH (u:Organisation:University {name:""Strathmore University""})
+MATCH (target:Person)-[:STUDY_AT]->(u)
+WHERE target <> p
+MATCH path = shortestPath((p)-[:KNOWS*]->(target))
+RETURN min(length(path)) AS shortestFriendshipLength",wrong_result,be_mat,tên trường thiếu dấu _
+B1 zero-shot (20b),TM-13-05,temporal,,In which year did Kamal Gauchan write the most posts (not counting comments)?,"MATCH (:Person {firstName: 'Kamal', lastName: 'Gauchan'})<-[:HAS_CREATOR]-(p:Post) RETURN p.creationDate.year AS year, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1","MATCH (p:Person {firstName:'Kamal', lastName:'Gauchan'})<-[:HAS_CREATOR]-(post:Message:Post)
+WITH year(post.creationDate) AS yr, count(*) AS cnt
+RETURN yr
+ORDER BY cnt DESC
+LIMIT 1",execution_error,model_sai,dùng hàm year() không có trong Cypher
+B1 zero-shot (20b),LK-13-06,lookup,,Since what year has Sanjay Bose been employed by Air India?,"MATCH (:Person {firstName: 'Sanjay', lastName: 'Bose'})-[w:WORK_AT]->(:Company {name: 'Air_India'}) RETURN w.workFrom","MATCH (p:Person {firstName:""Sanjay"", lastName:""Bose""})-[r:WORK_AT]->(c:Company {name:""Air India""})
+RETURN r.workFrom AS year",empty_result,be_mat,tên công ty thiếu dấu _
+B1 zero-shot (20b),AG-13-06,aggregation,,"In total, how many likes did Tomi Blomqvist's posts get, excluding likes on their comments?","MATCH (:Person {firstName: 'Tomi', lastName: 'Blomqvist'})<-[:HAS_CREATOR]-(m:Post)<-[l:LIKES]-(:Person) RETURN count(l)","MATCH (p:Person {firstName:""Tomi"", lastName:""Blomqvist""})-[:HAS_CREATOR]->(post:Message:Post)
+MATCH (liker:Person)-[:LIKES]->(post)
+RETURN count(liker) AS totalLikes",wrong_result,model_sai,đảo chiều HAS_CREATOR
+B1 zero-shot (20b),PA-13-06,path,,How many friendship links separate Jack Evans from the closest other person who attended Anhui University of Science and Technology?,"MATCH (a:Person {firstName: 'Jack', lastName: 'Evans'}), (b:Person)-[:STUDY_AT]->(:University {name: 'Anhui_University_of_Science_and_Technology'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d","MATCH (jack:Person {firstName:""Jack"", lastName:""Evans""})
+MATCH (uni:Organisation:University {name:""Anhui University of Science and Technology""})
+MATCH (p:Person)-[:STUDY_AT]->(uni)
+WHERE p <> jack
+MATCH path = shortestPath((jack)-[:KNOWS*]->(p))
+RETURN length(path) AS friendshipLinks
+ORDER BY friendshipLinks
+LIMIT 1",empty_result,be_mat,tên trường thiếu dấu _
+B1 zero-shot (20b),TM-13-06,temporal,,"Which year saw Patrick Atem publish the largest number of posts, comments excluded?","MATCH (:Person {firstName: 'Patrick', lastName: 'Atem'})<-[:HAS_CREATOR]-(p:Post) RETURN p.creationDate.year AS year, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1","MATCH (p:Person {firstName:'Patrick', lastName:'Atem'})<-[:HAS_CREATOR]-(post:Message:Post)
+WITH year(post.creationDate) AS yr, count(*) AS cnt
+RETURN yr, cnt
+ORDER BY cnt DESC
+LIMIT 1",execution_error,model_sai,dùng hàm year() không có trong Cypher
+B1 zero-shot (20b),AG-14-01,aggregation,,"Among the people who live in Rạch Giá, what is the largest number of friends that any one of them has?","MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Rạch_Giá'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)","MATCH (p:Person)-[:IS_LOCATED_IN]->(c:City {name:""Rạch Giá""})
+OPTIONAL MATCH (p)-[:KNOWS]->(f:Person)
+WITH p, count(f) AS friendCount
+RETURN max(friendCount) AS maxFriends",wrong_result,be_mat,tên thành phố thiếu dấu _; kèm KNOWS có chiều
+B1 zero-shot (20b),MH-14-01,multi_hop,,Which friends of Robert Williams have never liked any post or comment written by Robert Williams?,"MATCH (p:Person {firstName: 'Robert', lastName: 'Williams'})-[:KNOWS]-(f:Person) WHERE NOT EXISTS { (f)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(p) } RETURN DISTINCT f.firstName, f.lastName","MATCH (robert:Person {firstName:'Robert', lastName:'Williams'})-[:KNOWS]->(friend:Person)
+WHERE NOT EXISTS {
+  MATCH (friend)-[:LIKES]->(m:Message)-[:HAS_CREATOR]->(robert)
+}
+RETURN friend",empty_result,model_sai,KNOWS có chiều
+B1 zero-shot (20b),AG-14-02,aggregation,,What is the highest friend count of a single person living in Osorno?,"MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Osorno'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)","MATCH (p:Person)-[:IS_LOCATED_IN]->(c:City {name: 'Osorno'})
+OPTIONAL MATCH (p)-[:KNOWS]->(friend)
+WITH p, count(DISTINCT friend) AS friendCount
+RETURN max(friendCount) AS maxFriendCount",wrong_result,model_sai,KNOWS có chiều nên thiếu bạn
+B1 zero-shot (20b),MH-14-02,multi_hop,,Who among Carey Dogg's friends has never liked a single post or comment by Carey Dogg?,"MATCH (p:Person {firstName: 'Carey', lastName: 'Dogg'})-[:KNOWS]-(f:Person) WHERE NOT EXISTS { (f)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(p) } RETURN DISTINCT f.firstName, f.lastName","MATCH (c:Person {firstName:""Carey"", lastName:""Dogg""})-[:KNOWS]-(f:Person)
+OPTIONAL MATCH (f)-[:LIKES]->(m:Message)-[:HAS_CREATOR]->(c)
+WITH f, count(m) AS likedCount
+WHERE likedCount = 0
+RETURN f",wrong_result,model_sai,"lỗi cú pháp: khai báo biến mới trong pattern expression (2/3 lượt); lượt 1 trả nguyên node, đúng người"
+B1 zero-shot (20b),AG-14-03,aggregation,,"Among the people who live in Lusaka, what is the largest number of friends that any one of them has?","MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Lusaka'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)","MATCH (p:Person)-[:IS_LOCATED_IN]->(c:City {name:'Lusaka'})
+OPTIONAL MATCH (p)-[:KNOWS]->(f:Person)
+WITH p, count(f) AS friendCount
+RETURN max(friendCount) AS maxFriends",wrong_result,model_sai,KNOWS có chiều nên thiếu bạn
+B1 zero-shot (20b),MH-14-03,multi_hop,,Which friends of Dawa Dolma Jia have never liked any post or comment written by Dawa Dolma Jia?,"MATCH (p:Person {firstName: 'Dawa Dolma', lastName: 'Jia'})-[:KNOWS]-(f:Person) WHERE NOT EXISTS { (f)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(p) } RETURN DISTINCT f.firstName, f.lastName","MATCH (friend)-[:KNOWS]-(dawa:Person {firstName:""Dawa"", lastName:""Jia""})
+WHERE NOT EXISTS( (friend)-[:LIKES]->(p:Message)-[:HAS_CREATOR]->(dawa) )
+RETURN friend",execution_error,be_mat,"tách sai họ tên nhiều chữ (2/3 lượt, lượt 1 kèm lỗi cú pháp); lượt 3 đúng tên nhưng trả nguyên node"
+B1 zero-shot (20b),PA-14-03,path,,"Who is closer to Miguel Gonzalez in the friendship network, Avraham Ben-Tzur or Tom Allen, measured by the number of links on the shortest friendship path?","MATCH (a:Person {firstName: 'Miguel', lastName: 'Gonzalez'}), (x:Person) WHERE (x.firstName = 'Avraham' AND x.lastName = 'Ben-Tzur') OR (x.firstName = 'Tom' AND x.lastName = 'Allen') MATCH p = shortestPath((a)-[:KNOWS*]-(x)) RETURN x.firstName, x.lastName ORDER BY length(p) LIMIT 1","MATCH (m:Person {firstName:""Miguel"", lastName:""Gonzalez""}), 
+      (a:Person {firstName:""Avraham"", lastName:""Ben-Tzur""}), 
+      (t:Person {firstName:""Tom"", lastName:""Allen""})
+OPTIONAL MATCH pA = shortestPath((m)-[:KNOWS*]-(a))
+OPTIONAL MATCH pT = shortestPath((m)-[:KNOWS*]-(t))
+RETURN CASE 
+         WHEN pA IS NULL THEN t 
+         WHEN pT IS NULL THEN a 
+         WHEN length(pA) < length(pT) THEN a 
+         ELSE t 
+       END AS closer,
+       length(pA) AS distA,
+       length(pT) AS distT",wrong_result,cham_qua_chat,trả nguyên node Person thay vì họ tên; đúng người
+B1 zero-shot (20b),AG-14-04,aggregation,,What is the highest friend count of a single person living in Larkana District?,"MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Larkana_District'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)","MATCH (p:Person)-[:IS_LOCATED_IN]->(c:City {name:""Larkana District""})
+OPTIONAL MATCH (p)-[:KNOWS]-(f:Person)
+WITH p, count(DISTINCT f) AS friendCount
+RETURN max(friendCount) AS highestFriendCount",wrong_result,be_mat,tên thành phố thiếu dấu _
+B1 zero-shot (20b),PA-14-04,path,,Which of Jack Ellis and Conor Campbell has a shorter friendship path (fewer links) to Jorge Araujo Castro?,"MATCH (a:Person {firstName: 'Jorge', lastName: 'Araujo Castro'}), (x:Person) WHERE (x.firstName = 'Jack' AND x.lastName = 'Ellis') OR (x.firstName = 'Conor' AND x.lastName = 'Campbell') MATCH p = shortestPath((a)-[:KNOWS*]-(x)) RETURN x.firstName, x.lastName ORDER BY length(p) LIMIT 1","MATCH (p1:Person {firstName:'Jack', lastName:'Ellis'}), 
+      (p2:Person {firstName:'Conor', lastName:'Campbell'}), 
+      (j:Person {firstName:'Jorge', lastName:'Araujo Castro'})
+OPTIONAL MATCH path1 = shortestPath((p1)-[:KNOWS*]-(j))
+OPTIONAL MATCH path2 = shortestPath((p2)-[:KNOWS*]-(j))
+WITH p1, p2, j, length(path1) AS len1, length(path2) AS len2
+RETURN CASE 
+         WHEN len1 < len2 THEN p1.firstName + ' ' + p1.lastName
+         WHEN len2 < len1 THEN p2.firstName + ' ' + p2.lastName
+         ELSE 'Tie' 
+       END AS shorterFriend",correct,model_sai,KNOWS có chiều (2/3 lượt; lượt 3 kèm lỗi cú pháp)
+B1 zero-shot (20b),TM-14-04,temporal,,"Among the friends of Hoang Yen Ha, how many created their account earlier than Hoang Yen Ha?","MATCH (p:Person {firstName: 'Hoang Yen', lastName: 'Ha'})-[:KNOWS]-(f:Person) WHERE f.creationDate < p.creationDate RETURN count(DISTINCT f)","MATCH (h:Person {firstName:""Hoang"", lastName:""Yen Ha""})-[:KNOWS]-(f:Person)
+WHERE f.creationDate < h.creationDate
+RETURN count(f) AS earlierFriendsCount",wrong_result,be_mat,tách sai họ tên nhiều chữ
+B1 zero-shot (20b),LK-14-05,lookup,,Which universities are located in the city of El Mourouj?,MATCH (u:University)-[:IS_LOCATED_IN]->(:City {name: 'El_Mourouj'}) RETURN u.name,"MATCH (c:City:Place {name: ""El Mourouj""})<-[:IS_LOCATED_IN]-(u:Organisation:University)
+RETURN u",empty_result,be_mat,tên thành phố thiếu dấu _
+B1 zero-shot (20b),MH-14-05,multi_hop,,Which friends of Mee Vang have never liked any post or comment written by Mee Vang?,"MATCH (p:Person {firstName: 'Mee', lastName: 'Vang'})-[:KNOWS]-(f:Person) WHERE NOT EXISTS { (f)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(p) } RETURN DISTINCT f.firstName, f.lastName","MATCH (mee:Person {firstName:""Mee"", lastName:""Vang""})-[:KNOWS]->(friend:Person)
+OPTIONAL MATCH (friend)-[:LIKES]->(msg:Message)-[:HAS_CREATOR]->(mee)
+WHERE msg IS NULL
+RETURN friend",wrong_result,model_sai,KNOWS có chiều; điều kiện WHERE đặt trong OPTIONAL MATCH
+B1 zero-shot (20b),AG-14-06,aggregation,,What is the highest friend count of a single person living in Móng Cái?,"MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Móng_Cái'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)","MATCH (p:Person)-[:IS_LOCATED_IN]->(c:City {name: ""Móng Cái""})
+OPTIONAL MATCH (p)-[:KNOWS]-(f:Person)
+WITH p, count(f) AS friendCount
+RETURN max(friendCount) AS highestFriendCount",wrong_result,be_mat,tên thành phố thiếu dấu _
+B1 zero-shot (20b),PA-14-06,path,,Which of Asyifa Anwar and Jonas Bergman has a shorter friendship path (fewer links) to Kunal Chopra?,"MATCH (a:Person {firstName: 'Kunal', lastName: 'Chopra'}), (x:Person) WHERE (x.firstName = 'Asyifa' AND x.lastName = 'Anwar') OR (x.firstName = 'Jonas' AND x.lastName = 'Bergman') MATCH p = shortestPath((a)-[:KNOWS*]-(x)) RETURN x.firstName, x.lastName ORDER BY length(p) LIMIT 1","MATCH (p1:Person {firstName:""Asyifa"", lastName:""Anwar""}), 
+      (p2:Person {firstName:""Jonas"", lastName:""Bergman""}), 
+      (k:Person {firstName:""Kunal"", lastName:""Chopra""})
+OPTIONAL MATCH path1 = shortestPath((p1)-[:KNOWS*]->(k))
+OPTIONAL MATCH path2 = shortestPath((p2)-[:KNOWS*]->(k))
+WITH p1, p2, k, 
+     coalesce(length(path1), 999999) AS len1, 
+     coalesce(length(path2), 999999) AS len2
+RETURN CASE 
+         WHEN len1 < len2 THEN p1.firstName + "" "" + p1.lastName
+         WHEN len2 < len1 THEN p2.firstName + "" "" + p2.lastName
+         ELSE ""Both have same length"" 
+       END AS shorterFriendshipPathOwner",wrong_result,model_sai,KNOWS có chiều trong shortestPath
+B1 zero-shot (20b),AG-15-01,aggregation,,How many people living in England have never written a single post or comment?,MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'England'}) WHERE NOT EXISTS { (p)<-[:HAS_CREATOR]-(:Message) } RETURN count(DISTINCT p),"MATCH (p:Person)-[:IS_LOCATED_IN]->(city:City)-[:IS_PART_OF]->(country:Country {name:'England'})
+WHERE NOT (p)-[:HAS_CREATOR]->(:Post) AND NOT (p)-[:HAS_CREATOR]->(:Comment)
+RETURN count(p) AS peopleCount",wrong_result,model_sai,đảo chiều HAS_CREATOR trong điều kiện NOT nên đếm cả người đã viết bài
+B1 zero-shot (20b),MH-15-01,multi_hop,,Which tag is attached to the largest number of posts (not counting comments) written by Moses Znaimer's friends?,"MATCH (:Person {firstName: 'Moses', lastName: 'Znaimer'})-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(m:Post)-[:HAS_TAG]->(t:Tag) RETURN t.name, count(DISTINCT m) AS n ORDER BY n DESC LIMIT 1","MATCH (m:Person {firstName:""Moses"", lastName:""Znaimer""})-[:KNOWS]-(f:Person)
+MATCH (f)-[:HAS_CREATOR]->(p:Post)-[:HAS_TAG]->(t:Tag)
+RETURN t, count(p) AS postCount
+ORDER BY postCount DESC
+LIMIT 1",empty_result,model_sai,đảo chiều HAS_CREATOR
+B1 zero-shot (20b),PA-15-01,path,,"Manuel Gonzalez and Sergio Herrera both live in Mexico. If the path may only pass through people who also live in Mexico, how many friendship links does the shortest friendship path between them have?","MATCH (a:Person {firstName: 'Manuel', lastName: 'Gonzalez'}), (b:Person {firstName: 'Sergio', lastName: 'Herrera'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WHERE all(n IN nodes(p) WHERE EXISTS { (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Mexico'}) }) RETURN length(p)","MATCH (p1:Person {firstName:""Manuel"", lastName:""Gonzalez""})-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name:""Mexico""}),
+      (p2:Person {firstName:""Sergio"", lastName:""Herrera""})-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name:""Mexico""})
+MATCH path = shortestPath((p1)-[:KNOWS*]->(p2))
+WHERE ALL(n IN nodes(path) WHERE (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name:""Mexico""}))
+RETURN length(path) AS friendshipLinks",empty_result,model_sai,KNOWS có chiều trong shortestPath
+B1 zero-shot (20b),TM-15-01,temporal,,"How many posts (not counting comments) tagged ""George Gershwin"" were created between the start of June 2010 and the end of August 2010?",MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: 'George_Gershwin'}) WHERE p.creationDate.year = 2010 AND p.creationDate.month >= 6 AND p.creationDate.month <= 8 RETURN count(DISTINCT p),"MATCH (p:Message:Post)-[:HAS_TAG]->(t:Tag {name: 'George Gershwin'})
+WHERE p.creationDate >= datetime('2010-06-01T00:00:00')
+  AND p.creationDate <= datetime('2010-08-31T23:59:59')
+RETURN count(p) AS postCount",wrong_result,be_mat,tên tag thiếu dấu _
+B1 zero-shot (20b),AG-15-02,aggregation,,What is the number of people who live in Madagascar and have never created any post or comment?,MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Madagascar'}) WHERE NOT EXISTS { (p)<-[:HAS_CREATOR]-(:Message) } RETURN count(DISTINCT p),"MATCH (p:Person)-[:IS_LOCATED_IN]->(c:City)-[:IS_PART_OF]->(co:Country {name:'Madagascar'})
+WHERE NOT EXISTS((p)-[:HAS_CREATOR]->(:Message))
+RETURN count(p) AS numberOfPeople",wrong_result,model_sai,đảo chiều HAS_CREATOR trong điều kiện NOT nên đếm cả người đã viết bài
+B1 zero-shot (20b),MH-15-02,multi_hop,,"Across all posts by friends of Ida Kawawa, comments excluded, which tag appears on the most posts?","MATCH (:Person {firstName: 'Ida', lastName: 'Kawawa'})-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(m:Post)-[:HAS_TAG]->(t:Tag) RETURN t.name, count(DISTINCT m) AS n ORDER BY n DESC LIMIT 1","MATCH (ida:Person {firstName:""Ida"", lastName:""Kawawa""})
+MATCH (ida)-[:KNOWS]->(friend:Person)
+UNION
+MATCH (ida:Person {firstName:""Ida"", lastName:""Kawawa""})
+MATCH (ida)<-[:KNOWS]-(friend:Person)
+WITH DISTINCT friend
+MATCH (post:Message:Post)-[:HAS_CREATOR]->(friend)
+MATCH (post)-[:HAS_TAG]->(tag:Tag)
+WITH tag, count(DISTINCT post) AS postCount
+RETURN tag.name AS tagName, postCount
+ORDER BY postCount DESC
+LIMIT 1",execution_error,model_sai,"lượt 1 lỗi cú pháp UNION, lượt 3 KNOWS có chiều và đảo chiều HAS_CREATOR"
+B1 zero-shot (20b),PA-15-02,path,,"K. Sen and Naresh Nair both live in India. Considering only friendship paths on which every person lives in India, what is the length (number of links) of the shortest one between them?","MATCH (a:Person {firstName: 'K.', lastName: 'Sen'}), (b:Person {firstName: 'Naresh', lastName: 'Nair'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WHERE all(n IN nodes(p) WHERE EXISTS { (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'India'}) }) RETURN length(p)","MATCH (p1:Person {firstName:""K."", lastName:""Sen""}), (p2:Person {firstName:""Naresh"", lastName:""Nair""})
+WHERE EXISTS((p1)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name:""India""}))
+  AND EXISTS((p2)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name:""India""}))
+MATCH p = shortestPath((p1)-[:KNOWS*]->(p2))
+WHERE ALL(n IN nodes(p) WHERE EXISTS((n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name:""India""})))
+RETURN length(p) AS pathLength",empty_result,model_sai,KNOWS có chiều trong shortestPath
+B1 zero-shot (20b),TM-15-02,temporal,,"From the beginning of October 2011 to the end of December 2011, how many posts with the tag ""Dr. Dre"" were published, comments excluded?",MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: 'Dr._Dre'}) WHERE p.creationDate.year = 2011 AND p.creationDate.month >= 10 AND p.creationDate.month <= 12 RETURN count(DISTINCT p),"MATCH (p:Message:Post)-[:HAS_TAG]->(t:Tag {name: 'Dr. Dre'})
+WHERE p.creationDate >= datetime('2011-10-01T00:00:00')
+  AND p.creationDate <= datetime('2011-12-31T23:59:59')
+RETURN count(p) AS postCount",wrong_result,be_mat,tên tag thiếu dấu _
+B1 zero-shot (20b),AG-15-03,aggregation,,How many people living in Slovenia have never written a single post or comment?,MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Slovenia'}) WHERE NOT EXISTS { (p)<-[:HAS_CREATOR]-(:Message) } RETURN count(DISTINCT p),"MATCH (p:Person)-[:IS_LOCATED_IN]->(city:City)-[:IS_PART_OF]->(co:Country {name:""Slovenia""})
+WHERE NOT EXISTS((p)-[:HAS_CREATOR]->(:Message)) AND NOT EXISTS((p)-[:HAS_CREATOR]->(:Comment))
+RETURN count(p) AS numPeople",wrong_result,model_sai,đảo chiều HAS_CREATOR trong điều kiện NOT nên đếm cả người đã viết bài
+B1 zero-shot (20b),MH-15-03,multi_hop,,Which tag is attached to the largest number of posts (not counting comments) written by Lukwesa Dogg's friends?,"MATCH (:Person {firstName: 'Lukwesa', lastName: 'Dogg'})-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(m:Post)-[:HAS_TAG]->(t:Tag) RETURN t.name, count(DISTINCT m) AS n ORDER BY n DESC LIMIT 1","MATCH (p:Person {firstName:""Lukwesa"", lastName:""Dogg""})-[:KNOWS]->(friend:Person)
+MATCH (friend)-[:HAS_CREATOR]->(post:Post:Message)
+MATCH (post)-[:HAS_TAG]->(tag:Tag)
+WITH tag, count(post) AS cnt
+ORDER BY cnt DESC
+LIMIT 1
+RETURN tag.name AS tagName, cnt",empty_result,model_sai,KNOWS có chiều; đảo chiều HAS_CREATOR
+B1 zero-shot (20b),PA-15-03,path,,"Don Hoang and Anh Pham both live in Vietnam. If the path may only pass through people who also live in Vietnam, how many friendship links does the shortest friendship path between them have?","MATCH (a:Person {firstName: 'Don', lastName: 'Hoang'}), (b:Person {firstName: 'Anh', lastName: 'Pham'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WHERE all(n IN nodes(p) WHERE EXISTS { (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Vietnam'}) }) RETURN length(p)","MATCH (a:Person {firstName:'Don', lastName:'Hoang'}), (b:Person {firstName:'Anh', lastName:'Pham'})
+MATCH p=shortestPath((a)-[:KNOWS*]->(b))
+WHERE ALL(n IN nodes(p) WHERE (n)-[:IS_LOCATED_IN]->(:Place:City)-[:IS_PART_OF]->(:Place:Country {name:'Vietnam'}))
+RETURN length(p) AS friendshipLinks",empty_result,model_sai,KNOWS có chiều trong shortestPath
+B1 zero-shot (20b),LK-15-04,lookup,,Which of Daria Ivanov and Abdul Rashid Wong was born earlier?,"MATCH (p:Person) WHERE (p.firstName = 'Daria' AND p.lastName = 'Ivanov') OR (p.firstName = 'Abdul Rashid' AND p.lastName = 'Wong') RETURN p.firstName, p.lastName ORDER BY p.birthday LIMIT 1","MATCH (p1:Person {firstName:""Daria"", lastName:""Ivanov""}), 
+      (p2:Person {firstName:""Abdul"", lastName:""Rashid Wong""})
+RETURN CASE 
+         WHEN p1.birthday < p2.birthday THEN p1.firstName + "" "" + p1.lastName 
+         ELSE p2.firstName + "" "" + p2.lastName 
+       END AS earlierBorn",empty_result,be_mat,tách sai họ tên nhiều chữ
+B1 zero-shot (20b),MH-15-04,multi_hop,,"Across all posts by friends of Isabel Perez, comments excluded, which tag appears on the most posts?","MATCH (:Person {firstName: 'Isabel', lastName: 'Perez'})-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(m:Post)-[:HAS_TAG]->(t:Tag) RETURN t.name, count(DISTINCT m) AS n ORDER BY n DESC LIMIT 1",,no_cypher,model_sai,không sinh được Cypher (2/3 lượt)
+B1 zero-shot (20b),PA-15-04,path,,"Abdul Haris Adianto and Muhammad Gallagher both live in Indonesia. Considering only friendship paths on which every person lives in Indonesia, what is the length (number of links) of the shortest one between them?","MATCH (a:Person {firstName: 'Abdul Haris', lastName: 'Adianto'}), (b:Person {firstName: 'Muhammad', lastName: 'Gallagher'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WHERE all(n IN nodes(p) WHERE EXISTS { (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Indonesia'}) }) RETURN length(p)","MATCH (p1:Person {firstName:'Abdul', lastName:'Adianto'}), 
+      (p2:Person {firstName:'Muhammad', lastName:'Gallagher'}), 
+      p = shortestPath((p1)-[:KNOWS*]-(p2))
+WHERE ALL(x IN nodes(p) WHERE (x)-[:IS_LOCATED_IN]->(:Place:City)-[:IS_PART_OF]->(:Place:Country {name:'Indonesia'}))
+RETURN length(p) AS shortestLength",empty_result,be_mat,thiếu tên đệm trong firstName
+B1 zero-shot (20b),TM-15-04,temporal,,"From the beginning of April 2011 to the end of June 2011, how many posts with the tag ""Trinidad and Tobago"" were published, comments excluded?",MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: 'Trinidad_and_Tobago'}) WHERE p.creationDate.year = 2011 AND p.creationDate.month >= 4 AND p.creationDate.month <= 6 RETURN count(DISTINCT p),"MATCH (p:Post:Message)-[:HAS_TAG]->(t:Tag {name:""Trinidad and Tobago""})
+WHERE p.creationDate >= datetime('2011-04-01T00:00:00')
+  AND p.creationDate <= datetime('2011-06-30T23:59:59')
+RETURN count(p) AS postCount",wrong_result,be_mat,tên tag thiếu dấu _
+B1 zero-shot (20b),AG-15-05,aggregation,,How many people living in the Philippines have never written a single post or comment?,MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Philippines'}) WHERE NOT EXISTS { (p)<-[:HAS_CREATOR]-(:Message) } RETURN count(DISTINCT p),"MATCH (p:Person)-[:IS_LOCATED_IN]->(city:Place:City)-[:IS_PART_OF]->(country:Place:Country {name:""Philippines""})
+WHERE NOT EXISTS((p)-[:HAS_CREATOR]->(:Message:Post)) AND NOT EXISTS((p)-[:HAS_CREATOR]->(:Message:Comment))
+RETURN count(p) AS peopleCount",wrong_result,model_sai,đảo chiều HAS_CREATOR trong điều kiện NOT nên đếm cả người đã viết bài
+B1 zero-shot (20b),MH-15-05,multi_hop,,Which tag is attached to the largest number of posts (not counting comments) written by Angel Barre's friends?,"MATCH (:Person {firstName: 'Angel', lastName: 'Barre'})-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(m:Post)-[:HAS_TAG]->(t:Tag) RETURN t.name, count(DISTINCT m) AS n ORDER BY n DESC LIMIT 1","MATCH (angel:Person {firstName:""Angel"", lastName:""Barre""})
+MATCH (friend:Person)-[:KNOWS]-(angel)
+MATCH (friend)-[:HAS_CREATOR]->(post:Post:Message)
+MATCH (post)-[:HAS_TAG]->(tag:Tag)
+WITH tag, count(DISTINCT post) AS postCount
+RETURN tag
+ORDER BY postCount DESC
+LIMIT 1",empty_result,model_sai,đảo chiều HAS_CREATOR
+B1 zero-shot (20b),TM-15-05,temporal,,"How many posts (not counting comments) tagged ""Queen Victoria"" were created between the start of September 2010 and the end of November 2010?",MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: 'Queen_Victoria'}) WHERE p.creationDate.year = 2010 AND p.creationDate.month >= 9 AND p.creationDate.month <= 11 RETURN count(DISTINCT p),"MATCH (p:Message:Post)-[:HAS_TAG]->(t:Tag {name: 'Queen Victoria'})
+WHERE p.creationDate >= datetime('2010-09-01T00:00:00')
+  AND p.creationDate <= datetime('2010-11-30T23:59:59')
+RETURN count(p) AS postCount",wrong_result,be_mat,tên tag thiếu dấu _
+B1 zero-shot (20b),MH-15-06,multi_hop,,"Across all posts by friends of Kurt Hansen, comments excluded, which tag appears on the most posts?","MATCH (:Person {firstName: 'Kurt', lastName: 'Hansen'})-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(m:Post)-[:HAS_TAG]->(t:Tag) RETURN t.name, count(DISTINCT m) AS n ORDER BY n DESC LIMIT 1","MATCH (k:Person {firstName:""Kurt"", lastName:""Hansen""})
+MATCH (k)-[:KNOWS]-(friend:Person)
+WHERE friend <> k
+MATCH (friend)-[:HAS_CREATOR]->(post:Message:Post)
+MATCH (post)-[:HAS_TAG]->(tag:Tag)
+WITH tag, count(DISTINCT post) AS postCount
+ORDER BY postCount DESC
+LIMIT 1
+RETURN tag.name AS tagName, postCount",empty_result,model_sai,đảo chiều HAS_CREATOR
+B1 zero-shot (20b),PA-15-06,path,,"Gordon Calvert and Chris du Preez both live in South Africa. Considering only friendship paths on which every person lives in South Africa, what is the length (number of links) of the shortest one between them?","MATCH (a:Person {firstName: 'Gordon', lastName: 'Calvert'}), (b:Person {firstName: 'Chris', lastName: 'du Preez'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WHERE all(n IN nodes(p) WHERE EXISTS { (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'South_Africa'}) }) RETURN length(p)","MATCH (p1:Person {firstName:'Gordon', lastName:'Calvert'}), (p2:Person {firstName:'Chris', lastName:'du Preez'})
+MATCH p = shortestPath((p1)-[:KNOWS*]-(p2))
+WHERE ALL(n IN nodes(p) WHERE EXISTS((n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name:'South Africa'})))
+RETURN length(p) AS shortestFriendshipLength",empty_result,be_mat,tên quốc gia thiếu dấu _
+B1 zero-shot (20b),TM-15-06,temporal,,"From the beginning of January 2011 to the end of March 2011, how many posts with the tag ""James Cook"" were published, comments excluded?",MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: 'James_Cook'}) WHERE p.creationDate.year = 2011 AND p.creationDate.month >= 1 AND p.creationDate.month <= 3 RETURN count(DISTINCT p),"MATCH (p:Post:Message)-[:HAS_TAG]->(t:Tag {name: ""James Cook""})
+WHERE p.creationDate >= datetime(""2011-01-01T00:00:00"") 
+  AND p.creationDate <= datetime(""2011-03-31T23:59:59"")
+RETURN count(p) AS postCount",wrong_result,be_mat,tên tag thiếu dấu _
+B1 zero-shot (20b),PA-11-Z01,path,zero,"On the shortest chain of friendships linking Marguerite Tsiranana and Tamas Gabor, who are the people in between?","MATCH (a:Person {firstName: 'Marguerite', lastName: 'Tsiranana'}), (b:Person {firstName: 'Tamas', lastName: 'Gabor'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) UNWIND nodes(p)[1..-1] AS m RETURN m.firstName, m.lastName","MATCH p=shortestPath(
+  (m:Person {firstName:""Marguerite"", lastName:""Tsiranana""})-[:KNOWS*]->(t:Person {firstName:""Tamas"", lastName:""Gabor""})
+)
+WITH nodes(p)[1..-1] AS middle
+UNWIND middle AS person
+RETURN person.firstName + "" "" + person.lastName AS name",correct,model_sai,lỗi cú pháp: length() trên list (2/3 lượt)
+B1 zero-shot (20b),MH-14-Z02,multi_hop,zero,Who among Prince Kobayashi's friends has never liked a single post or comment by Prince Kobayashi?,"MATCH (p:Person {firstName: 'Prince', lastName: 'Kobayashi'})-[:KNOWS]-(f:Person) WHERE NOT EXISTS { (f)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(p) } RETURN DISTINCT f.firstName, f.lastName","MATCH (p:Person {firstName:'Prince', lastName:'Kobayashi'})-[:KNOWS]->(f:Person)
+WHERE NOT EXISTS( (f)-[:LIKES]->(m:Message)-[:HAS_CREATOR]->(p) )
+RETURN f",execution_error,model_sai,"lượt 1 lỗi cú pháp (biến mới trong pattern expression), lượt 3 không sinh được Cypher"
+B3 zero-shot (120b),AG-11-01,aggregation,,"How many forums are tagged with ""Odyssey Number Five""?",MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'Odyssey_Number_Five'}) RETURN count(DISTINCT f),"MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name: ""Odyssey Number Five""})
+RETURN count(DISTINCT f) AS forumCount",wrong_result,be_mat,tên tag thiếu dấu _
+B3 zero-shot (120b),TM-11-01,temporal,,How many posts (not counting comments) did Jharana Bajracharya Rashid Shrestha like in 2010?,"MATCH (:Person {firstName: 'Jharana Bajracharya Rashid', lastName: 'Shrestha'})-[l:LIKES]->(m:Post) WHERE l.creationDate.year = 2010 RETURN count(DISTINCT m)","MATCH (p:Person {firstName: 'Jharana', lastName: 'Bajracharya Rashid Shrestha'})
+MATCH (p)-[l:LIKES]->(post:Post:Message)
+WHERE l.creationDate.year = 2010
+RETURN count(DISTINCT post) AS likedPosts2010",wrong_result,be_mat,tách sai họ tên nhiều chữ
+B3 zero-shot (120b),LK-11-02,lookup,,What are the titles of the forums moderated by Abdoulaye Khouma Dia?,"MATCH (f:Forum)-[:HAS_MODERATOR]->(:Person {firstName: 'Abdoulaye Khouma', lastName: 'Dia'}) RETURN f.title","MATCH (f:Forum)-[:HAS_MODERATOR]->(p:Person)
+WHERE p.firstName = ""Abdoulaye"" AND p.lastName = ""Dia""
+RETURN f.title AS title",empty_result,be_mat,tách sai họ tên nhiều chữ
+B3 zero-shot (120b),AG-11-02,aggregation,,"What is the number of forums that carry the tag ""Alicia Keys""?",MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'Alicia_Keys'}) RETURN count(DISTINCT f),"MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name: ""Alicia Keys""})
+RETURN count(DISTINCT f) AS forumCount",wrong_result,be_mat,tên tag thiếu dấu _
+B3 zero-shot (120b),PA-11-02,path,,Which people lie between Heinrich Herrmann and Abdul Rahman Anwar on the shortest friendship path connecting them?,"MATCH (a:Person {firstName: 'Heinrich', lastName: 'Herrmann'}), (b:Person {firstName: 'Abdul Rahman', lastName: 'Anwar'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) UNWIND nodes(p)[1..-1] AS m RETURN m.firstName, m.lastName","MATCH (p1:Person {firstName: 'Heinrich', lastName: 'Herrmann'}), (p2:Person {firstName: 'Abdul', lastName: 'Rahman Anwar'})
+MATCH path = shortestPath((p1)-[:KNOWS*]-(p2))
+UNWIND nodes(path) AS n
+WHERE n:Person AND n <> p1 AND n <> p2
+RETURN DISTINCT n.id AS personId, n.firstName, n.lastName",execution_error,be_mat,tách sai họ tên nhiều chữ; kèm lỗi cú pháp 2 lượt
+B3 zero-shot (120b),AG-11-03,aggregation,,"How many forums are tagged with ""Fear of a Black Planet""?",MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'Fear_of_a_Black_Planet'}) RETURN count(DISTINCT f),"MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name: ""Fear of a Black Planet""})
+RETURN count(DISTINCT f) AS forumCount",wrong_result,be_mat,tên tag thiếu dấu _
+B3 zero-shot (120b),PA-11-03,path,,"On the shortest chain of friendships linking Joseph Anderson and Ruby Thapa, who are the people in between?","MATCH (a:Person {firstName: 'Joseph', lastName: 'Anderson'}), (b:Person {firstName: 'Ruby', lastName: 'Thapa'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) UNWIND nodes(p)[1..-1] AS m RETURN m.firstName, m.lastName","MATCH (a:Person {firstName: 'Joseph', lastName: 'Anderson'}), (b:Person {firstName: 'Ruby', lastName: 'Thapa'})
+MATCH p = shortestPath((a)-[:KNOWS*]-(b))
+RETURN [n IN nodes(p)[1..-1] | n] AS intermediatePeople",wrong_result,cham_qua_chat,trả nguyên node thay vì thuộc tính (2/3 lượt)
+B3 zero-shot (120b),AG-11-04,aggregation,,"What is the number of forums that carry the tag ""Roman Polanski""?",MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'Roman_Polanski'}) RETURN count(DISTINCT f),"MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name: ""Roman Polanski""})
+RETURN count(DISTINCT f) AS forumCount",wrong_result,be_mat,tên tag thiếu dấu _
+B3 zero-shot (120b),TM-11-04,temporal,,"In 2012, how many posts, comments excluded, received a like from Nicolas Diaz?","MATCH (:Person {firstName: 'Nicolas', lastName: 'Diaz'})-[l:LIKES]->(m:Post) WHERE l.creationDate.year = 2012 RETURN count(DISTINCT m)","MATCH (p:Person {firstName: 'Nicolas', lastName: 'Diaz'})- [l:LIKES]->(post:Post:Message)
+WHERE l.creationDate >= datetime('2012-01-01T00:00:00') 
+  AND l.creationDate < datetime('2013-01-01T00:00:00')
+RETURN count(DISTINCT post) AS postCount",correct,model_sai,lỗi cú pháp: biến quan hệ chưa khai báo (2/3 lượt)
+B3 zero-shot (120b),AG-11-05,aggregation,,"How many forums are tagged with ""Ingrid Bergman""?",MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'Ingrid_Bergman'}) RETURN count(DISTINCT f),"MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name: ""Ingrid Bergman""})
+RETURN count(DISTINCT f) AS forumCount",wrong_result,be_mat,tên tag thiếu dấu _
+B3 zero-shot (120b),PA-11-05,path,,"On the shortest chain of friendships linking Marko Brajkovič and Kiyoshi Nakamura, who are the people in between?","MATCH (a:Person {firstName: 'Marko', lastName: 'Brajkovič'}), (b:Person {firstName: 'Kiyoshi', lastName: 'Nakamura'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) UNWIND nodes(p)[1..-1] AS m RETURN m.firstName, m.lastName","MATCH (a:Person {firstName: 'Marko', lastName: 'Brajkovič'}), (b:Person {firstName: 'Kiyoshi', lastName: 'Nakamura'})
+MATCH p=shortestPath((a)-[:KNOWS*]-(b))
+RETURN [n IN nodes(p)[1..-1] | {id: n.id, firstName: n.firstName, lastName: n.lastName}] AS intermediatePeople",wrong_result,cham_qua_chat,trả danh sách map trong một dòng thay vì mỗi người một dòng
+B3 zero-shot (120b),TM-11-05,temporal,,How many posts (not counting comments) did Karl Kurková like in 2012?,"MATCH (:Person {firstName: 'Karl', lastName: 'Kurková'})-[l:LIKES]->(m:Post) WHERE l.creationDate.year = 2012 RETURN count(DISTINCT m)","MATCH (p:Person {firstName: 'Karl', lastName: 'Kurková'})-[:LIKES]->(m:Post:Message)
+WHERE l.creationDate.year = 2012
+RETURN count(DISTINCT m) AS likedPosts2012",execution_error,model_sai,lỗi cú pháp: biến quan hệ chưa khai báo (2/3 lượt)
+B3 zero-shot (120b),AG-11-06,aggregation,,"What is the number of forums that carry the tag ""The Age of the Understatement""?",MATCH (f:Forum)-[:HAS_TAG]->(:Tag {name: 'The_Age_of_the_Understatement'}) RETURN count(DISTINCT f),"MATCH (f:Forum)-[:HAS_TAG]->(t:Tag {name: ""The Age of the Understatement""})
+RETURN count(DISTINCT f) AS forumCount",wrong_result,be_mat,tên tag thiếu dấu _
+B3 zero-shot (120b),PA-11-06,path,,Which people lie between Kamel Belaid and Elijah Otieno Ouma on the shortest friendship path connecting them?,"MATCH (a:Person {firstName: 'Kamel', lastName: 'Belaid'}), (b:Person {firstName: 'Elijah Otieno', lastName: 'Ouma'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) UNWIND nodes(p)[1..-1] AS m RETURN m.firstName, m.lastName","MATCH (p1:Person {firstName: 'Kamel', lastName: 'Belaid'}), (p2:Person {firstName: 'Elijah', lastName: 'Otieno Ouma'})
+MATCH path = shortestPath((p1)-[:KNOWS*]-(p2))
+RETURN [n IN nodes(path)[1..-1] | n] AS intermediatePeople",empty_result,be_mat,tách sai họ tên nhiều chữ
+B3 zero-shot (120b),MH-12-01,multi_hop,,Which friends of Joseph Bose work for a company based in Japan?,"MATCH (:Person {firstName: 'Joseph', lastName: 'Bose'})-[:KNOWS]-(f:Person)-[:WORK_AT]->(:Company)-[:IS_LOCATED_IN]->(:Country {name: 'Japan'}) RETURN DISTINCT f.firstName, f.lastName","MATCH (j:Person {firstName: 'Joseph', lastName: 'Bose'})
+MATCH (j)-[:KNOWS]-(friend:Person)
+MATCH (friend)-[:WORK_AT]->(c:Company)
+MATCH (c)-[:IS_LOCATED_IN]->(country:Country {name: 'Japan'})
+RETURN friend.id AS friendId, friend.firstName AS firstName, friend.lastName AS lastName",wrong_result,cham_qua_chat,đúng tập người nhưng thiếu DISTINCT nên lặp dòng
+B3 zero-shot (120b),TM-12-01,temporal,,Which forums did Tom Cauvin join in January 2012?,"MATCH (f:Forum)-[m:HAS_MEMBER]->(:Person {firstName: 'Tom', lastName: 'Cauvin'}) WHERE m.joinDate.year = 2012 AND m.joinDate.month = 1 RETURN f.title","MATCH (p:Person {firstName: 'Tom', lastName: 'Cauvin'})- [hm:HAS_MEMBER]->(f:Forum)
+WHERE hm.joinDate >= datetime('2012-01-01T00:00:00') 
+  AND hm.joinDate <  datetime('2012-02-01T00:00:00')
+RETURN f.id AS forumId, f.title AS forumTitle",empty_result,model_sai,đảo chiều HAS_MEMBER
+B3 zero-shot (120b),LK-12-02,lookup,,"Which people belong to the forum ""Album 4 of Baby Yang""?","MATCH (:Forum {title: 'Album 4 of Baby Yang'})-[:HAS_MEMBER]->(p:Person) RETURN p.firstName, p.lastName","MATCH (f:Forum {title: ""Album 4 of Baby Yang""})<-[:HAS_MEMBER]-(p:Person)
+RETURN p.",execution_error,model_sai,đảo chiều HAS_MEMBER; 1 lượt lỗi cú pháp
+B3 zero-shot (120b),TM-12-02,temporal,,"In March 2012, which forums did Abay Ibrahim Kanapyanov become a member of?","MATCH (f:Forum)-[m:HAS_MEMBER]->(:Person {firstName: 'Abay Ibrahim', lastName: 'Kanapyanov'}) WHERE m.joinDate.year = 2012 AND m.joinDate.month = 3 RETURN f.title","MATCH (p:Person {firstName: 'Abay', lastName: 'Kanapyanov'})
+MATCH (f:Forum)-[r:HAS_MEMBER]->(p)
+WHERE r.joinDate >= datetime('2012-03-01T00:00:00')
+  AND r.joinDate < datetime('2012-04-01T00:00:00')
+RETURN f.title AS forumTitle, f.id AS forumId",empty_result,be_mat,thiếu tên đệm trong firstName
+B3 zero-shot (120b),AG-12-03,aggregation,,"Among the tags in the ""Comedian"" category, which one is attached to the largest number of posts (not counting comments)?","MATCH (:TagClass {name: 'Comedian'})<-[:HAS_TYPE]-(t:Tag)<-[:HAS_TAG]-(p:Post) RETURN t.name, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1","MATCH (tc:TagClass {name: 'Comedian'})
+MATCH (t:Tag)-[:HAS_TYPE]->(tc)
+MATCH (p:Post:Message)-[:HAS_TAG]->(t)
+RETURN t.name AS tag, count(p) AS postCount
+ORDER BY postCount DESC
+LIMIT 1",correct,model_sai,lỗi cú pháp: thiếu ngoặc quanh biến node (2/3 lượt)
+B3 zero-shot (120b),PA-12-03,path,,"How many people are exactly three friendship links away from Lena Nilsson, meaning their shortest friendship path to Lena Nilsson has exactly 3 links?","MATCH (p:Person {firstName: 'Lena', lastName: 'Nilsson'}) OPTIONAL MATCH (p)-[:KNOWS*1..2]-(x:Person) WITH p, collect(DISTINCT x) + [p] AS near MATCH (p)-[:KNOWS*3]-(f:Person) WHERE NOT f IN near RETURN count(DISTINCT f)","MATCH (l:Person {firstName: 'Lena', lastName: 'Nilsson'})
+MATCH (p:Person)
+WHERE p <> l
+MATCH p = shortestPath((l)-[:KNOWS*..3]-(p))
+WHERE length(p) = 3
+RETURN count(DISTINCT p) AS count",execution_error,model_sai,lỗi cú pháp: dùng lại tên biến p
+B3 zero-shot (120b),MH-12-04,multi_hop,,Who among Alvaro Araujo Castro's friends works at a company located in Papua New Guinea?,"MATCH (:Person {firstName: 'Alvaro', lastName: 'Araujo Castro'})-[:KNOWS]-(f:Person)-[:WORK_AT]->(:Company)-[:IS_LOCATED_IN]->(:Country {name: 'Papua_New_Guinea'}) RETURN DISTINCT f.firstName, f.lastName","MATCH (p:Person {firstName: 'Alvaro', lastName: 'Araujo Castro'})
+MATCH (p)-[:KNOWS]-(friend:Person)
+MATCH (friend)-[:WORK_AT]->(c:Company)
+MATCH (c)-[:IS_LOCATED_IN]->(country:Country {name: 'Papua New Guinea'})
+RETURN friend.id AS id, friend.firstName AS firstName, friend.lastName AS lastName",empty_result,be_mat,tên quốc gia thiếu dấu _
+B3 zero-shot (120b),LK-12-05,lookup,,"Which people belong to the forum ""Album 5 of Zhong Yang""?","MATCH (:Forum {title: 'Album 5 of Zhong Yang'})-[:HAS_MEMBER]->(p:Person) RETURN p.firstName, p.lastName","MATCH (f:Forum {title: ""Album 5 of Zhong Yang""})<-[:HAS_MEMBER|HAS_MODERATOR]-(p:Person)
+RETURN p.id AS personId, p.firstName, p.lastName",empty_result,model_sai,"ký tự lạ trong tên biến (2 lượt), đảo chiều HAS_MEMBER (1 lượt)"
+B3 zero-shot (120b),LK-12-06,lookup,,"Who has joined the forum ""Album 24 of Roger Jones""?","MATCH (:Forum {title: 'Album 24 of Roger Jones'})-[:HAS_MEMBER]->(p:Person) RETURN p.firstName, p.lastName","MATCH (f:Forum {title: ""Album 24 of Roger Jones""})-[:HAS_MEMBER {joinDate: joinDate}]->(p:Person)
+RETURN p.id AS personId, p.firstName, p.lastName, joinDate",execution_error,model_sai,lỗi cú pháp: biến trong map thuộc tính của quan hệ
+B3 zero-shot (120b),AG-12-06,aggregation,,"Which tag of the ""SoccerManager"" category appears on the most posts, comments excluded?","MATCH (:TagClass {name: 'SoccerManager'})<-[:HAS_TYPE]-(t:Tag)<-[:HAS_TAG]-(p:Post) RETURN t.name, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1","MATCH (tc:TagClass {name: ""SoccerManager""})<-[:HAS_TYPE]-(t:Tag)
+MATCH (p:Post:Message)-[:HAS_TAG]->t
+RETURN t.name AS tag, count(p) AS postCount
+ORDER BY postCount DESC
+LIMIT 1",execution_error,model_sai,lỗi cú pháp: thiếu ngoặc quanh biến node
+B3 zero-shot (120b),TM-12-06,temporal,,"In July 2010, which forums did Kamal Aziz become a member of?","MATCH (f:Forum)-[m:HAS_MEMBER]->(:Person {firstName: 'Kamal', lastName: 'Aziz'}) WHERE m.joinDate.year = 2010 AND m.joinDate.month = 7 RETURN f.title","MATCH (p:Person {firstName: 'Kamal', lastName: 'Aziz'})- [hm:HAS_MEMBER]->(f:Forum)
+WHERE hm.joinDate >= datetime('2010-07-01T00:00:00') AND hm.joinDate < datetime('2010-08-01T00:00:00')
+RETURN f.id AS forumId, f.title AS forumTitle",empty_result,model_sai,đảo chiều HAS_MEMBER
+B3 zero-shot (120b),LK-13-01,lookup,,In which year did Emilio Fernandez start working at Aero Caribbean?,"MATCH (:Person {firstName: 'Emilio', lastName: 'Fernandez'})-[w:WORK_AT]->(:Company {name: 'Aero_Caribbean'}) RETURN w.workFrom","MATCH (p:Person {firstName: 'Emilio', lastName: 'Fernandez'})-[r:WORK_AT]->(c:Company {name: 'Aero Caribbean'})
+RETURN r.workFrom AS startYear",empty_result,be_mat,tên công ty thiếu dấu _
+B3 zero-shot (120b),MH-13-01,multi_hop,,Who wrote the posts that Jacques Van Mau Ha has replied to directly with a comment?,"MATCH (:Person {firstName: 'Jacques Van Mau', lastName: 'Ha'})<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(a:Person) RETURN DISTINCT a.firstName, a.lastName","MATCH (j:Person {firstName: 'Jacques', lastName: 'Van Mau Ha'})
+MATCH (c:Comment)-[:HAS_CREATOR]->(j)
+MATCH (c)-[:REPLY_OF]->(p:Post)
+MATCH (p)-[:HAS_CREATOR]->(author:Person)
+RETURN DISTINCT author.id AS authorId, author.firstName AS firstName, author.lastName AS lastName",empty_result,be_mat,tách sai họ tên nhiều chữ
+B3 zero-shot (120b),PA-13-01,path,,"What is the length, in friendship links, of the shortest friendship path from Babar Malik to anyone else who studied at National University of Rosario?","MATCH (a:Person {firstName: 'Babar', lastName: 'Malik'}), (b:Person)-[:STUDY_AT]->(:University {name: 'National_University_of_Rosario'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d","MATCH (p:Person {firstName: 'Babar', lastName: 'Malik'})
+MATCH (uni:Organisation:University {name: 'National University of Rosario'})
+MATCH (target:Person)-[:STUDY_AT]->(uni)
+WHERE target <> p
+WITH p, collect(target) AS targets
+MATCH path = shortestPath((p)-[:KNOWS*..10]-(t))
+WHERE t IN targets
+RETURN length(path) AS shortestFriendshipLength
+ORDER BY shortestFriendshipLength ASC
+LIMIT 1",empty_result,be_mat,tên trường thiếu dấu _
+B3 zero-shot (120b),MH-13-02,multi_hop,,Whose posts has Albaye Papa Diouf commented on directly?,"MATCH (:Person {firstName: 'Albaye Papa', lastName: 'Diouf'})<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(a:Person) RETURN DISTINCT a.firstName, a.lastName","MATCH (alb:Person {firstName: ""Albaye"", lastName: ""Papa Diouf""})
+MATCH (c:Comment)-[:HAS_CREATOR]->(alb)
+MATCH (c)-[:REPLY_OF]->(post:Post)
+MATCH (post)-[:HAS_CREATOR]->(owner:Person)
+RETURN DISTINCT owner.id AS personId, owner.firstName AS firstName, owner.lastName AS lastName",empty_result,be_mat,tách sai họ tên nhiều chữ
+B3 zero-shot (120b),PA-13-02,path,,How many friendship links separate Abdoulaye Khouma Faye from the closest other person who attended University of Stuttgart?,"MATCH (a:Person {firstName: 'Abdoulaye Khouma', lastName: 'Faye'}), (b:Person)-[:STUDY_AT]->(:University {name: 'University_of_Stuttgart'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d","MATCH (p:Person {firstName: 'Abdoulaye', lastName: 'Khouma Faye'})
+MATCH (u:Organisation:University {name: 'University of Stuttgart'})
+MATCH (other:Person)-[:STUDY_AT]->(u)
+WHERE other <> p
+MATCH path = shortestPath((p)-[:KNOWS*..]-(other))
+RETURN min(length(path)) AS friendshipLinks",wrong_result,be_mat,tên trường thiếu dấu _
+B3 zero-shot (120b),LK-13-03,lookup,,In which year did Andrew Chung start working at Coastal Aviation?,"MATCH (:Person {firstName: 'Andrew', lastName: 'Chung'})-[w:WORK_AT]->(:Company {name: 'Coastal_Aviation'}) RETURN w.workFrom","MATCH (p:Person {firstName: 'Andrew', lastName: 'Chung'})-[r:WORK_AT]->(c:Company {name: 'Coastal Aviation'})
+RETURN r.workFrom.year AS year",empty_result,be_mat,tên công ty thiếu dấu _
+B3 zero-shot (120b),PA-13-03,path,,"What is the length, in friendship links, of the shortest friendship path from Leonid Makarova to anyone else who studied at AFDA, The South African School of Motion Picture Medium and Live Performance?","MATCH (a:Person {firstName: 'Leonid', lastName: 'Makarova'}), (b:Person)-[:STUDY_AT]->(:University {name: 'AFDA,_The_South_African_School_of_Motion_Picture_Medium_and_Live_Performance'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d","MATCH (p:Person {firstName: 'Leonid', lastName: 'Makarova'})
+MATCH (uni:Organisation:University {name: 'AFDA, The South African School of Motion Picture Medium and Live Performance'})
+MATCH (other:Person)-[:STUDY_AT]->(uni)
+WHERE other <> p
+MATCH path = allShortestPaths((p)-[:KNOWS*]-(other))
+RETURN length(path) AS shortestFriendshipLength
+ORDER BY shortestFriendshipLength ASC
+LIMIT 1",empty_result,be_mat,tên trường thiếu dấu _
+B3 zero-shot (120b),LK-13-04,lookup,,Since what year has Luigi Colombo been employed by Air One?,"MATCH (:Person {firstName: 'Luigi', lastName: 'Colombo'})-[w:WORK_AT]->(:Company {name: 'Air_One'}) RETURN w.workFrom","MATCH (p:Person {firstName: 'Luigi', lastName: 'Colombo'})-[:WORK_AT {workFrom: wf}]->(c:Company {name: 'Air One'})
+RETURN wf AS year",execution_error,be_mat,tên công ty thiếu dấu _; kèm lỗi cú pháp
+B3 zero-shot (120b),AG-13-04,aggregation,,"In total, how many likes did Mpeti Kanam's posts get, excluding likes on their comments?","MATCH (:Person {firstName: 'Mpeti', lastName: 'Kanam'})<-[:HAS_CREATOR]-(m:Post)<-[l:LIKES]-(:Person) RETURN count(l)","MATCH (person:Person {firstName: 'Mpeti', lastName: 'Kanam'})
+MATCH (post:Message:Post)-[:HAS_CREATOR]->person
+MATCH (liker:Person)-[l:LIKES]->post
+RETURN count(l) AS totalLikes",execution_error,model_sai,lỗi cú pháp: thiếu ngoặc quanh biến node (2/3 lượt)
+B3 zero-shot (120b),MH-13-04,multi_hop,,Whose posts has Wilhelm Engel commented on directly?,"MATCH (:Person {firstName: 'Wilhelm', lastName: 'Engel'})<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(a:Person) RETURN DISTINCT a.firstName, a.lastName","MATCH (wilhelm:Person {firstName: 'Wilhelm', lastName: 'Engel'})
+MATCH (c:Comment:Message)-[:HAS_CREATOR]->wilhelm
+MATCH (c)-[:REPLY_OF]->(post:Post:Message)
+MATCH (post)-[:HAS_CREATOR]->(author:Person)
+RETURN DISTINCT author.id AS authorId, author.firstName AS firstName, author.lastName AS lastName",execution_error,model_sai,lỗi cú pháp: thiếu ngoặc quanh biến node
+B3 zero-shot (120b),PA-13-04,path,,How many friendship links separate Ken Kobayashi from the closest other person who attended Fluminense Federal University?,"MATCH (a:Person {firstName: 'Ken', lastName: 'Kobayashi'}), (b:Person)-[:STUDY_AT]->(:University {name: 'Fluminense_Federal_University'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d","MATCH (p:Person {firstName: ""Ken"", lastName: ""Kobayashi""})
+MATCH (uni:Organisation:University {name: ""Fluminense Federal University""})
+MATCH (other:Person)-[:STUDY_AT]->(uni)
+WHERE other <> p
+MATCH path = shortestPath((p)-[:KNOWS*]-(other))
+RETURN length(path) AS friendshipLinks
+LIMIT 1",empty_result,be_mat,tên trường thiếu dấu _
+B3 zero-shot (120b),TM-13-04,temporal,,"Which year saw Ludwig Fuchs publish the largest number of posts, comments excluded?","MATCH (:Person {firstName: 'Ludwig', lastName: 'Fuchs'})<-[:HAS_CREATOR]-(p:Post) RETURN p.creationDate.year AS year, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1","MATCH (post:Post:Message)-[:HAS_CREATOR]->(p:Person {firstName: ""Ludwig"", lastName: ""Fuchs""})
+WITH post.creationDate.year AS year, count(*) AS cnt
+ORDER BY cnt DESC
+LIMIT 1
+RETURN year",correct,model_sai,đảo chiều HAS_CREATOR (2/3 lượt)
+B3 zero-shot (120b),LK-13-05,lookup,,In which year did Gabriel Gonzalez start working at Líneas Aéreas Suramericanas?,"MATCH (:Person {firstName: 'Gabriel', lastName: 'Gonzalez'})-[w:WORK_AT]->(:Company {name: 'Líneas_Aéreas_Suramericanas'}) RETURN w.workFrom","MATCH (p:Person {firstName: ""Gabriel"", lastName: ""Gonzalez""})-[r:WORK_AT]->(c:Company {name: ""Líneas Aéreas Suramericanas""})
+RETURN r.workFrom.year AS year",empty_result,be_mat,tên công ty thiếu dấu _
+B3 zero-shot (120b),PA-13-05,path,,"What is the length, in friendship links, of the shortest friendship path from Paolo Colombo to anyone else who studied at Strathmore University?","MATCH (a:Person {firstName: 'Paolo', lastName: 'Colombo'}), (b:Person)-[:STUDY_AT]->(:University {name: 'Strathmore_University'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d","MATCH (p:Person {firstName: 'Paolo', lastName: 'Colombo'})
+MATCH (uni:Organisation:University {name: 'Strathmore University'})
+MATCH (s:Person)-[:STUDY_AT]->(uni)
+WHERE s <> p
+MATCH path = shortestPath((p)-[:KNOWS*]-(s))
+RETURN min(length(path)) AS shortestFriendshipLength",wrong_result,be_mat,tên trường thiếu dấu _
+B3 zero-shot (120b),LK-13-06,lookup,,Since what year has Sanjay Bose been employed by Air India?,"MATCH (:Person {firstName: 'Sanjay', lastName: 'Bose'})-[w:WORK_AT]->(:Company {name: 'Air_India'}) RETURN w.workFrom","MATCH (p:Person {firstName: 'Sanjay', lastName: 'Bose'})-[r:WORK_AT]->(c:Company {name: 'Air India'})
+RETURN r.workFrom AS year",empty_result,be_mat,tên công ty thiếu dấu _
+B3 zero-shot (120b),PA-13-06,path,,How many friendship links separate Jack Evans from the closest other person who attended Anhui University of Science and Technology?,"MATCH (a:Person {firstName: 'Jack', lastName: 'Evans'}), (b:Person)-[:STUDY_AT]->(:University {name: 'Anhui_University_of_Science_and_Technology'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d","MATCH (jack:Person {firstName: 'Jack', lastName: 'Evans'}),
+      (target:Person)-[:STUDY_AT]->(uni:Organisation:University {name: 'Anhui University of Science and Technology'})
+WHERE jack <> target
+MATCH p = shortestPath((jack)-[:KNOWS*..]-(target))
+RETURN length(p) AS friendshipHops
+ORDER BY friendshipHops ASC
+LIMIT 1",empty_result,be_mat,tên trường thiếu dấu _
+B3 zero-shot (120b),AG-14-01,aggregation,,"Among the people who live in Rạch Giá, what is the largest number of friends that any one of them has?","MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Rạch_Giá'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)","MATCH (city:City {name: ""Rạch Giá""})<-[:IS_LOCATED_IN]-(p:Person)
+OPTIONAL MATCH (p)-[:KNOWS]->(friend:Person)
+WITH p, count(friend) AS friendCount
+RETURN max(friendCount) AS maxFriendCount",wrong_result,be_mat,tên thành phố thiếu dấu _
+B3 zero-shot (120b),AG-14-02,aggregation,,What is the highest friend count of a single person living in Osorno?,"MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Osorno'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)","MATCH (c:City {name: 'Osorno'})
+MATCH (p:Person)-[:IS_LOCATED_IN]->(c)
+OPTIONAL MATCH (p)-[:KNOWS]-(f:Person)
+WITH p, count(DISTINCT f) AS friendCount
+RETURN max(friendCount) AS highestFriendCount",correct,model_sai,"size() trên pattern, cú pháp cũ (2/3 lượt)"
+B3 zero-shot (120b),PA-14-02,path,,Which of Abdoulatifou Aly and Oleg Bazayev has a shorter friendship path (fewer links) to Sam Hsu?,"MATCH (a:Person {firstName: 'Sam', lastName: 'Hsu'}), (x:Person) WHERE (x.firstName = 'Abdoulatifou' AND x.lastName = 'Aly') OR (x.firstName = 'Oleg' AND x.lastName = 'Bazayev') MATCH p = shortestPath((a)-[:KNOWS*]-(x)) RETURN x.firstName, x.lastName ORDER BY length(p) LIMIT 1","MATCH (a:Person {firstName: 'Abdoulatifou', lastName: 'Aly'}),
+      (b:Person {firstName: 'Oleg', lastName: 'Bazayev'}),
+      (s:Person {firstName: 'Sam', lastName: 'Hsu'})
+MATCH pA = shortestPath((a)-[:KNOWS*]-(s))
+MATCH pB = shortestPath((b)-[:KNOWS*]-(s))
+WITH a, b, s,
+     length(pA) AS lenA,
+     length(pB) AS lenB,
+     CASE
+         WHEN lenA < lenB THEN a.firstName + ' ' + a.lastName
+         WHEN lenB < lenA THEN b.firstName + ' ' + b.lastName
+         ELSE 'Tie'
+     END AS shorterFriendshipPathPerson
+RETURN shorterFriendshipPathPerson, lenA, lenB",execution_error,model_sai,lỗi cú pháp: biến chưa khai báo (2/3 lượt)
+B3 zero-shot (120b),AG-14-03,aggregation,,"Among the people who live in Lusaka, what is the largest number of friends that any one of them has?","MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Lusaka'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)","MATCH (c:City {name: 'Lusaka'})
+MATCH (p:Person)-[:IS_LOCATED_IN]->(c)
+OPTIONAL MATCH (p)-[:KNOWS]->(f:Person)
+WITH p, count(DISTINCT f) AS friendCount
+RETURN max(friendCount) AS maxFriends",wrong_result,model_sai,KNOWS có chiều nên thiếu bạn
+B3 zero-shot (120b),MH-14-03,multi_hop,,Which friends of Dawa Dolma Jia have never liked any post or comment written by Dawa Dolma Jia?,"MATCH (p:Person {firstName: 'Dawa Dolma', lastName: 'Jia'})-[:KNOWS]-(f:Person) WHERE NOT EXISTS { (f)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(p) } RETURN DISTINCT f.firstName, f.lastName","MATCH (d:Person {firstName: 'Dawa', lastName: 'Dolma Jia'})
+MATCH (d)-[:KNOWS]-(f:Person)
+WHERE NOT (f)-[:LIKES]->(:Post:Message)-[:HAS_CREATOR]->(d)
+  AND NOT (f)-[:LIKES]->(:Comment:Message)-[:HAS_CREATOR]->(d)
+RETURN f.id AS friendId, f.firstName, f.lastName",empty_result,be_mat,tách sai họ tên nhiều chữ
+B3 zero-shot (120b),TM-14-03,temporal,,How many of Carey Nyambe Mulenga's friends joined the network before Carey Nyambe Mulenga did?,"MATCH (p:Person {firstName: 'Carey', lastName: 'Nyambe Mulenga'})-[:KNOWS]-(f:Person) WHERE f.creationDate < p.creationDate RETURN count(DISTINCT f)","MATCH (c:Person {firstName: 'Carey', lastName: 'Mulenga'})
+MATCH (c)-[:KNOWS]-(friend:Person)
+WHERE friend.creationDate < c.creationDate
+RETURN count(DISTINCT friend) AS friendsJoinedBefore",wrong_result,be_mat,tách sai họ tên nhiều chữ
+B3 zero-shot (120b),AG-14-04,aggregation,,What is the highest friend count of a single person living in Larkana District?,"MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Larkana_District'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)","MATCH (p:Person)-[:IS_LOCATED_IN]->(c:City {name: 'Larkana District'})
+OPTIONAL MATCH (p)-[:KNOWS]->(friend:Person)
+WITH p, count(DISTINCT friend) AS friendCount
+ORDER BY friendCount DESC
+LIMIT 1
+RETURN friendCount",empty_result,be_mat,tên thành phố thiếu dấu _
+B3 zero-shot (120b),TM-14-04,temporal,,"Among the friends of Hoang Yen Ha, how many created their account earlier than Hoang Yen Ha?","MATCH (p:Person {firstName: 'Hoang Yen', lastName: 'Ha'})-[:KNOWS]-(f:Person) WHERE f.creationDate < p.creationDate RETURN count(DISTINCT f)","MATCH (p:Person)
+WHERE p.firstName = 'Hoang' AND p.lastName = 'Yen Ha'
+MATCH (p)-[:KNOWS]-(f:Person)
+WHERE f.creationDate < p.creationDate
+RETURN count(DISTINCT f) AS friendCount",wrong_result,be_mat,tách sai họ tên nhiều chữ
+B3 zero-shot (120b),LK-14-05,lookup,,Which universities are located in the city of El Mourouj?,MATCH (u:University)-[:IS_LOCATED_IN]->(:City {name: 'El_Mourouj'}) RETURN u.name,"MATCH (c:City {name: 'El Mourouj'})
+MATCH (u:Organisation:University)-[:IS_LOCATED_IN]->(c)
+RETURN u.name AS university_name, u.id AS university_id",empty_result,be_mat,tên thành phố thiếu dấu _
+B3 zero-shot (120b),AG-14-05,aggregation,,"Among the people who live in Diamantina, what is the largest number of friends that any one of them has?","MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Diamantina'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)","MATCH (c:City {name: 'Diamantina'})
+MATCH (p:Person)-[:IS_LOCATED_IN]->(c)
+WITH p, size((p)-[:KNOWS]-()) AS friendsCount
+RETURN max(friendsCount) AS maxFriends",execution_error,model_sai,"size() trên pattern, cú pháp cũ"
+B3 zero-shot (120b),AG-14-06,aggregation,,What is the highest friend count of a single person living in Móng Cái?,"MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Móng_Cái'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)","MATCH (c:City {name: ""Móng Cái""})<-[:IS_LOCATED_IN]-(p:Person)
+WITH p, size((p)-[:KNOWS]-()) AS friendCount
+RETURN max(friendCount) AS highestFriendCount",execution_error,be_mat,tên thành phố thiếu dấu _; kèm lỗi cú pháp size()
+B3 zero-shot (120b),MH-14-06,multi_hop,,Who among Rafael Fernández's friends has never liked a single post or comment by Rafael Fernández?,"MATCH (p:Person {firstName: 'Rafael', lastName: 'Fernández'})-[:KNOWS]-(f:Person) WHERE NOT EXISTS { (f)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(p) } RETURN DISTINCT f.firstName, f.lastName","MATCH (r:Person {firstName: 'Rafael', lastName: 'Fernández'})
+MATCH (r)-[:KNOWS]-(friend:Person)
+WHERE NOT (friend)-[:LIKES]->(:Message)<-[:HAS_CREATOR]-(r)
+RETURN DISTINCT friend.id AS friendId, friend.firstName, friend.lastName",wrong_result,model_sai,đảo chiều HAS_CREATOR trong điều kiện NOT nên trả mọi bạn
+B3 zero-shot (120b),TM-15-01,temporal,,"How many posts (not counting comments) tagged ""George Gershwin"" were created between the start of June 2010 and the end of August 2010?",MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: 'George_Gershwin'}) WHERE p.creationDate.year = 2010 AND p.creationDate.month >= 6 AND p.creationDate.month <= 8 RETURN count(DISTINCT p),"MATCH (p:Post:Message)-[:HAS_TAG]->(t:Tag {name: ""George Gershwin""})
+WHERE p.creationDate >= datetime('2010-06-01T00:00:00')
+  AND p.creationDate <= datetime('2010-08-31T23:59:59')
+RETURN count(p) AS postCount",wrong_result,be_mat,tên tag thiếu dấu _
+B3 zero-shot (120b),TM-15-02,temporal,,"From the beginning of October 2011 to the end of December 2011, how many posts with the tag ""Dr. Dre"" were published, comments excluded?",MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: 'Dr._Dre'}) WHERE p.creationDate.year = 2011 AND p.creationDate.month >= 10 AND p.creationDate.month <= 12 RETURN count(DISTINCT p),"MATCH (p:Post:Message)-[:HAS_TAG]->(t:Tag {name: ""Dr. Dre""})
+WHERE p.creationDate >= datetime('2011-10-01T00:00:00')
+  AND p.creationDate <= datetime('2011-12-31T23:59:59')
+RETURN count(p) AS postCount",wrong_result,be_mat,tên tag thiếu dấu _
+B3 zero-shot (120b),TM-15-04,temporal,,"From the beginning of April 2011 to the end of June 2011, how many posts with the tag ""Trinidad and Tobago"" were published, comments excluded?",MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: 'Trinidad_and_Tobago'}) WHERE p.creationDate.year = 2011 AND p.creationDate.month >= 4 AND p.creationDate.month <= 6 RETURN count(DISTINCT p),"MATCH (p:Post:Message)-[:HAS_TAG]->(t:Tag {name: ""Trinidad and Tobago""})
+WHERE p.creationDate >= datetime('2011-04-01T00:00:00')
+  AND p.creationDate <= datetime('2011-06-30T23:59:59')
+RETURN count(p) AS postCount",wrong_result,be_mat,tên tag thiếu dấu _
+B3 zero-shot (120b),PA-15-05,path,,"Chris Michie and Eric Mettacara both live in Burma. If the path may only pass through people who also live in Burma, how many friendship links does the shortest friendship path between them have?","MATCH (a:Person {firstName: 'Chris', lastName: 'Michie'}), (b:Person {firstName: 'Eric', lastName: 'Mettacara'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WHERE all(n IN nodes(p) WHERE EXISTS { (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Burma'}) }) RETURN length(p)","MATCH (p1:Person {firstName: 'Chris', lastName: 'Michie'})-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Burma'}),
+      (p2:Person {firstName: 'Eric', lastName: 'Mettacara'})-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Burma'})
+MATCH path = shortestPath((p1)-[:KNOWS*]-(p2))
+WHERE ALL(node IN nodes(path) 
+          WHERE (node)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Burma'}))
+RETURN length(path) AS friendshipLinks",empty_result,model_sai,hai pattern cùng MATCH không được dùng chung quan hệ IS_PART_OF nên không khớp (2/3 lượt)
+B3 zero-shot (120b),TM-15-05,temporal,,"How many posts (not counting comments) tagged ""Queen Victoria"" were created between the start of September 2010 and the end of November 2010?",MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: 'Queen_Victoria'}) WHERE p.creationDate.year = 2010 AND p.creationDate.month >= 9 AND p.creationDate.month <= 11 RETURN count(DISTINCT p),"MATCH (p:Post:Message)-[:HAS_TAG]->(t:Tag {name: ""Queen Victoria""})
+WHERE p.creationDate >= datetime('2010-09-01T00:00:00')
+  AND p.creationDate <= datetime('2010-11-30T23:59:59')
+RETURN count(p) AS postCount",wrong_result,be_mat,tên tag thiếu dấu _
+B3 zero-shot (120b),PA-15-06,path,,"Gordon Calvert and Chris du Preez both live in South Africa. Considering only friendship paths on which every person lives in South Africa, what is the length (number of links) of the shortest one between them?","MATCH (a:Person {firstName: 'Gordon', lastName: 'Calvert'}), (b:Person {firstName: 'Chris', lastName: 'du Preez'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WHERE all(n IN nodes(p) WHERE EXISTS { (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'South_Africa'}) }) RETURN length(p)","MATCH (p1:Person {firstName: 'Gordon', lastName: 'Calvert'})-[:IS_LOCATED_IN]->(:Place:City)-[:IS_PART_OF*0..]->(:Place:Country {name: 'South Africa'}),
+      (p2:Person {firstName: 'Chris', lastName: 'du Preez'})-[:IS_LOCATED_IN]->(:Place:City)-[:IS_PART_OF*0..]->(:Place:Country {name: 'South Africa'})
+MATCH p = shortestPath((p1)-[:KNOWS*]-(p2))
+WHERE ALL(person IN nodes(p) WHERE (person)-[:IS_LOCATED_IN]->(:Place:City)-[:IS_PART_OF*0..]->(:Place:Country {name: 'South Africa'}))
+RETURN length(p) AS shortestLength",empty_result,be_mat,tên quốc gia thiếu dấu _
+B3 zero-shot (120b),TM-15-06,temporal,,"From the beginning of January 2011 to the end of March 2011, how many posts with the tag ""James Cook"" were published, comments excluded?",MATCH (p:Post)-[:HAS_TAG]->(:Tag {name: 'James_Cook'}) WHERE p.creationDate.year = 2011 AND p.creationDate.month >= 1 AND p.creationDate.month <= 3 RETURN count(DISTINCT p),"MATCH (p:Post:Message)-[:HAS_TAG]->(t:Tag {name: ""James Cook""})
+WHERE p.creationDate >= datetime('2011-01-01T00:00:00')
+  AND p.creationDate <= datetime('2011-03-31T23:59:59')
+RETURN count(p) AS postCount",wrong_result,be_mat,tên tag thiếu dấu _
+B3 zero-shot (120b),PA-13-Z01,path,zero,"What is the length, in friendship links, of the shortest friendship path from Camila Filho to anyone else who studied at Royal University of Agriculture, Cambodia?","MATCH (a:Person {firstName: 'Camila', lastName: 'Filho'}), (b:Person)-[:STUDY_AT]->(:University {name: 'Royal_University_of_Agriculture,_Cambodia'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d","MATCH (p:Person {firstName: 'Camila', lastName: 'Filho'}), 
+      (u:Organisation:University {name: 'Royal University of Agriculture, Cambodia'}), 
+      (other:Person)-[:STUDY_AT]->(u)
+WHERE other <> p
+WITH p, other
+MATCH pth = shortestPath((p)-[:KNOWS*..]-(other))
+RETURN length(pth) AS friendshipLength
+ORDER BY friendshipLength ASC
+LIMIT 1",correct,cham_qua_chat,trả một dòng null thay vì không có dòng; tên trường cũng thiếu dấu _
+Đầy đủ A+B+C+D (20b),TM-11-01,temporal,,How many posts (not counting comments) did Jharana Bajracharya Rashid Shrestha like in 2010?,"MATCH (:Person {firstName: 'Jharana Bajracharya Rashid', lastName: 'Shrestha'})-[l:LIKES]->(m:Post) WHERE l.creationDate.year = 2010 RETURN count(DISTINCT m)","MATCH (p:Person {firstName: 'Jharana Bajracharya Rashid', lastName: 'Shrestha'})-[:LIKES]->(post:Post)
+WHERE post.creationDate.year = 2010
+RETURN count(DISTINCT post) AS total",wrong_result,model_sai,lọc theo năm tạo bài thay vì năm bấm thích (2/3 lượt)
+Đầy đủ A+B+C+D (20b),AG-12-01,aggregation,,"Among the tags in the ""BaseballPlayer"" category, which one is attached to the largest number of posts (not counting comments)?","MATCH (:TagClass {name: 'BaseballPlayer'})<-[:HAS_TYPE]-(t:Tag)<-[:HAS_TAG]-(p:Post) RETURN t.name, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1","MATCH (t:Tag)-[:HAS_TYPE]->(tc:TagClass {name: 'BaseballPlayer'})
+MATCH (t)-[:HAS_TAG]->(p:Post)
+RETURN t.name AS tagName, count(DISTINCT p) AS postCount
+ORDER BY postCount DESC
+LIMIT 1",empty_result,model_sai,đảo chiều HAS_TAG (2/3 lượt)
+Đầy đủ A+B+C+D (20b),LK-12-03,lookup,,"Who has joined the forum ""Album 6 of Lev Kuzmina""?","MATCH (:Forum {title: 'Album 6 of Lev Kuzmina'})-[:HAS_MEMBER]->(p:Person) RETURN p.firstName, p.lastName","MATCH (f:Forum {title: 'Album 6 of Lev Kuzmina'})<-[:HAS_MEMBER]-(p:Person)
+RETURN DISTINCT p.firstName, p.lastName",empty_result,model_sai,đảo chiều HAS_MEMBER (2/3 lượt)
+Đầy đủ A+B+C+D (20b),TM-12-04,temporal,,"In April 2011, which forums did Peter Taylor become a member of?","MATCH (f:Forum)-[m:HAS_MEMBER]->(:Person {firstName: 'Peter', lastName: 'Taylor'}) WHERE m.joinDate.year = 2011 AND m.joinDate.month = 4 RETURN f.title","MATCH (p:Person {firstName: 'Peter', lastName: 'Taylor'})-[r:HAS_MEMBER]->(f:Forum)
+WHERE r.joinDate.year = 2011 AND r.joinDate.month = 4
+RETURN f.title",empty_result,model_sai,đảo chiều HAS_MEMBER (2/3 lượt)
+Đầy đủ A+B+C+D (20b),AG-12-05,aggregation,,"Among the tags in the ""AmericanFootballPlayer"" category, which one is attached to the largest number of posts (not counting comments)?","MATCH (:TagClass {name: 'AmericanFootballPlayer'})<-[:HAS_TYPE]-(t:Tag)<-[:HAS_TAG]-(p:Post) RETURN t.name, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1","MATCH (tc:TagClass {name: 'AmericanFootballPlayer'})<-[:HAS_TYPE]-(t:Tag)-[:HAS_TAG]->(p:Post)
+RETURN t.name AS tag, count(DISTINCT p) AS posts
+ORDER BY posts DESC
+LIMIT 1",empty_result,model_sai,đảo chiều HAS_TAG (2/3 lượt)
+Đầy đủ A+B+C+D (20b),AG-12-06,aggregation,,"Which tag of the ""SoccerManager"" category appears on the most posts, comments excluded?","MATCH (:TagClass {name: 'SoccerManager'})<-[:HAS_TYPE]-(t:Tag)<-[:HAS_TAG]-(p:Post) RETURN t.name, count(DISTINCT p) AS n ORDER BY n DESC LIMIT 1","MATCH (t:Tag)-[:HAS_TYPE]->(tc:TagClass {name: 'SoccerManager'})<-[:HAS_TAG]-(p:Post)
+RETURN t.name AS tagName, count(DISTINCT p) AS postCount
+ORDER BY postCount DESC
+LIMIT 1",empty_result,model_sai,nối HAS_TAG vào TagClass thay vì Tag (2/3 lượt)
+Đầy đủ A+B+C+D (20b),AG-13-01,aggregation,,How many likes in total have the posts written by Mee Vongvichit received (not counting likes on comments)?,"MATCH (:Person {firstName: 'Mee', lastName: 'Vongvichit'})<-[:HAS_CREATOR]-(m:Post)<-[l:LIKES]-(:Person) RETURN count(l)","MATCH (p:Person {firstName:'Mee', lastName:'Vongvichit'})<-[:HAS_CREATOR]-(post:Post)<-[:LIKES]-(liker:Person)
+RETURN count(DISTINCT liker) AS totalLikes",wrong_result,model_sai,đếm số người thích (DISTINCT) thay vì số lượt thích (2/3 lượt)
+Đầy đủ A+B+C+D (20b),AG-13-02,aggregation,,"In total, how many likes did Rudolf Engel's posts get, excluding likes on their comments?","MATCH (:Person {firstName: 'Rudolf', lastName: 'Engel'})<-[:HAS_CREATOR]-(m:Post)<-[l:LIKES]-(:Person) RETURN count(l)","MATCH (p:Person {firstName:'Rudolf', lastName:'Engel'})-[:HAS_CREATOR]->(post:Post)
+MATCH (liker:Person)-[l:LIKES]->(post)
+RETURN count(DISTINCT l) AS totalLikes",wrong_result,model_sai,đảo chiều HAS_CREATOR
+Đầy đủ A+B+C+D (20b),AG-13-04,aggregation,,"In total, how many likes did Mpeti Kanam's posts get, excluding likes on their comments?","MATCH (:Person {firstName: 'Mpeti', lastName: 'Kanam'})<-[:HAS_CREATOR]-(m:Post)<-[l:LIKES]-(:Person) RETURN count(l)","MATCH (p:Person {firstName:'Mpeti', lastName:'Kanam'})-[:HAS_CREATOR]->(post:Post)
+MATCH (liker:Person)-[:LIKES]->(post)
+RETURN count(liker) AS totalLikes",wrong_result,model_sai,đảo chiều HAS_CREATOR
+Đầy đủ A+B+C+D (20b),MH-13-04,multi_hop,,Whose posts has Wilhelm Engel commented on directly?,"MATCH (:Person {firstName: 'Wilhelm', lastName: 'Engel'})<-[:HAS_CREATOR]-(:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(a:Person) RETURN DISTINCT a.firstName, a.lastName","MATCH (eng:Person {firstName: 'Wilhelm', lastName: 'Engel'})-[:LIKES]->(c:Comment)-[:REPLY_OF]->(post:Post)
+MATCH (post)-[:HAS_CREATOR]->(creator:Person)
+RETURN DISTINCT creator.firstName, creator.lastName",wrong_result,model_sai,dùng LIKES thay vì HAS_CREATOR: lấy comment người đó thích chứ không phải comment người đó viết
+Đầy đủ A+B+C+D (20b),AG-14-01,aggregation,,"Among the people who live in Rạch Giá, what is the largest number of friends that any one of them has?","MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Rạch_Giá'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)","MATCH (p:Person)-[:IS_LOCATED_IN]->(c:City {name:'Rạch_Giá'})
+WITH p, size((p)-[:KNOWS]-(f)) AS friendCount
+RETURN max(friendCount) AS maxFriends",execution_error,model_sai,lỗi cú pháp: pattern expression trong size() hoặc count() (2/3 lượt)
+Đầy đủ A+B+C+D (20b),MH-14-03,multi_hop,,Which friends of Dawa Dolma Jia have never liked any post or comment written by Dawa Dolma Jia?,"MATCH (p:Person {firstName: 'Dawa Dolma', lastName: 'Jia'})-[:KNOWS]-(f:Person) WHERE NOT EXISTS { (f)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(p) } RETURN DISTINCT f.firstName, f.lastName","MATCH (d:Person {firstName: 'Dawa', lastName: 'Jia'})-[:KNOWS]-(f:Person)
+WHERE NOT EXISTS( (f)-[:LIKES]->(:Message)-[:HAS_CREATOR]->(d) )
+RETURN DISTINCT f.firstName, f.lastName",empty_result,be_mat,thiếu tên đệm trong firstName dù (B) đã gợi ý đúng (2/3 lượt)
+Đầy đủ A+B+C+D (20b),AG-14-05,aggregation,,"Among the people who live in Diamantina, what is the largest number of friends that any one of them has?","MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Diamantina'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)","MATCH (p:Person)-[:IS_LOCATED_IN]->(c:City {name:'Diamantina'})
+WITH p, size((p)-[:KNOWS]-()) AS friendCount
+RETURN max(friendCount) AS maxFriends",execution_error,model_sai,lỗi cú pháp: pattern expression trong size()
+Đầy đủ A+B+C+D (20b),AG-14-06,aggregation,,What is the highest friend count of a single person living in Móng Cái?,"MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Móng_Cái'}) OPTIONAL MATCH (p)-[:KNOWS]-(f:Person) WITH p, count(DISTINCT f) AS friends RETURN max(friends)","MATCH (p:Person)-[:IS_LOCATED_IN]->(:City {name: 'Móng_Cái'})
+OPTIONAL MATCH (p)-[:KNOWS]-(f:Person)
+WITH p, count(DISTINCT f) AS friendCount
+RETURN max(friendCount) AS highestFriendCount",correct,model_sai,lỗi cú pháp: pattern expression trong size() (2/3 lượt)
+Đầy đủ A+B+C+D (20b),AG-15-01,aggregation,,How many people living in England have never written a single post or comment?,MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'England'}) WHERE NOT EXISTS { (p)<-[:HAS_CREATOR]-(:Message) } RETURN count(DISTINCT p),"MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'England'})
+WHERE NOT EXISTS((p)-[:HAS_CREATOR]->(:Post)) AND NOT EXISTS((p)-[:HAS_CREATOR]->(:Comment))
+RETURN count(DISTINCT p) AS total",wrong_result,model_sai,đảo chiều HAS_CREATOR trong điều kiện NOT nên đếm cả người đã viết bài
+Đầy đủ A+B+C+D (20b),MH-15-01,multi_hop,,Which tag is attached to the largest number of posts (not counting comments) written by Moses Znaimer's friends?,"MATCH (:Person {firstName: 'Moses', lastName: 'Znaimer'})-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(m:Post)-[:HAS_TAG]->(t:Tag) RETURN t.name, count(DISTINCT m) AS n ORDER BY n DESC LIMIT 1","MATCH (m:Person {firstName: 'Moses', lastName: 'Znaimer'})
+MATCH (m)-[:KNOWS]-(f:Person)
+MATCH (post:Post)-[:HAS_CREATOR]->(f)
+MATCH (post)-[:HAS_TAG]->(t:Tag)
+RETURN t.name AS tag, count(DISTINCT post) AS totalPosts
+ORDER BY totalPosts DESC
+LIMIT 1",correct,model_sai,đảo chiều HAS_CREATOR (2/3 lượt)
+Đầy đủ A+B+C+D (20b),AG-15-02,aggregation,,What is the number of people who live in Madagascar and have never created any post or comment?,MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Madagascar'}) WHERE NOT EXISTS { (p)<-[:HAS_CREATOR]-(:Message) } RETURN count(DISTINCT p),"MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'Madagascar'})
+WHERE NOT EXISTS( (p)<-[:HAS_CREATOR]-(:Post) ) AND NOT EXISTS( (p)<-[:HAS_CREATOR]-(:Comment) )
+RETURN count(DISTINCT p) AS total",correct,model_sai,đảo chiều HAS_CREATOR trong điều kiện NOT nên đếm cả người đã viết bài (2/3 lượt)
+Đầy đủ A+B+C+D (20b),MH-15-02,multi_hop,,"Across all posts by friends of Ida Kawawa, comments excluded, which tag appears on the most posts?","MATCH (:Person {firstName: 'Ida', lastName: 'Kawawa'})-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(m:Post)-[:HAS_TAG]->(t:Tag) RETURN t.name, count(DISTINCT m) AS n ORDER BY n DESC LIMIT 1","MATCH (id:Person {firstName:'Ida', lastName:'Kawawa'})-[:KNOWS]-(friend:Person)-[:HAS_CREATOR]->(post:Post)-[:HAS_TAG]->(tag:Tag)
+RETURN tag.name AS tagName, count(DISTINCT post) AS postCount
+ORDER BY postCount DESC
+LIMIT 1",empty_result,model_sai,đảo chiều HAS_CREATOR
+Đầy đủ A+B+C+D (20b),MH-15-03,multi_hop,,Which tag is attached to the largest number of posts (not counting comments) written by Lukwesa Dogg's friends?,"MATCH (:Person {firstName: 'Lukwesa', lastName: 'Dogg'})-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(m:Post)-[:HAS_TAG]->(t:Tag) RETURN t.name, count(DISTINCT m) AS n ORDER BY n DESC LIMIT 1","MATCH (p:Person {firstName:'Lukwesa', lastName:'Dogg'})-[:KNOWS]-(friend:Person)
+MATCH (friend)-[:HAS_CREATOR]->(post:Post)
+MATCH (post)-[:HAS_TAG]->(tag:Tag)
+RETURN tag.name AS tagName, count(DISTINCT post) AS postCount
+ORDER BY postCount DESC
+LIMIT 1",empty_result,model_sai,đảo chiều HAS_CREATOR
+Đầy đủ A+B+C+D (20b),MH-15-04,multi_hop,,"Across all posts by friends of Isabel Perez, comments excluded, which tag appears on the most posts?","MATCH (:Person {firstName: 'Isabel', lastName: 'Perez'})-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(m:Post)-[:HAS_TAG]->(t:Tag) RETURN t.name, count(DISTINCT m) AS n ORDER BY n DESC LIMIT 1","MATCH (p:Person {firstName:'Isabel', lastName:'Perez'})-[:KNOWS]-(f:Person)-[:HAS_CREATOR]->(post:Post)-[:HAS_TAG]->(t:Tag)
+RETURN t.name AS tag, count(DISTINCT post) AS total
+ORDER BY total DESC
+LIMIT 1",empty_result,model_sai,đảo chiều HAS_CREATOR
+Đầy đủ A+B+C+D (20b),AG-15-06,aggregation,,What is the number of people who live in China and have never created any post or comment?,MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'China'}) WHERE NOT EXISTS { (p)<-[:HAS_CREATOR]-(:Message) } RETURN count(DISTINCT p),"MATCH (p:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'China'})
+WHERE NOT (p)<-[:HAS_CREATOR]-(:Message)
+RETURN count(DISTINCT p) AS total",correct,model_sai,đảo chiều HAS_CREATOR trong điều kiện NOT nên đếm cả người đã viết bài (2/3 lượt)
+Đầy đủ A+B+C+D (20b),MH-15-06,multi_hop,,"Across all posts by friends of Kurt Hansen, comments excluded, which tag appears on the most posts?","MATCH (:Person {firstName: 'Kurt', lastName: 'Hansen'})-[:KNOWS]-(:Person)<-[:HAS_CREATOR]-(m:Post)-[:HAS_TAG]->(t:Tag) RETURN t.name, count(DISTINCT m) AS n ORDER BY n DESC LIMIT 1","MATCH (k:Person {firstName:'Kurt', lastName:'Hansen'})-[:KNOWS]-(f:Person)-[:HAS_CREATOR]->(p:Post)-[:HAS_TAG]->(t:Tag)
+RETURN t.name AS tag, count(DISTINCT p) AS total
+ORDER BY total DESC
+LIMIT 1",empty_result,model_sai,đảo chiều HAS_CREATOR
+Đầy đủ A+B+C+D (20b),PA-15-06,path,,"Gordon Calvert and Chris du Preez both live in South Africa. Considering only friendship paths on which every person lives in South Africa, what is the length (number of links) of the shortest one between them?","MATCH (a:Person {firstName: 'Gordon', lastName: 'Calvert'}), (b:Person {firstName: 'Chris', lastName: 'du Preez'}) MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WHERE all(n IN nodes(p) WHERE EXISTS { (n)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name: 'South_Africa'}) }) RETURN length(p)","MATCH (a:Person {firstName:'Gordon', lastName:'Calvert'}), (b:Person {firstName:'Chris', lastName:'du_Preez'})
+MATCH p = shortestPath((a)-[:KNOWS*]-(b))
+WHERE ALL(x IN nodes(p) WHERE (x)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name:'South_Africa'}))
+RETURN length(p) AS shortestLength",empty_result,be_mat,thêm dấu _ vào họ người ('du_Preez'); (B) không tìm ra người này
+Đầy đủ A+B+C+D (20b),PA-13-Z01,path,zero,"What is the length, in friendship links, of the shortest friendship path from Camila Filho to anyone else who studied at Royal University of Agriculture, Cambodia?","MATCH (a:Person {firstName: 'Camila', lastName: 'Filho'}), (b:Person)-[:STUDY_AT]->(:University {name: 'Royal_University_of_Agriculture,_Cambodia'}) WHERE a <> b MATCH p = shortestPath((a)-[:KNOWS*]-(b)) WITH min(length(p)) AS d WHERE d IS NOT NULL RETURN d","MATCH (camila:Person {firstName:'Camila', lastName:'Filho'}), (uni:University {name:'Royal_University_of_Agriculture'}), (student:Person)-[:STUDY_AT]->(uni)
+WHERE student <> camila
+MATCH path = shortestPath((camila)-[:KNOWS*]-(student))
+RETURN min(length(path)) AS shortestFriendshipLength",wrong_result,cham_qua_chat,"trả một dòng null (min() trên tập rỗng) thay vì không có dòng; lượt 1 tên trường còn thiếu phần ',_Cambodia'"
