@@ -26,11 +26,15 @@ Từ 12/12, Bằng làm các việc còn lại theo kế hoạch cuối kỳ c�
   Nguồn gốc từng file ghi ở `results/audit/test2_provenance.json`.
 - Kiểm tra gợi ý (B): code (B) đã khóa bỏ qua lỗi Neo4j, nên `eval/audit/check_hints.py` tính lại gợi ý của mọi câu và
   so với từng lượt có (B); 15/12, đủ 13 lượt có (B): không lượt nào khác (`results/audit/goi_y_b_test2.md`).
-- 15/12: lượt `proposed_abc` (20b) lượt 2 dừng 3 lần ở câu PA-12-03: Cypher của model làm Neo4j 5.26 bị StackOverflowError
-  nhưng Neo4j không gửi được lỗi về client, client chờ 120 s rồi báo ServiceUnavailable, và `run_eval.py` (đã khóa) dừng
-  cả lượt. Thêm `scripts/run_eval_guard.py` (gọi đúng `run_eval.py` đã khóa; Cypher của model làm Neo4j bỏ kết nối 2 lần
-  thì gán `execution_error`); 3 lượt cuối chạy qua bọc này (`run_with` trong bản ghi nguồn gốc). Bọc không phải ra tay
-  lần nào: khi chạy lại, Neo4j dừng truy vấn đúng hạn và `run_eval.py` gán `timeout`.
+- 15/12: lượt `proposed_abc` (20b) lượt 2 dừng 3 lần ở câu PA-12-03: Cypher của model làm Neo4j 5.26 bị
+  StackOverflowError nhưng Neo4j không gửi được lỗi về client, client chờ 120 s rồi báo ServiceUnavailable, và
+  `run_eval.py` (đã khóa) dừng cả lượt. Thêm `scripts/run_eval_guard.py` (gọi đúng `run_eval.py` đã khóa; Cypher của
+  model làm Neo4j bỏ kết nối 2 lần thì gán `execution_error`); 3 lượt cuối chạy qua bọc này (`run_with` trong bản ghi
+  nguồn gốc). Bọc đã phải chạy lại đúng câu này, ở cả 2 lần chạy lệnh của lượt (lần đầu dừng giữa chừng vì key hết hạn
+  mức): lần đầu Neo4j vẫn bỏ kết nối, bọc chạy lại Cypher trên kết nối mới, lần này Neo4j dừng truy vấn đúng hạn và
+  `run_eval.py` gán `timeout`. Chưa câu nào lỗi kết nối cả 2 lần, nên không câu nào bị gán `execution_error` theo cách
+  này và chưa có `judge_guard_test2.json`. Hai lượt còn lại chạy qua bọc không gặp lỗi kết nối. (Sửa 15/12: bản trước
+  ghi nhầm là bọc không phải ra tay lần nào.)
 - Hạn mức Groq: 7 tài khoản (Bằng và 6 key mượn), chỉ dùng gói miễn phí. Khi mọi key hết hạn mức ngày, script chờ hạn
   mức hồi lại rồi chạy tiếp; câu đã chấm nằm trong cache nên không mất.
 - Demo Streamlit (PR #24) đã chạy thử theo mục 8.3 của kế hoạch: 8/8 câu đúng, 2 ca lỗi báo rõ
