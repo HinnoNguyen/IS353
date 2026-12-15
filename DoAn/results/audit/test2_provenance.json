@@ -285,6 +285,20 @@
   "finished_at": "2026-12-14T18:10:04+07:00",
   "questions_sha256": "46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1"
  },
+ "proposed_ab__openai-gpt-oss-20b__run3.json": {
+  "file_sha256": "ef5791c10aa3a771741430d0b6fcc550345943d7976d401089758c4c19adb3d7",
+  "file_sha256_lf": "44887571b373ec93b85ab812c06ca1a78450fd2957b8c9f801a860a9403fafe6",
+  "recorded_at": "2026-12-15T10:12:10+07:00",
+  "checkout_commit": "8ae6383a9c7b74896772d4bec0f33850230c489b",
+  "freeze_tag_commit": "253b7efb23ad61f2100ba415c074d23e7d1703a4",
+  "tag_is_ancestor_of_checkout": true,
+  "pipeline_same_as_tag": true,
+  "eval_clean": true,
+  "started_at": "2026-12-15T10:02:40+07:00",
+  "finished_at": "2026-12-15T10:12:10+07:00",
+  "questions_sha256": "46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1",
+  "run_with": "scripts/run_eval_guard.py"
+ },
  "proposed_abc__openai-gpt-oss-20b__run1.json": {
   "file_sha256": "664e083ec3902b39abc172f4ce65fc3dec79af9d7bee9702428dc2a1cfa41673",
   "file_sha256_lf": "2391d32997e479c152d69e0b672d556b153fe732e655b8b7698751dd42fd22ac",
@@ -297,6 +311,34 @@
   "started_at": "2026-12-12T22:30:36+07:00",
   "finished_at": "2026-12-12T22:42:39+07:00",
   "questions_sha256": "46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1"
+ },
+ "proposed_abc__openai-gpt-oss-20b__run2.json": {
+  "file_sha256": "629e0a47eb960c4affe91542e86f4de15e31b82f7c2c218648a99df21edffb1f",
+  "file_sha256_lf": "7bfec6c154f1b57a017c1f9fe15da17859af2766fe2f33d1dc716b8059449667",
+  "recorded_at": "2026-12-15T09:43:23+07:00",
+  "checkout_commit": "8ae6383a9c7b74896772d4bec0f33850230c489b",
+  "freeze_tag_commit": "253b7efb23ad61f2100ba415c074d23e7d1703a4",
+  "tag_is_ancestor_of_checkout": true,
+  "pipeline_same_as_tag": true,
+  "eval_clean": true,
+  "started_at": "2026-12-15T09:27:58+07:00",
+  "finished_at": "2026-12-15T09:43:22+07:00",
+  "questions_sha256": "46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1",
+  "run_with": "scripts/run_eval_guard.py"
+ },
+ "proposed_abc__openai-gpt-oss-20b__run3.json": {
+  "file_sha256": "de3e5b3c4a4a12c72a199d9df224d99f027fa4674df11af29a25ee82931d44ed",
+  "file_sha256_lf": "522af32f6f5a2d68a5d2bd5df88b8c310c014128cdcad8779eb2c33dfc572380",
+  "recorded_at": "2026-12-15T10:43:42+07:00",
+  "checkout_commit": "8ae6383a9c7b74896772d4bec0f33850230c489b",
+  "freeze_tag_commit": "253b7efb23ad61f2100ba415c074d23e7d1703a4",
+  "tag_is_ancestor_of_checkout": true,
+  "pipeline_same_as_tag": true,
+  "eval_clean": true,
+  "started_at": "2026-12-15T10:37:14+07:00",
+  "finished_at": "2026-12-15T10:43:40+07:00",
+  "questions_sha256": "46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1",
+  "run_with": "scripts/run_eval_guard.py"
  },
  "proposed_no_a__openai-gpt-oss-20b__run1.json": {
   "file_sha256": "483a519f36fde81e687b8e8844266b5ea386061bdfbd21c00a5a534d25885efd",

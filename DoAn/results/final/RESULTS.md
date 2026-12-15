@@ -4,15 +4,15 @@ Sinh tự động bởi `eval/summarize_final.py` từ các file trong `results/
 
 ## Thông tin chung
 
-- Mã băm câu hỏi trong các lượt: `46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1` (23 lượt); `split_info.json`: `46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1` → khớp
+- Mã băm câu hỏi trong các lượt: `46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1` (26 lượt); `split_info.json`: `46780d6aabb01eddbd4d9666385097d3ca6b5ffff89429659f4b7dff575becf1` → khớp
 - Tag `freeze-cuoi-ky`: commit `253b7efb23ad61f2100ba415c074d23e7d1703a4`
-- Nguồn gốc lượt chạy (`run_eval.py` ở tag không ghi commit vào `meta`; xem `results/audit/test2_provenance.json`): 23/23 file khớp mã băm với bản ghi, chạy từ commit `8ae6383` (23); code pipeline giống tag và `eval/` sạch ở mọi file này
+- Nguồn gốc lượt chạy (`run_eval.py` ở tag không ghi commit vào `meta`; xem `results/audit/test2_provenance.json`): 26/26 file khớp mã băm với bản ghi, chạy từ commit `8ae6383` (26); code pipeline giống tag và `eval/` sạch ở mọi file này
 - Model: `none`, `openai/gpt-oss-120b`, `openai/gpt-oss-20b`
 - Temperature 0, timeout 30 s, Neo4j chỉ đọc (xem `meta` của từng file).
 
 Phiên bản thư viện ghi trong các lượt:
 
-- 23 lượt: groq 0.37.1, langchain-groq 1.1.3, langchain-neo4j 0.11.0, neo4j 6.4.1, python 3.12.3, python-dotenv 1.2.4
+- 26 lượt: groq 0.37.1, langchain-groq 1.1.3, langchain-neo4j 0.11.0, neo4j 6.4.1, python 3.12.3, python-dotenv 1.2.4
 
 <details><summary>Ngày chạy của từng lượt</summary>
 
@@ -33,7 +33,10 @@ Phiên bản thư viện ghi trong các lượt:
 | B1 + (A) (20b) | 3 | `proposed_a__openai-gpt-oss-20b__run3.json` | 2026-12-14T16:17 | 2026-12-14T16:44 | 175 |
 | A + B (20b) | 1 | `proposed_ab__openai-gpt-oss-20b__run1.json` | 2026-12-12T21:45 | 2026-12-12T22:14 | 175 |
 | A + B (20b) | 2 | `proposed_ab__openai-gpt-oss-20b__run2.json` | 2026-12-14T17:29 | 2026-12-14T18:10 | 175 |
+| A + B (20b) | 3 | `proposed_ab__openai-gpt-oss-20b__run3.json` | 2026-12-15T09:43 | 2026-12-15T10:12 | 175 |
 | A + B + C (20b) | 1 | `proposed_abc__openai-gpt-oss-20b__run1.json` | 2026-12-12T22:14 | 2026-12-12T22:42 | 175 |
+| A + B + C (20b) | 2 | `proposed_abc__openai-gpt-oss-20b__run2.json` | 2026-12-15T08:18 | 2026-12-15T09:43 | 175 |
+| A + B + C (20b) | 3 | `proposed_abc__openai-gpt-oss-20b__run3.json` | 2026-12-15T10:12 | 2026-12-15T10:43 | 175 |
 | Đầy đủ A+B+C+D (20b) | 1 | `proposed__openai-gpt-oss-20b__run1.json` | 2026-12-12T20:52 | 2026-12-12T21:45 | 175 |
 | Đầy đủ A+B+C+D (20b) | 2 | `proposed__openai-gpt-oss-20b__run2.json` | 2026-12-13T13:07 | 2026-12-14T15:40 | 175 |
 | Đầy đủ A+B+C+D (20b) | 3 | `proposed__openai-gpt-oss-20b__run3.json` | 2026-12-14T16:45 | 2026-12-14T17:29 | 175 |
@@ -55,8 +58,8 @@ Câu thường = mọi câu trừ subset `zero` (150 câu). Ô = trung bình ± 
 | B2 LangChain (20b) | 56,7 ± 0,0 | 25,6 ± 6,9 | 15,6 ± 1,9 | 18,9 ± 6,9 | 36,7 ± 5,8 | **30,7 ± 2,9** | 3 |
 | B3 zero-shot (120b) | 64,4 ± 1,9 | 48,9 ± 1,9 | 70,0 ± 0,0 | 50,0 ± 5,8 | 55,6 ± 1,9 | **57,8 ± 1,0** | 3 |
 | B1 + (A) (20b) | 72,2 ± 1,9 | 57,8 ± 10,2 | 75,6 ± 7,7 | 52,2 ± 10,7 | 83,3 ± 5,8 | **68,2 ± 1,4** | 3 |
-| A + B (20b) | 75,0 ± 2,4 | 75,0 ± 2,4 | 70,0 ± 4,7 | 58,3 ± 2,4 | 95,0 ± 7,1 | **74,7 ± 0,9** | 2 |
-| A + B + C (20b) | 76,7 | 60,0 | 73,3 | 83,3 | 90,0 | **76,7** | 1 |
+| A + B (20b) | 73,3 ± 3,3 | 74,4 ± 1,9 | 70,0 ± 3,3 | 56,7 ± 3,3 | 92,2 ± 6,9 | **73,3 ± 2,4** | 3 |
+| A + B + C (20b) | 76,7 ± 3,3 | 68,9 ± 8,4 | 67,8 ± 5,1 | 72,2 ± 11,7 | 95,6 ± 5,1 | **76,2 ± 2,7** | 3 |
 | Đầy đủ A+B+C+D (20b) | 96,7 ± 3,3 | 61,1 ± 9,6 | 74,4 ± 5,1 | 90,0 ± 5,8 | 92,2 ± 6,9 | **82,9 ± 0,8** | 3 |
 | B + C + D, không A (20b) | 96,7 | 73,3 | 70,0 | 76,7 | 96,7 | **82,7** | 1 |
 | Đầy đủ A+B+C+D (120b) | 100,0 ± 0,0 | 98,9 ± 1,9 | 94,4 ± 1,9 | 91,1 ± 3,8 | 100,0 ± 0,0 | **96,9 ± 0,8** | 3 |
@@ -72,11 +75,11 @@ EX trên 25 câu subset `zero` (%). Tỉ lệ sửa nhầm = số câu (D) làm 
 | B2 LangChain (20b) | 88,0 ± 4,0 | 3 | – (không có D) | – (không có D) | – (không có D) |
 | B3 zero-shot (120b) | 94,7 ± 2,3 | 3 | – (không có D) | – (không có D) | – (không có D) |
 | B1 + (A) (20b) | 88,0 ± 4,0 | 3 | – (không có D) | – (không có D) | – (không có D) |
-| A + B (20b) | 84,0 ± 5,7 | 2 | – (không có D) | – (không có D) | – (không có D) |
-| A + B + C (20b) | 92,0 | 1 | – (không có D) | – (không có D) | – (không có D) |
-| Đầy đủ A+B+C+D (20b) | 96,0 ± 0,0 | 3 | chưa chạy misrepair.py | chưa chạy misrepair.py | chưa chạy misrepair.py |
-| B + C + D, không A (20b) | 96,0 | 1 | chưa chạy misrepair.py | chưa chạy misrepair.py | chưa chạy misrepair.py |
-| Đầy đủ A+B+C+D (120b) | 96,0 ± 4,0 | 3 | chưa chạy misrepair.py | chưa chạy misrepair.py | chưa chạy misrepair.py |
+| A + B (20b) | 86,7 ± 6,1 | 3 | – (không có D) | – (không có D) | – (không có D) |
+| A + B + C (20b) | 94,7 ± 2,3 | 3 | – (không có D) | – (không có D) | – (không có D) |
+| Đầy đủ A+B+C+D (20b) | 96,0 ± 0,0 | 3 | 0/67 = 0,0% (3 lượt) | 0/398 = 0,0% | 47 |
+| B + C + D, không A (20b) | 96,0 | 1 | 0/23 = 0,0% (1 lượt) | 0/135 = 0,0% | 13 |
+| Đầy đủ A+B+C+D (120b) | 96,0 ± 4,0 | 3 | 0/70 = 0,0% (3 lượt) | 0/474 = 0,0% | 34 |
 
 ## T3 – Chi phí
 
@@ -89,23 +92,23 @@ EX trên 25 câu subset `zero` (%). Tỉ lệ sửa nhầm = số câu (D) làm 
 | B2 LangChain (20b) | 6,5 | 4,7 | 1 | 525 |
 | B3 zero-shot (120b) | 6,2 | 4,6 | 1 | 525 |
 | B1 + (A) (20b) | 9,6 | 6,9 | 1,00 | 525 |
-| A + B (20b) | 9,2 | 6,4 | 1,00 | 350 |
-| A + B + C (20b) | 9,4 | 8,0 | 1,00 | 175 |
+| A + B (20b) | 9,2 | 6,9 | 1,00 | 525 |
+| A + B + C (20b) | 9,8 | 8,9 | 1,00 | 525 |
 | Đầy đủ A+B+C+D (20b) | 14,5 | 12,3 | 1,37 | 525 |
 | B + C + D, không A (20b) | 9,6 | 5,9 | 1,31 | 175 |
 | Đầy đủ A+B+C+D (120b) | 10,0 | 7,2 | 1,22 | 525 |
 
 ## T4 – Bậc thang (E2): thêm từng thành phần trên gpt-oss-20b (%)
 
-EX trên câu thường, trung bình trên các lượt có ở mọi bậc (lượt 1). Trong ngoặc: mức tăng so với bậc trước (điểm %).
+EX trên câu thường, trung bình trên các lượt có ở mọi bậc (lượt 1, 2, 3). Trong ngoặc: mức tăng so với bậc trước (điểm %).
 
 | Bậc | lookup | aggregation | multi_hop | path | temporal | **Tổng** |
 |---|---|---|---|---|---|---|
-| B1 (B1 zero-shot (20b)) | 40,0 | 40,0 | 30,0 | 20,0 | 36,7 | **33,3** |
-| + (A) (B1 + (A) (20b)) | 73,3 (+33,3) | 46,7 (+6,7) | 66,7 (+36,7) | 60,0 (+40,0) | 86,7 (+50,0) | **66,7 (+33,3)** |
-| + (B) (A + B (20b)) | 73,3 (+0,0) | 73,3 (+26,7) | 73,3 (+6,7) | 60,0 (+0,0) | 90,0 (+3,3) | **74,0 (+7,3)** |
-| + (C) (A + B + C (20b)) | 76,7 (+3,3) | 60,0 (-13,3) | 73,3 (+0,0) | 83,3 (+23,3) | 90,0 (+0,0) | **76,7 (+2,7)** |
-| + (D) (Đầy đủ A+B+C+D (20b)) | 93,3 (+16,7) | 66,7 (+6,7) | 73,3 (+0,0) | 93,3 (+10,0) | 90,0 (+0,0) | **83,3 (+6,7)** |
+| B1 (B1 zero-shot (20b)) | 38,9 | 37,8 | 28,9 | 18,9 | 35,6 | **32,0** |
+| + (A) (B1 + (A) (20b)) | 72,2 (+33,3) | 57,8 (+20,0) | 75,6 (+46,7) | 52,2 (+33,3) | 83,3 (+47,8) | **68,2 (+36,2)** |
+| + (B) (A + B (20b)) | 73,3 (+1,1) | 74,4 (+16,7) | 70,0 (-5,6) | 56,7 (+4,4) | 92,2 (+8,9) | **73,3 (+5,1)** |
+| + (C) (A + B + C (20b)) | 76,7 (+3,3) | 68,9 (-5,6) | 67,8 (-2,2) | 72,2 (+15,6) | 95,6 (+3,3) | **76,2 (+2,9)** |
+| + (D) (Đầy đủ A+B+C+D (20b)) | 96,7 (+20,0) | 61,1 (-7,8) | 74,4 (+6,7) | 90,0 (+17,8) | 92,2 (-3,3) | **82,9 (+6,7)** |
 
 ## T5 – Kiểm định McNemar (câu thường)
 
@@ -117,9 +120,9 @@ Mỗi câu tính là đúng nếu đúng ở đa số lượt của cấu hình 
 | Đầy đủ A+B+C+D (20b) vs B1 + (A) (20b) | 150 | 91 | 36 | 14 | 9 | +14,7 | 0,0026 | có ý nghĩa |
 | Đầy đủ A+B+C+D (20b) vs B3 zero-shot (120b) | 150 | 76 | 51 | 14 | 9 | +24,7 | < 0,0001 | có ý nghĩa |
 | B1 + (A) (20b) vs B1 zero-shot (20b) | 150 | 37 | 68 | 8 | 37 | +40,0 | < 0,0001 | có ý nghĩa |
-| A + B (20b) vs B1 + (A) (20b) | 150 | 77 | 22 | 28 | 23 | -4,0 | 0,4799 | chưa đủ bằng chứng |
-| A + B + C (20b) vs A + B (20b) | 150 | 82 | 33 | 17 | 18 | +10,7 | 0,0328 | có ý nghĩa |
-| Đầy đủ A+B+C+D (20b) vs A + B + C (20b) | 150 | 109 | 18 | 6 | 17 | +8,0 | 0,0227 | có ý nghĩa |
+| A + B (20b) vs B1 + (A) (20b) | 150 | 83 | 28 | 22 | 17 | +4,0 | 0,4799 | chưa đủ bằng chứng |
+| A + B + C (20b) vs A + B (20b) | 150 | 93 | 25 | 18 | 14 | +4,7 | 0,3604 | chưa đủ bằng chứng |
+| Đầy đủ A+B+C+D (20b) vs A + B + C (20b) | 150 | 109 | 18 | 9 | 14 | +6,0 | 0,1221 | chưa đủ bằng chứng |
 | Đầy đủ A+B+C+D (20b) vs B + C + D, không A (20b) | 150 | 109 | 18 | 15 | 8 | +2,0 | 0,7283 | chưa đủ bằng chứng |
 | Đầy đủ A+B+C+D (120b) vs B3 zero-shot (120b) | 150 | 88 | 58 | 2 | 2 | +37,3 | < 0,0001 | có ý nghĩa |
 

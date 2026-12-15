@@ -14,7 +14,10 @@ Số câu: 175; 6 câu không có gợi ý nào khi tính lại.
 | `proposed__openai-gpt-oss-20b__run3.json` | 175 | 0 | không có |
 | `proposed_ab__openai-gpt-oss-20b__run1.json` | 175 | 0 | không có |
 | `proposed_ab__openai-gpt-oss-20b__run2.json` | 175 | 0 | không có |
+| `proposed_ab__openai-gpt-oss-20b__run3.json` | 175 | 0 | không có |
 | `proposed_abc__openai-gpt-oss-20b__run1.json` | 175 | 0 | không có |
+| `proposed_abc__openai-gpt-oss-20b__run2.json` | 175 | 0 | không có |
+| `proposed_abc__openai-gpt-oss-20b__run3.json` | 175 | 0 | không có |
 | `proposed_no_a__openai-gpt-oss-20b__run1.json` | 175 | 0 | không có |
 
 Mọi lượt có (B) đều nhận đúng gợi ý như bản tính lại: không câu nào mất gợi ý vì lỗi kết nối.

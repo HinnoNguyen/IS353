@@ -8,6 +8,8 @@ Chạy từ thư mục DoAn, trên bản checkout sạch có test2 (không sửa
 Mỗi lượt là đúng một lệnh của kế hoạch (mục 5.1):
     python eval/run_eval.py --baseline <module> --model <model> --split test2 --run <k> --interleave
 run_eval ghi cache sau từng câu, nên dừng ở đâu thì chạy lại lệnh đó là làm tiếp.
+Từ 15/12/2026 lệnh được chạy qua scripts/run_eval_guard.py (cùng tham số, gọi đúng run_eval.py đã khóa): bọc này chỉ
+khác khi Neo4j bỏ kết nối 2 lần lúc chạy Cypher của model, xem docstring của nó. Bản ghi nguồn gốc ghi `run_with`.
 
 Key Groq: GROQ_API_KEY trong .env, cộng với các dòng trong file key: "tên=gsk_..." hoặc "gsk_...", bỏ qua dòng trống và
 dòng bắt đầu bằng #. Hạn mức của Groq tính theo TÀI KHOẢN, nên các key phải thuộc các tài khoản khác nhau. File key được
@@ -44,6 +46,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "results" / "runs"
 LOG_DIR = ROOT / "private" / "test2_runner"
 FREEZE_TAG = "freeze-cuoi-ky"
+RUN_EVAL = "scripts/run_eval_guard.py"   # 15/12: trước đó là "eval/run_eval.py"
 FROZEN = ["eval/baselines", "eval/proposed", "eval/pilot_text2cypher.py", "eval/run_eval.py", "eval/llm.py",
           "eval/split_dev_test.py"]
 M20, M120 = "openai/gpt-oss-20b", "openai/gpt-oss-120b"
@@ -158,6 +161,7 @@ def provenance():
                 "started_at": meta.get("started_at"),
                 "finished_at": meta.get("finished_at"),
                 "questions_sha256": meta.get("questions_sha256"),
+                "run_with": RUN_EVAL,
             }
             added += 1
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -232,7 +236,7 @@ class Keys:
 
 def run_once(baseline, model, run, key, queue):
     """Chạy một lệnh run_eval. Trả về (mã thoát, 60 dòng cuối)."""
-    cmd = ([sys.executable, "eval/run_eval.py", "--baseline", baseline] + (["--model", model] if model else [])
+    cmd = ([sys.executable, RUN_EVAL, "--baseline", baseline] + (["--model", model] if model else [])
            + ["--split", "test2", "--run", str(run), "--interleave"])
     env = os.environ | {"PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"}   # in từng dòng ngay, không đệm
     if key:
